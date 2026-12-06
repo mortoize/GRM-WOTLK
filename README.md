@@ -5,6 +5,12 @@ Guild roster and personal character views with explicit native-write permissions
 **Original World of Warcraft 3.3.5a · build 12340 · Interface 30300 · Lua 5.1.**
 Current version: **2.8.1-RC2** (prerelease).
 
+<!-- installer-download:start -->
+**Download the installable ZIP:** [GRM-WOTLK-2.8.1-RC2.zip](https://github.com/mortoize/GRM-WOTLK/releases/download/v2.8.1-RC2/GRM-WOTLK-2.8.1-RC2.zip)
+
+[Release notes and SHA256 checksums](https://github.com/mortoize/GRM-WOTLK/releases/tag/v2.8.1-RC2). This is an RC/beta prerelease. The ZIP is a permanent release asset and downloads without an account. GitHub's `releases/latest` shortcut excludes prereleases; use the links above. The automatic **Source code (zip)** download is the development source, not the installer.
+<!-- installer-download:end -->
+
 ## Install and update
 
 Download the installer ZIP from [Releases](https://github.com/mortoize/GRM-WOTLK/releases). Extract its addon folders directly into `Interface/AddOns`. Keep existing WTF/SavedVariables. Close WoW completely before replacing files and restart afterward.
