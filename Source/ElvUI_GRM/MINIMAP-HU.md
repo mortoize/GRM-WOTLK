@@ -1,0 +1,15 @@
+# GRM 2.5.0-beta3 – egységes minimapgomb
+
+A jóváhagyott második ikonterv bekerült az addonba: 32×32 pixeles, 32 bites RGBA TGA, az Auctions/Guild DKP ikoncsalád eredeti keretgeometriájával és d7b56d / 76b8e7 / 141a22 színeivel. A Textures/launcher.tga bájtra a Revision2 terve. A normál/lenyomott/hover állapot a teljes képet használja, kivágás és külön Blizzard TrackingBorder nélkül. A natív gomb neve GRM335MinimapButton marad, a gombgyűjtők sorrendkulcsának megőrzésével.
+
+Bal kattintás megnyitja/elrejti a GRM-et. Jobb kattintás natív ElvUI stílusú gyorsmenüt nyit: Taglista, Saját karakterek, Szinkron, Beállítások és Súgó. A megfelelő aktuális jogosultsággal a Note műveletek is elérhető; ez eszközablakot nyit, nem ír note-ot. A jogosultságot kattintáskor újra ellenőrzi. Escape, külső kattintás, launcherelrejtés és húzás bezárja a menüt. A menü kontrollkészlete korlátozott, nem készül újra minden nyitáskor.
+
+A UI.lua és Runtime.lua két külön létrehozója megszűnt. Mindkettő a Modules/Launcher.lua egyetlen példányát használja. A /grmmini hide/off, show/on és üres toggle, valamint az EC Minimap gomb kapcsoló ugyanazt az állapotot kezeli. A beolvasás megőrzi a korábbi tiltást bármely régi kapcsolóból; kifejezett megjelenítés/elrejtés összehangolja őket. Meglévő minimapAngle az elsődleges; hiányában rc11Minimap.angle az alapértelmezés előtti fallback. Mindkét régi érték meglétekor a kanonikus minimapAngle nyer. Húzás a mentett szöget frissíti, régi táblába is tükrözve, ha van. Régi rekordot nem töröl.
+
+Önállóan a korábbi 80-as minimapkör marad. A húzás figyelembe veszi a skálát és az összes síknegyedet, atan2 hiányában is. Harcban vagy külső gombgyűjtő tulajdonában nincs saját mozgatás. Húzás végén rövid click-suppression akadályozza meg a véletlen ablaknyitást. Idle állapotban nincs frame-enkénti frissítő; a gomb csak húzás alatt használ saját OnUpdate-et, külső tulajdonos updaterét nem törli.
+
+A Carbonite/gombgyűjtő tulajdonában a GRM nem módosít szülőt, horgonyt vagy skálát, és a becsukott gyűjtőt nem nyitja ki. A dock saját méretezése és az ElvUI globális skálája továbbra is érvényesülhet; a gomb logikai mérete 32×32. Feloldáskor a korábbi minimapkörre áll vissza. Nem igényel új LibDBIcon-függőséget vagy profilátírást. A minimapgomb létrejötte nem építi fel a nagy GRM-ablakot.
+
+Bizonyíték: a kiadott beta2 teljes TOC-jával reprodukálható a runtime-first dupla gomb, a legacy-only szög elvesztése és a láthatón maradó UI-gomb /grmmini hide után. Az új próbák a két inicializálási sorrendet, ismételt login/nyitás eseményt, menü/műveletjogosultságot, skálázott húzást, hide/combatszabályt, későn elérhető Minimapot és meglévő régi képek eltüntetését ellenőrzik. Az eredeti Carbonite IsLauncher, Place, RegisterButton és Release törzse is fut a fixture-ben. Ez nem a teljes Carbonite addon vagy WoW C renderer élő próbája. A TGA és Lua/TOC/XML együtt befagyasztott tesztbemenet. Eredmények: PERSONAL-DATA-RESULTS.json.
+
+Játékbeli telepítés/renderpróba nem történt. A guildszinkron, saját karakteradatok, jogosultságpolitika és inspect-szerződés nem változott. Korábbi ZIP-ek megmaradnak.

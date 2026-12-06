@@ -1,0 +1,4 @@
+{
+  "description": "Local-only inputs excluded from Git; hashes identify existing fixtures, not download permissions. Existing research scripts and provenance documents describe origins.",
+  "files": []
+}

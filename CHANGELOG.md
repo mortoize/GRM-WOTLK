@@ -1,0 +1,108 @@
+# Changelog
+
+## 2.8.1-RC2 — 2026-12-06
+
+Publication packaging release: documented source, explicit installer manifest, component notices, portable regression checks and automatic prereleases. Existing gameplay behavior and saved-data ownership are preserved.
+
+# 2.8.0-RC1 – Whisper commands
+
+Shared registry/help, explicit main/alt versus DKP-bank requests, original authorization and balance reply compatibility. Full restart and coordinated update required.
+
+## 2.5.2-RC3.1 — 2026-12-03
+
+Native note submission is separate from native confirmation. Pending writes survive reload; stale roster projections cannot fabricate a reversal. Confirmed edits retain their original actor, while real conflicting changes remain Unknown and unconfirmed requests get explicit timeout/conflict records. Validated caller context survives roster index changes; an ambiguous context-free hook never assigns a cached index to the wrong character. Same-second local audit entries use their shared numeric sequence. GuildDKP observer context never transfers management ownership of DKP notes. No historical audit deletion or balance compensation is performed. Validation: `Development/ElvUI_GuildDKP/Development/FinanceFixRC3/REPORT_HU.md` in the canonical collection. Package only; user installs and restarts.
+
+## 2.5.1-RC3 — 2026-12-02
+
+## 2.5.2-RC2 — 2026-12-03
+
+RC2 release coordination; runtime behavior remains the validated predecessor behavior. Package: `ElvUI_GRM_v2.5.2_RC2.zip`. Validation and release proof: `_Knowledge/RC2Repairs_20261203/REPORT_HU.md` in the canonical collection. This RC2 package is not automatically deployed. Earlier dated reports below retain their original scope.
+
+- Own-character GS/GLS uses two-build local history from the existing InspectData producer/consumer pipeline, independently of guild membership, current guild and sparse equipment. No new score calculation, inspect request, guild profile or network publication.
+- Read existing exact realm/name guild history for verified own characters across saved guilds; retain personal values after guild changes and reload. Keep original model/profile/snapshot/partial/time, independent GS/GLS observation times and unknown values. Update only the local metadata view on changed score events.
+- Preserve the RC2 Calendar fix, existing saved schemas and guild observation/writes. The character record gains an optional versioned scores field. A full client restart loads the new TOC module. Evidence: Development/PersonalScores_20261202/REPORT_HU.md.
+
+## 2.5.1-RC2 — 2026-12-02
+
+- Read Personal Calendar data using relative offsets. Never set/restore the native month while handling CALENDAR_UPDATE_EVENT_LIST; this removes deferred notification feedback and preserves foreign editor context.
+- Six Source and extracted regressions, standalone runtime mapping/Lua5.1 and47 ecosystem groups. No deployment/WTF.
+
+# Changelog
+
+## 2.5.1-RC1 — 2026-11-30
+
+RC1 promotion after the user reported successful client testing of 2.5.0-beta4. New patch version and package; runtime behavior unchanged. Version identifiers and current release documentation updated. No live deployment; previous versioned archives preserved.
+
+## 2026-11-30 — Separate dependency packaging
+
+Removed InspectData bundle creation and the pinned dependency ZIP read from the maintained GRM release builder. A strict payload validator allows only the GRM addon root and rejects nested InspectData copies. Historical combined release builders are disabled before any side effects; existing old ZIPs remain historical. The existing standalone 2.5.0-beta3 package and runtime remain unchanged. InspectData stays a required, independently released shared dependency.
+
+## 2026-11-29 — 2.5.0-beta3
+
+- Integrated the 32px second minimap icon design with the exact shared family artwork. One native launcher replaces both old factories; the stable frame name and existing position are retained.
+- Added an explicit skinned quick menu for roster/personal/sync/options/help and permitted note tools. Right-click no longer depends on startup order; note tools do not write on opening.
+- Unified EC and /grmmini visibility, retained legacy-only angle/hidden state, respected dock ownership/collapsed trays, suppressed post-drag clicks and avoided idle OnUpdate work.
+- Reproduced released beta2's duplicate frames, lost legacy angle and conflicting hide behavior. Tested original Carbonite ownership/placement/release bodies, artwork integrity and retained UI regressions. No live deployment/render.
+
+## 2026-11-29 — 2.5.0-beta2
+
+- Applied shared actual-focus border and native cursor blink to runtime and EC input fields, including numeric slider boxes. Restores latest resting border on blur/disable/hide/reuse without replacing form callbacks.
+- Bound growing multiline editors to their viewport; kept input backgrounds below the clickable EditBox. Added isolated pools around original AceGUI widgets.
+- Audited main/personal/dialog UI, repaired guild search, local archive and callable legacy help styling, and aligned the main title with the shared blue role.
+- Prepared an Auctions/Guild DKP family minimap icon proposal under Planning/Minimap_20261129. The existing runtime launcher is unchanged; its two factories and differing right-click actions are documented design exceptions.
+- Added full-constructor and original native-widget regressions, with released beta1 as negative fixture. No live deployment/render or saved-data/protocol change.
+
+## 2026-11-28 — 2.5.0-beta1
+
+- Consolidated 45 personal navigation entries into 29 task destinations, retaining all 41 local readers. List/matrix/catalogue presentations share a contextual view selector; automatic mode follows character scope.
+- Reworked equipped gear into anatomical slot order with item, ilvl, recorded enchant and gem fields. Short links remain unknown; gem effects are decoded through GearLens reference tables. Removed constant owner/time columns in individual lists and duplicate rich-detail text.
+- Scoped filter, panel-option and deadline dialogs to the current task. Kept task-distinct dashboards, physical containers, capacity, craft planning, loot sources and upgrade scoring separate. Preserved ownership guards and background scroll state.
+- Native dropdown geometry, original-release navigation comparison and the full offline regression suite accompany the source. No new-build live render or deployment; guild protocol and personal schema unchanged.
+
+## 2026-11-27 — 2.3.0-beta2
+
+- Fixed the reported startup Translate nil error by loading the locale foundation immediately after Bootstrap. Binding labels refresh after SavedVariables restoration and language changes. A cold-start regression executes all production Lua files in TOC order without preseeded GRM helpers and reproduces the released beta1 failure.
+- Removed the separate Guild profiles tab. Authenticated compact reports now feed the existing roster, sorting, spec/profession/GLS search, selected character details and provenance tooltips through a read-only presentation adapter. Newer native/manual fields win; raw inspect, native GRM profiles, note-writing inputs and relay data stay separate.
+- Reworked personal header/dropdown/search bounds and group labels, bounded dropdown text after the actual ElvUI skin, reserved pager/footer space and replaced the oversized resize button. Added geometry checks using original FrameXML and the installed ElvUI dropdown skin at three sizes.
+- Online profession-link requests are available from the roster character menu. Existing /grm reports links redirect to the roster. Compact payload and ephemeral-link storage rules are unchanged.
+
+
+## 2026-11-27 — 2.3.0-beta1
+
+- Completed the agreed 98 local Altoholic requirements in 41 native ElvUI data views and shared dialogs; live-client verification remains pending.
+- Added structured 12-attachment mail, successful local own-alt send observations, recipient completion, native played/history queries, profession output ranges and explicit mail-body settings.
+- Added recipe-learning and collection catalogues, historical client skill-up/activity guides, faction achievement equivalents, item/node/collection/source tooltips, optional loot providers and GearLens-owned upgrade comparisons.
+- Added grouped/collapsible scopes, context navigation, a pooled container grid, independent source switches, saved bank/tab filters, previewed realm removal, local archive merge, per-event multi-threshold reminders, launcher/keybindings, resizing and profile-aware appearance.
+- Reused the named native dropdown fix and lazy Rules-safe initialization. Guild payloads and ephemeral profession-link rules remain unchanged; InspectData 0.4.7-beta1 is reused without changes. No live deployment.
+
+
+## 2026-11-27 — 2.2.0-beta2
+
+- Fixed the released beta1 anonymous dropdown failures in original FrameXML SetWidth (836) and ToggleDropDownMenu (662). New personal/report pages build lazily; their failure cannot skip or cover Rules/Requests initialization. The actual Rules UI is covered by regression, including an interrupted optional constructor.
+- Expanded to 34 local views: event-driven stock index/tooltips, combined scope/item filters and numeric sorting, four-character selection, recipe/gear/quest/achievement/currency/collection matrices, craft inputs, saved talent trees and monthly calendar.
+- Kept incoming and expired mail/AH out of available stock, retained historical entries and multi-realm bank context. Added local cache actions with confirmation, named stat fields and original DataStore mail-collector controls.
+- Guild payloads and transient profession-link policy remain unchanged. Full Altoholic parity is tracked in `PERSONAL-FEATURE-STATUS.json`; live verification remains pending. InspectData 0.4.7-beta1 is reused without changes.
+
+## 2026-11-27 — 2.2.0-beta1
+
+- Added 22 local DataStore reader views, numeric reputations and a four-character reputation comparison; local registry deletion survives old imports and is reset by the character's next real login.
+- Added a bounded minimal guild self-report and transient online profession-link requests, sharing the existing paced GRM transport. Full personal data remains local.
+- Added separately labelled InspectData report storage, native ElvUI styling and an embedded HU/EN help tree with chapter search.
+- First implementation beta; detailed UI and full Altoholic parity remain tracked in `Source/ElvUI_GRM/PERSONAL-DATA-HU.md`. Requires the matching InspectData 0.4.7-beta1 for compact report storage. No live deployment was performed.
+
+## 2026-11-24 — Development source migration
+
+- Established the GitHub-ready source repository from the current `2.1.2-RC1` working tree.
+- Added repository documentation, Git ignore/attribute rules and editor defaults.
+- Preserved runtime source bytes, assets, original release notes and existing attribution.
+- No addon release or runtime change was made by this migration.
+
+Earlier release history remains in the original documentation under `Source/`.
+
+## 2026-11-24 — Tests included
+
+Moved existing development tests and helpers beside Source, retained compatibility paths, documented prerequisites and excluded large local-only research inputs from Git.
+
+## 2.5.0-beta4 — 2026-11-30
+
+Collection audit repairs and install-only runtime packaging. Data ownership and prior archives preserved; see the collection repair report for exact behavior and verification.

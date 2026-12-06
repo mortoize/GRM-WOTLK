@@ -1,0 +1,4 @@
+<Bindings>
+ <Binding name="GRM335_PERSONAL" header="ELVUIGRM">if GRM335 and GRM335.OpenPersonal then GRM335.OpenPersonal() end</Binding>
+ <Binding name="GRM335_TOGGLE">if GRM335 and GRM335.UI then GRM335.UI.Toggle() end</Binding>
+</Bindings>

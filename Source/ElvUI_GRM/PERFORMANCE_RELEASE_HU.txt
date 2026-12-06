@@ -1,0 +1,5 @@
+ElvUI_GRM 2.8.1-RC1 – 2026-12-06
+
+Helyi DataStore commit-üzenetek után célzott Inventory/Stats/Achievements invalidálás, hogy a darabolt provider-frissítés eredménye megjelenjen. Providerenként egyszeri regisztráció; nincs új hálózati üzenet vagy új inspect-collector. A többpartneres manifest-cache külön, későbbi tétel: jelenleg egyetlen GRM-használó mellett nem aktív hibaforrás.
+
+Csak forrás és javítócsomag. Nincs élő telepítés vagy külső WTF-írás. Offline Lua5.1/widget ellenőrzés; natív Dalaran/ICC/egér/kurzor elfogadás külön szükséges. Teljes kliensrestart az új TOC-modulokhoz.
