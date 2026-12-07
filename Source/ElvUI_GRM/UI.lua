@@ -1,3 +1,4 @@
+local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 if not GRM335 or not GRM335.Enabled then return end
 
 local Util = GRM335.Util
@@ -446,13 +447,13 @@ local function ensureChoiceMenu()
 end
 
 local function createChoiceDropdown(parent, width, height, x, y, choicesProvider, onSelect, tooltip)
-    local button = createButton(parent, "Unknown", width or 140, height or 22, x or 0, y or 0, nil, tooltip)
+    local button = createButton(parent, __m("Unknown"), width or 140, height or 22, x or 0, y or 0, nil, tooltip)
     button.grmValue = ""
     button.grmLabel = "Unknown"
     button.SetGRMValue = function(self, value, label)
         self.grmValue = tostring(value or "")
         self.grmLabel = tostring(label or (self.grmValue ~= "" and self.grmValue or "Unknown"))
-        self:SetText(self.grmLabel .. "  v")
+        self:SetText(self.grmLabel .. __m("  v"))
     end
     button.GetGRMValue = function(self) return tostring(self.grmValue or "") end
     button:SetScript("OnClick", function(self)
@@ -904,7 +905,7 @@ local function updateRosterSortHeaders()
         local label = button.baseLabel or ROSTER_SORT_LABELS[key] or key
         if button.label then button.label:SetText(label) end
         if key == UI.rosterSortKey then
-            if button.arrow then button.arrow:SetText(UI.rosterSortAscending and "^" or "v") end
+            if button.arrow then button.arrow:SetText(UI.rosterSortAscending and "^" or __m("v")) end
             if button.selected then button.selected:SetAlpha(0.72) end
             if button.label then button.label:SetTextColor(1, 0.9, 0.52) end
         else
@@ -930,8 +931,8 @@ function UI.SetRosterSort(key)
     }
     UI.rosterOffset = 0
     updateRosterSortHeaders()
-    setStatus("Roster sorted by " .. tostring(ROSTER_SORT_LABELS[key] or key)
-        .. (UI.rosterSortAscending and " ascending" or " descending"))
+    setStatus(__m("Roster sorted by ") .. tostring(ROSTER_SORT_LABELS[key] or key)
+        .. (UI.rosterSortAscending and __m(" ascending") or __m(" descending")))
     UI.RefreshRoster()
 end
 
@@ -1042,7 +1043,7 @@ local function createMainFrame()
     local subtitle = createText(frame, "", 11, "TOPLEFT", frame, "TOPLEFT", 22, -39)
     subtitle:SetTextColor(0.7, 0.72, 0.76)
 
-    local runtime = createText(frame, "WotLK 3.3.5a build 12340 only", nil, "TOPRIGHT", frame, "TOPRIGHT", -46, -22, "RIGHT")
+    local runtime = createText(frame, __m("WotLK 3.3.5a build 12340 only"), nil, "TOPRIGHT", frame, "TOPRIGHT", -46, -22, "RIGHT")
     runtime:SetTextColor(0.45, 0.8, 0.45)
 
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
@@ -1078,12 +1079,12 @@ local function createMainFrame()
     UI.frames.content = content
     UI.frames.contentTabs = {}
 
-    local status = createText(frame, "Initializing...", nil, "BOTTOMLEFT", frame, "BOTTOMLEFT", 22, 18)
+    local status = createText(frame, __m("Initializing..."), nil, "BOTTOMLEFT", frame, "BOTTOMLEFT", 22, 18)
     status:SetTextColor(0.7, 0.75, 0.82)
     status:SetWidth(850)
     UI.frames.status = status
 
-    local versionText = createText(frame, "v" .. GRM335.Version, nil, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -22, 18, "RIGHT")
+    local versionText = createText(frame, __m("v") .. GRM335.Version, nil, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -22, 18, "RIGHT")
     versionText:SetTextColor(0.5, 0.55, 0.62)
 
     frame:SetScript("OnShow", function()
@@ -1310,13 +1311,13 @@ local function createCharacterRow(parent, index)
     row.activity:SetWidth(95)
     row.activity:SetWordWrap(false)
 
-    row.publicLabel = createText(row, "Guild:", nil, "TOPLEFT", row, "TOPLEFT", 25, -23)
+    row.publicLabel = createText(row, __m("Guild:"), nil, "TOPLEFT", row, "TOPLEFT", 25, -23)
     row.publicLabel:SetTextColor(0.55, 0.7, 0.85)
     row.publicNote = createText(row, "", nil, "TOPLEFT", row, "TOPLEFT", 64, -23)
     row.publicNote:SetPoint("TOPRIGHT", row, "TOPRIGHT", -7, -23)
     row.publicNote:SetWordWrap(false)
 
-    row.officerLabel = createText(row, "Officer:", nil, "TOPLEFT", row, "TOPLEFT", 25, -39)
+    row.officerLabel = createText(row, __m("Officer:"), nil, "TOPLEFT", row, "TOPLEFT", 25, -39)
     row.officerLabel:SetTextColor(0.88, 0.68, 0.35)
     row.officerNote = createText(row, "", nil, "TOPLEFT", row, "TOPLEFT", 72, -39)
     row.officerNote:SetPoint("TOPRIGHT", row, "TOPRIGHT", -151, -39)
@@ -1530,8 +1531,8 @@ openLinkDialog = function(characterKey)
     UI.selectedCharacterKey = sourceKey
     UI.selectedPersonId = Store.GetPersonIdForCharacter(sourceKey) or UI.selectedPersonId
     dialog.characterKey = sourceKey
-    dialog.characterText:SetText("Link |cffffffff" .. characterDisplay(sourceKey)
-        .. "|r to the person containing this main/character:")
+    dialog.characterText:SetText(__m("Link |cffffffff") .. characterDisplay(sourceKey)
+        .. __m("|r to the person containing this main/character:"))
     dialog.matches = {}
     dialog.selectedMatchIndex = 0
     dialog.suppressInput = true
@@ -1551,10 +1552,10 @@ local function openWarningDialog(warning)
     dialog.personId = UI.selectedPersonId
     dialog.warningId = warning and warning.id or nil
     UI.warningSeverity = warning and tonumber(warning.severity) or 1
-    dialog.title:SetText(warning and "Edit warning" or "Add warning")
+    dialog.title:SetText(warning and __m("Edit warning") or __m("Add warning"))
     dialog.category:SetText(warning and tostring(warning.category or "") or "")
     dialog.reason:SetText(warning and tostring(warning.reason or "") or "")
-    dialog.severity:SetText("Severity " .. tostring(UI.warningSeverity))
+    dialog.severity:SetText(__m("Severity ") .. tostring(UI.warningSeverity))
     dialog:Show()
     dialog.reason:SetFocus()
 end
@@ -1639,11 +1640,11 @@ local function createRosterTab(content)
     createButton(tab, GRM335.Translate("Apply safe links","Biztos kapcsolatok alkalmazása"), 112, 23, 731, -9, function()
         if not requireEditPermission() then return end
         local count = Roster.ApplyNoteSuggestions(true)
-        setStatus("Applied " .. tostring(count) .. " high-confidence main/alt link(s)")
+        setStatus(__m("Applied ") .. tostring(count) .. __m(" high-confidence main/alt link(s)"))
     end)
     createButton(tab, GRM335.Translate("Sync","Szinkron"), 76, 23, 848, -9, function()
         local count, err = Sync.SyncAll(false)
-        setStatus(err or ("Hello sent to " .. tostring(count) .. " guild peer(s)"))
+        setStatus(err or (__m("Hello sent to ") .. tostring(count) .. __m(" guild peer(s)")))
     end)
 
     UI.frames.rosterMembershipFilter = createChoiceDropdown(tab, 132, 22, 12, -37,
@@ -1754,7 +1755,7 @@ local function createRosterTab(content)
     setBackdrop(details, 0.55)
     UI.frames.details = details
 
-    UI.frames.personTitle = createText(details, "Select a person", 16, "TOPLEFT", details, "TOPLEFT", 12, -12)
+    UI.frames.personTitle = createText(details, __m("Select a person"), 16, "TOPLEFT", details, "TOPLEFT", 12, -12)
     UI.frames.personTitle:SetPoint("TOPRIGHT", details, "TOPRIGHT", -12, -12)
     UI.frames.personMeta = createText(details, "", nil, "TOPLEFT", details, "TOPLEFT", 12, -38)
     UI.frames.personMeta:SetPoint("TOPRIGHT", details, "TOPRIGHT", -12, -38)
@@ -1801,26 +1802,26 @@ local function createRosterTab(content)
     UI.frames.setMainButton = createButton(charactersPanel, GRM335.Translate("Set main","Legyen main"), 72, 21, 4, -397, function()
         if not requireEditPermission() or not UI.selectedPersonId or not UI.selectedCharacterKey then return end
         local operation, err = Store.SetMain(UI.selectedPersonId, UI.selectedCharacterKey)
-        setStatus(operation and "Main character updated" or tostring(err))
+        setStatus(operation and __m("Main character updated") or tostring(err))
     end)
     UI.frames.linkButton = createButton(charactersPanel, GRM335.Translate("Link to...","Kapcsolás..."), 70, 21, 80, -397, function() openLinkDialog() end)
     UI.frames.unlinkButton = createButton(charactersPanel, GRM335.Translate("Unlink","Leválasztás"), 62, 21, 154, -397, function()
         if not requireEditPermission() or not UI.selectedCharacterKey then return end
         local operation, err = Store.UnlinkCharacter(UI.selectedCharacterKey)
-        setStatus(operation and "Character unlinked" or tostring(err))
+        setStatus(operation and __m("Character unlinked") or tostring(err))
     end)
     UI.frames.whisperButton = createButton(charactersPanel, GRM335.Translate("Whisper","Whisper"), 66, 21, 220, -397, function()
         if UI.selectedCharacterKey then ChatFrame_SendTell(characterDisplay(UI.selectedCharacterKey)) end
     end)
-    UI.frames.applyDetectedButton = createButton(charactersPanel, "Apply detected", 100, 21, 290, -397, function()
+    UI.frames.applyDetectedButton = createButton(charactersPanel, __m("Apply detected"), 100, 21, 290, -397, function()
         if not requireEditPermission() or not UI.selectedCharacterKey then return end
         local operation, err = Roster.ApplyNoteSuggestion(UI.selectedCharacterKey, false)
-        setStatus(operation and "Detected main/alt relationship applied" or tostring(err))
+        setStatus(operation and __m("Detected main/alt relationship applied") or tostring(err))
     end)
-    UI.frames.applyAllButton = createButton(charactersPanel, "Apply safe", 84, 21, 394, -397, function()
+    UI.frames.applyAllButton = createButton(charactersPanel, __m("Apply safe"), 84, 21, 394, -397, function()
         if not requireEditPermission() then return end
         local count = Roster.ApplyNoteSuggestions(true)
-        setStatus("Applied " .. tostring(count) .. " high-confidence relationship(s)")
+        setStatus(__m("Applied ") .. tostring(count) .. __m(" high-confidence relationship(s)"))
     end)
     UI.frames.characterActionsButton = createButton(charactersPanel, GRM335.Translate("Actions...","Műveletek..."), 82, 21, 482, -397, function(self)
         local visibleMenu = UI.frames.characterMenu
@@ -1830,7 +1831,7 @@ local function createRosterTab(content)
         end
         if UI.selectedCharacterKey and openCharacterMenu then openCharacterMenu(self, UI.selectedCharacterKey) end
     end, "Open the selected character's relationship, communication, rank and note actions. Click again or click outside the menu to close it.")
-    UI.frames.addExternalButton = createButton(charactersPanel, "Add external...", 108, 21, 568, -397, function()
+    UI.frames.addExternalButton = createButton(charactersPanel, __m("Add external..."), 108, 21, 568, -397, function()
         if openExternalDialog then openExternalDialog() end
     end, BUTTON_HELP["Add external..."])
     UI.frames.professionLinkButton = createButton(charactersPanel, GRM335.Translate("Profession link...","Szakmalink..."), 132, 21, 0, 0, function()
@@ -1869,7 +1870,7 @@ local function createRosterTab(content)
     UI.frames.detailPanels.PROFILE = profilePanel
 
     local profileHelp = createText(profilePanel,
-        "Private Notes follow the configured read/write rules. Tags are guild-public. Guild and native Officer Notes remain on the Characters page.",
+        __m("Private Notes follow the configured read/write rules. Tags are guild-public. Guild and native Officer Notes remain on the Characters page."),
         nil, "TOPLEFT", profilePanel, "TOPLEFT", 8, -7)
     profileHelp:SetPoint("TOPRIGHT", profilePanel, "TOPRIGHT", -8, -7)
     profileHelp:SetTextColor(0.65, 0.7, 0.77)
@@ -1879,16 +1880,16 @@ local function createRosterTab(content)
     privatePanel:SetPoint("BOTTOMLEFT", profilePanel, "BOTTOMLEFT", 0, 0)
     privatePanel:SetWidth(278)
     setBackdrop(privatePanel, 0.34)
-    createText(privatePanel, "Private synchronized person note", 13, "TOPLEFT", privatePanel, "TOPLEFT", 10, -10)
+    createText(privatePanel, __m("Private synchronized person note"), 13, "TOPLEFT", privatePanel, "TOPLEFT", 10, -10)
     local noteScroll, note = createAnchoredScrollableEdit(privatePanel, 9, -34, -9, 40, 1500)
     UI.frames.personNoteScroll = noteScroll
     UI.frames.personNote = note
     local function savePrivateNote()
         if not requireEditPermission("EditPrivate") or not UI.selectedPersonId then return end
         local operation, err = Store.SetPersonField(UI.selectedPersonId, "note", note:GetText() or "")
-        setStatus(operation and "Private Note saved and queued for authorized readers" or tostring(err))
+        setStatus(operation and __m("Private Note saved and queued for authorized readers") or tostring(err))
     end
-    UI.frames.savePrivateNote = createButton(privatePanel, "Save private note", 132, 22, 9, -360, savePrivateNote)
+    UI.frames.savePrivateNote = createButton(privatePanel, __m("Save private note"), 132, 22, 9, -360, savePrivateNote)
     UI.frames.savePrivateNote:ClearAllPoints()
     UI.frames.savePrivateNote:SetPoint("BOTTOMRIGHT", privatePanel, "BOTTOMRIGHT", -9, 9)
     bindEnter(note, savePrivateNote, true)
@@ -1896,14 +1897,14 @@ local function createRosterTab(content)
         local detailsValue = UI.selectedPersonId and Roster.GetPersonDetails(UI.selectedPersonId) or nil
         self:SetText(detailsValue and detailsValue.note or "")
         self:ClearFocus()
-        setStatus("Private note edit cancelled")
+        setStatus(__m("Private note edit cancelled"))
     end)
 
     local tagsPanel = CreateFrame("Frame", nil, profilePanel)
     tagsPanel:SetPoint("TOPLEFT", privatePanel, "TOPRIGHT", 8, 0)
     tagsPanel:SetPoint("BOTTOMRIGHT", profilePanel, "BOTTOMRIGHT", 0, 0)
     setBackdrop(tagsPanel, 0.34)
-    createText(tagsPanel, "Tags", 13, "TOPLEFT", tagsPanel, "TOPLEFT", 10, -10)
+    createText(tagsPanel, __m("Tags"), 13, "TOPLEFT", tagsPanel, "TOPLEFT", 10, -10)
     UI.frames.tagSummary = createText(tagsPanel, "", nil, "TOPLEFT", tagsPanel, "TOPLEFT", 55, -13)
     UI.frames.tagSummary:SetPoint("TOPRIGHT", tagsPanel, "TOPRIGHT", -10, -13)
     UI.frames.tagSummary:SetTextColor(0.65, 0.7, 0.77)
@@ -1931,8 +1932,8 @@ local function createRosterTab(content)
         UI.RefreshRoster()
     end, "Scroll through all synchronized tags for the selected person.")
 
-    createText(tagControls, "New tag", nil, "TOPLEFT", tagControls, "TOPLEFT", 8, -9)
-    local tagHint = createText(tagControls, "Enter adds; ESC cancels", nil, "TOPRIGHT", tagControls, "TOPRIGHT", -8, -9, "RIGHT")
+    createText(tagControls, __m("New tag"), nil, "TOPLEFT", tagControls, "TOPLEFT", 8, -9)
+    local tagHint = createText(tagControls, __m("Enter adds; ESC cancels"), nil, "TOPRIGHT", tagControls, "TOPRIGHT", -8, -9, "RIGHT")
     tagHint:SetTextColor(0.58, 0.64, 0.72)
     local tagInput = createFlatEdit(tagControls, 170, 24, 8, -27)
     tagInput:ClearAllPoints()
@@ -1952,31 +1953,31 @@ local function createRosterTab(content)
             tagInput:SetText("")
             UI.selectedTag = nil
             UI.tagOffset = 0
-            setStatus("Tag added")
+            setStatus(__m("Tag added"))
         else
             setStatus(tostring(err))
         end
     end
-    UI.frames.tagAddButton = createButton(tagControls, "Add", 44, 22, 0, 0, addTag,
+    UI.frames.tagAddButton = createButton(tagControls, __m("Add"), 44, 22, 0, 0, addTag,
         "Add the entered tag to the selected person. Enter in the New tag field does the same.")
     UI.frames.tagAddButton:ClearAllPoints()
     UI.frames.tagAddButton:SetPoint("BOTTOMLEFT", tagControls, "BOTTOMLEFT", 7, 8)
     bindEnter(tagInput, addTag, false)
-    setEditCancel(tagInput, function(self) self:SetText(""); self:ClearFocus(); setStatus("New tag cancelled") end)
+    setEditCancel(tagInput, function(self) self:SetText(""); self:ClearFocus(); setStatus(__m("New tag cancelled")) end)
 
-    UI.frames.tagRemoveButton = createButton(tagControls, "Remove", 86, 22, 0, 0, function()
+    UI.frames.tagRemoveButton = createButton(tagControls, __m("Remove"), 86, 22, 0, 0, function()
         if not requireEditPermission("EditTags") or not UI.selectedPersonId or not UI.selectedTag then return end
         local operation, err = Store.RemoveTag(UI.selectedPersonId, UI.selectedTag)
-        if operation then UI.selectedTag = nil; setStatus("Tag removed") else setStatus(tostring(err)) end
+        if operation then UI.selectedTag = nil; setStatus(__m("Tag removed")) else setStatus(tostring(err)) end
     end, "Remove the currently selected tag from this person.")
     UI.frames.tagRemoveButton:ClearAllPoints()
     UI.frames.tagRemoveButton:SetPoint("LEFT", UI.frames.tagAddButton, "RIGHT", 4, 0)
-    UI.frames.tagClearButton = createButton(tagControls, "Clear all", 62, 22, 0, 0, function()
+    UI.frames.tagClearButton = createButton(tagControls, __m("Clear all"), 62, 22, 0, 0, function()
         if not requireEditPermission("EditTags") or not UI.selectedPersonId then return end
         Store.SetTags(UI.selectedPersonId, "")
         UI.selectedTag = nil
         UI.tagOffset = 0
-        setStatus("All tags removed")
+        setStatus(__m("All tags removed"))
     end)
     UI.frames.tagClearButton:ClearAllPoints()
     UI.frames.tagClearButton:SetPoint("LEFT", UI.frames.tagRemoveButton, "RIGHT", 4, 0)
@@ -1992,7 +1993,7 @@ local function createRosterTab(content)
     warningList:SetPoint("BOTTOMLEFT", warningsPanel, "BOTTOMLEFT", 0, 67)
     warningList:SetWidth(236)
     setBackdrop(warningList, 0.38)
-    createText(warningList, "Severity / category / incident", nil, "TOPLEFT", warningList, "TOPLEFT", 8, -10)
+    createText(warningList, __m("Severity / category / incident"), nil, "TOPLEFT", warningList, "TOPLEFT", 8, -10)
     for index = 1, 8 do UI.warningRows[index] = createWarningRow(warningList, index) end
     warningList:EnableMouseWheel(true)
     warningList:SetScript("OnMouseWheel", function(_, delta)
@@ -2009,7 +2010,7 @@ local function createRosterTab(content)
     warningDetail:SetPoint("TOPLEFT", warningList, "TOPRIGHT", 8, 0)
     warningDetail:SetPoint("BOTTOMRIGHT", warningsPanel, "BOTTOMRIGHT", 0, 67)
     setBackdrop(warningDetail, 0.38)
-    UI.frames.warningDetailTitle = createText(warningDetail, "Select a warning", 14, "TOPLEFT", warningDetail, "TOPLEFT", 10, -12)
+    UI.frames.warningDetailTitle = createText(warningDetail, __m("Select a warning"), 14, "TOPLEFT", warningDetail, "TOPLEFT", 10, -12)
     UI.frames.warningDetailTitle:SetPoint("TOPRIGHT", warningDetail, "TOPRIGHT", -10, -12)
     UI.frames.warningDetailMeta = createText(warningDetail, "", nil, "TOPLEFT", warningDetail, "TOPLEFT", 10, -39)
     UI.frames.warningDetailMeta:SetPoint("TOPRIGHT", warningDetail, "TOPRIGHT", -10, -39)
@@ -2027,15 +2028,15 @@ local function createRosterTab(content)
     showResolved.label:SetPoint("LEFT", showResolved, "RIGHT", 2, 1)
     UI.frames.showResolvedWarnings = showResolved
 
-    UI.frames.warningAddButton = createButton(warningsPanel, "Add", 52, 21, 0, 0,
+    UI.frames.warningAddButton = createButton(warningsPanel, __m("Add"), 52, 21, 0, 0,
         function() openWarningDialog(nil) end, "Create a new structured warning for the selected person.")
-    UI.frames.warningEditButton = createButton(warningsPanel, "Edit", 52, 21, 0, 0, function()
+    UI.frames.warningEditButton = createButton(warningsPanel, __m("Edit"), 52, 21, 0, 0, function()
         local warning = selectedWarning()
         if warning then openWarningDialog(warning) else GRM335.Error("select a warning first") end
     end)
-    UI.frames.warningResolveButton = createButton(warningsPanel, "Resolve", 66, 21, 0, 0, resolveSelectedWarning)
-    UI.frames.warningDeleteButton = createButton(warningsPanel, "Delete", 58, 21, 0, 0, deleteSelectedWarning)
-    UI.frames.warningHistoryButton = createButton(warningsPanel, "History", 62, 21, 0, 0, function()
+    UI.frames.warningResolveButton = createButton(warningsPanel, __m("Resolve"), 66, 21, 0, 0, resolveSelectedWarning)
+    UI.frames.warningDeleteButton = createButton(warningsPanel, __m("Delete"), 58, 21, 0, 0, deleteSelectedWarning)
+    UI.frames.warningHistoryButton = createButton(warningsPanel, __m("History"), 62, 21, 0, 0, function()
         if UI.frames.auditSearch then UI.frames.auditSearch:SetText(UI.selectedWarningId or UI.selectedPersonId or "") end
         UI.auditOffset = 0
         UI.ShowTab("AUDIT")
@@ -2072,11 +2073,11 @@ local function createRosterTab(content)
     notePanel:SetPoint("BOTTOMRIGHT", automationPanel, "BOTTOMRIGHT", 0, 0)
     setBackdrop(notePanel, 0.38)
 
-    createText(observedPanel, "Selected character profile", 14, "TOPLEFT", observedPanel, "TOPLEFT", 10, -11)
+    createText(observedPanel, __m("Selected character profile"), 14, "TOPLEFT", observedPanel, "TOPLEFT", 10, -11)
     UI.frames.profileIntegration = createText(observedPanel, "", nil, "TOPLEFT", observedPanel, "TOPLEFT", 10, -36)
     UI.frames.profileIntegration:SetPoint("TOPRIGHT", observedPanel, "TOPRIGHT", -10, -36)
     UI.frames.profileIntegration:SetTextColor(0.62, 0.7, 0.78)
-    UI.frames.profileSelected = createText(observedPanel, "Select a character", 13, "TOPLEFT", observedPanel, "TOPLEFT", 10, -78)
+    UI.frames.profileSelected = createText(observedPanel, __m("Select a character"), 13, "TOPLEFT", observedPanel, "TOPLEFT", 10, -78)
     UI.frames.profileSelected:SetPoint("TOPRIGHT", observedPanel, "TOPRIGHT", -10, -78)
     UI.frames.profileMeta = createText(observedPanel, "", nil, "TOPLEFT", observedPanel, "TOPLEFT", 10, -101)
     UI.frames.profileMeta:SetPoint("TOPRIGHT", observedPanel, "TOPRIGHT", -10, -101)
@@ -2084,18 +2085,18 @@ local function createRosterTab(content)
     UI.frames.profileMeta:SetJustifyV("TOP")
     UI.frames.profileMeta:SetTextColor(0.7, 0.74, 0.8)
 
-    createText(observedPanel, "Build 1 spec", nil, "TOPLEFT", observedPanel, "TOPLEFT", 10, -151)
-    createText(observedPanel, "Build 1 GS", nil, "TOPLEFT", observedPanel, "TOPLEFT", 146, -151)
+    createText(observedPanel, __m("Build 1 spec"), nil, "TOPLEFT", observedPanel, "TOPLEFT", 10, -151)
+    createText(observedPanel, __m("Build 1 GS"), nil, "TOPLEFT", observedPanel, "TOPLEFT", 146, -151)
 
     local specDropdown = createChoiceDropdown(observedPanel, 128, 22, 10, -169,
         function() return Profile.GetSpecChoices(UI.selectedCharacterKey) end,
         function(value)
-            if not UI.selectedCharacterKey then setStatus("Select a character first"); return end
+            if not UI.selectedCharacterKey then setStatus(__m("Select a character first")); return end
             local profile, err = Profile.SetSpecOverride(UI.selectedCharacterKey, value)
             if profile then
-                setStatus(err == "unchanged" and "Build 1 specialization unchanged"
-                    or (profile.specManual and ("Build 1 manual fallback set to " .. tostring(profile.manualSpec))
-                        or "Build 1 manual fallback cleared"))
+                setStatus(err == "unchanged" and __m("Build 1 specialization unchanged")
+                    or (profile.specManual and (__m("Build 1 manual fallback set to ") .. tostring(profile.manualSpec))
+                        or __m("Build 1 manual fallback cleared")))
                 UI.RefreshRoster()
             else
                 setStatus(tostring(err))
@@ -2118,17 +2119,17 @@ local function createRosterTab(content)
     UI.frames.profileGearScoreInput = gearScoreInput
 
     local function saveGearScoreOverride()
-        if not UI.selectedCharacterKey then setStatus("Select a character first"); return end
+        if not UI.selectedCharacterKey then setStatus(__m("Select a character first")); return end
         local profile, err = Profile.SetGearScoreOverride(UI.selectedCharacterKey, gearScoreInput:GetText() or "")
         if profile then
-            setStatus(err == "unchanged" and "Build 1 GearScore fallback unchanged"
-                or ((tonumber(profile.manualGearScore) or 0) > 0 and "Build 1 GearScore fallback saved" or "Build 1 GearScore fallback cleared"))
+            setStatus(err == "unchanged" and __m("Build 1 GearScore fallback unchanged")
+                or ((tonumber(profile.manualGearScore) or 0) > 0 and __m("Build 1 GearScore fallback saved") or __m("Build 1 GearScore fallback cleared")))
             UI.RefreshRoster()
         else
             setStatus(tostring(err))
         end
     end
-    UI.frames.profileSaveGearScore = createButton(observedPanel, "Save GS", 54, 22, 204, -169,
+    UI.frames.profileSaveGearScore = createButton(observedPanel, __m("Save GS"), 54, 22, 204, -169,
         saveGearScoreOverride,
         "Save a Build 1 GearScore fallback. A later successful automatic detection replaces it; blank clears it.")
     UI.frames.profileClearGearScore = createButton(observedPanel, "X", 26, 22, 260, -169, function()
@@ -2141,20 +2142,20 @@ local function createRosterTab(content)
         self:SetText(detailsValue and tonumber(detailsValue.manualGearScore) and detailsValue.manualGearScore > 0
             and tostring(detailsValue.manualGearScore) or "")
         self:ClearFocus()
-        setStatus("Build 1 GearScore edit cancelled")
+        setStatus(__m("Build 1 GearScore edit cancelled"))
     end)
 
-    createText(observedPanel, "Build 2 spec", nil, "TOPLEFT", observedPanel, "TOPLEFT", 10, -205)
-    createText(observedPanel, "Build 2 GS", nil, "TOPLEFT", observedPanel, "TOPLEFT", 146, -205)
+    createText(observedPanel, __m("Build 2 spec"), nil, "TOPLEFT", observedPanel, "TOPLEFT", 10, -205)
+    createText(observedPanel, __m("Build 2 GS"), nil, "TOPLEFT", observedPanel, "TOPLEFT", 146, -205)
     local offSpecDropdown = createChoiceDropdown(observedPanel, 128, 22, 10, -223,
         function() return Profile.GetSpecChoices(UI.selectedCharacterKey) end,
         function(value)
-            if not UI.selectedCharacterKey then setStatus("Select a character first"); return end
+            if not UI.selectedCharacterKey then setStatus(__m("Select a character first")); return end
             local profile, err = Profile.SetOffSpecOverride(UI.selectedCharacterKey, value)
             if profile then
-                setStatus(err == "unchanged" and "Build 2 specialization unchanged"
-                    or (profile.offSpecManual and ("Build 2 manual fallback set to " .. tostring(profile.manualOffSpec))
-                        or "Build 2 manual fallback cleared"))
+                setStatus(err == "unchanged" and __m("Build 2 specialization unchanged")
+                    or (profile.offSpecManual and (__m("Build 2 manual fallback set to ") .. tostring(profile.manualOffSpec))
+                        or __m("Build 2 manual fallback cleared")))
                 UI.RefreshRoster()
             else
                 setStatus(tostring(err))
@@ -2177,17 +2178,17 @@ local function createRosterTab(content)
     UI.frames.profileOffGearScoreInput = offGearScoreInput
 
     local function saveOffGearScoreOverride()
-        if not UI.selectedCharacterKey then setStatus("Select a character first"); return end
+        if not UI.selectedCharacterKey then setStatus(__m("Select a character first")); return end
         local profile, err = Profile.SetOffGearScoreOverride(UI.selectedCharacterKey, offGearScoreInput:GetText() or "")
         if profile then
-            setStatus(err == "unchanged" and "Build 2 GearScore fallback unchanged"
-                or ((tonumber(profile.manualOffGearScore) or 0) > 0 and "Build 2 GearScore fallback saved" or "Build 2 GearScore fallback cleared"))
+            setStatus(err == "unchanged" and __m("Build 2 GearScore fallback unchanged")
+                or ((tonumber(profile.manualOffGearScore) or 0) > 0 and __m("Build 2 GearScore fallback saved") or __m("Build 2 GearScore fallback cleared")))
             UI.RefreshRoster()
         else
             setStatus(tostring(err))
         end
     end
-    UI.frames.profileSaveOffGearScore = createButton(observedPanel, "Save B2", 60, 22, 196, -223,
+    UI.frames.profileSaveOffGearScore = createButton(observedPanel, __m("Save B2"), 60, 22, 196, -223,
         saveOffGearScoreOverride,
         "Save a Build 2 GearScore fallback. A later successful automatic detection replaces it; blank clears it.")
     UI.frames.profileClearOffGearScore = createButton(observedPanel, "X", 26, 22, 260, -223, function()
@@ -2200,22 +2201,22 @@ local function createRosterTab(content)
         self:SetText(detailsValue and tonumber(detailsValue.manualOffGearScore) and detailsValue.manualOffGearScore > 0
             and tostring(detailsValue.manualOffGearScore) or "")
         self:ClearFocus()
-        setStatus("Build 2 GearScore edit cancelled")
+        setStatus(__m("Build 2 GearScore edit cancelled"))
     end)
 
-    createText(observedPanel, "Profession 1", nil, "TOPLEFT", observedPanel, "TOPLEFT", 10, -259)
-    createText(observedPanel, "Profession 2", nil, "TOPLEFT", observedPanel, "TOPLEFT", 148, -259)
+    createText(observedPanel, __m("Profession 1"), nil, "TOPLEFT", observedPanel, "TOPLEFT", 10, -259)
+    createText(observedPanel, __m("Profession 2"), nil, "TOPLEFT", observedPanel, "TOPLEFT", 148, -259)
     local profession1Dropdown
     local profession2Dropdown
     local function professionChoices() return Profile.GetProfessionChoices() end
     local function saveProfessionChoices()
-        if not UI.selectedCharacterKey then setStatus("Select a character first"); return end
+        if not UI.selectedCharacterKey then setStatus(__m("Select a character first")); return end
         local profile, err = Profile.SetProfessionFields(UI.selectedCharacterKey,
             profession1Dropdown:GetGRMValue(), profession2Dropdown:GetGRMValue())
         if profile then
-            setStatus(err == "unchanged" and "Professions unchanged"
-                or ((profile.profession1Manual or profile.profession2Manual) and "Profession fallbacks saved"
-                    or "Manual profession fallbacks cleared"))
+            setStatus(err == "unchanged" and __m("Professions unchanged")
+                or ((profile.profession1Manual or profile.profession2Manual) and __m("Profession fallbacks saved")
+                    or __m("Manual profession fallbacks cleared")))
             UI.RefreshRoster()
         else
             setStatus(tostring(err))
@@ -2231,35 +2232,35 @@ local function createRosterTab(content)
     UI.frames.profileProfession2Dropdown = profession2Dropdown
 
     local function captureProfileUnit(unit)
-        if not Profile then setStatus("Profile integration is unavailable"); return end
+        if not Profile then setStatus(__m("Profile integration is unavailable")); return end
         local key, err, profile = Profile.CaptureUnit(unit, { manual = true })
-        if not key then setStatus("Capture failed: " .. tostring(err)); return end
+        if not key then setStatus(__m("Capture failed: ") .. tostring(err)); return end
         UI.selectedCharacterKey = key
         UI.selectedPersonId = Store.GetPersonIdForCharacter(key) or UI.selectedPersonId
         setStatus(characterDisplay(key).." | "..tostring(err or "Observation requested"))
         UI.RefreshRoster()
     end
 
-    createButton(observedPanel, "Capture self", 74, 22, 10, -317,
+    createButton(observedPanel, __m("Capture self"), 74, 22, 10, -317,
         function() captureProfileUnit("player") end)
-    createButton(observedPanel, "Target", 70, 22, 88, -317,
+    createButton(observedPanel, __m("Target"), 70, 22, 88, -317,
         function() captureProfileUnit("target") end, "Capture the currently targeted guild member.")
-    createButton(observedPanel, "Mouseover", 82, 22, 162, -317,
+    createButton(observedPanel, __m("Mouseover"), 82, 22, 162, -317,
         function() captureProfileUnit("mouseover") end, "Capture the guild member currently under the mouse.")
 
     local profileHelp = createText(observedPanel,
-        "Build 1/2 are talent-group slots, not main/off roles. Manual values are fallbacks; every later successful detection replaces the affected value.",
+        __m("Build 1/2 are talent-group slots, not main/off roles. Manual values are fallbacks; every later successful detection replaces the affected value."),
         nil, "TOPLEFT", observedPanel, "TOPLEFT", 10, -354)
     profileHelp:SetPoint("TOPRIGHT", observedPanel, "TOPRIGHT", -10, -354)
     profileHelp:SetTextColor(0.66, 0.7, 0.76)
-    UI.frames.profileOpenOptions = createButton(observedPanel, "Open automation options", 170, 23, 0, 0,
+    UI.frames.profileOpenOptions = createButton(observedPanel, __m("Open automation options"), 170, 23, 0, 0,
         function() UI.ShowTab("OPTIONS") end,
         "Open the addon-wide Gear & note automation settings.")
     UI.frames.profileOpenOptions:ClearAllPoints()
     UI.frames.profileOpenOptions:SetPoint("BOTTOMLEFT", observedPanel, "BOTTOMLEFT", 10, 10)
 
-    createText(notePanel, "Guild note projection", 14, "TOPLEFT", notePanel, "TOPLEFT", 10, -11)
-    createText(notePanel, "Current / generated Guild Note", nil, "TOPLEFT", notePanel, "TOPLEFT", 10, -45)
+    createText(notePanel, __m("Guild note projection"), 14, "TOPLEFT", notePanel, "TOPLEFT", 10, -11)
+    createText(notePanel, __m("Current / generated Guild Note"), nil, "TOPLEFT", notePanel, "TOPLEFT", 10, -45)
     UI.frames.profilePublicCurrent = createText(notePanel, "", nil, "TOPLEFT", notePanel, "TOPLEFT", 10, -66)
     UI.frames.profilePublicCurrent:SetPoint("TOPRIGHT", notePanel, "TOPRIGHT", -10, -66)
     UI.frames.profilePublicCurrent:SetTextColor(0.72, 0.76, 0.8)
@@ -2267,7 +2268,7 @@ local function createRosterTab(content)
     UI.frames.profilePublicPreview:SetPoint("TOPRIGHT", notePanel, "TOPRIGHT", -10, -92)
     UI.frames.profilePublicPreview:SetTextColor(0.48, 0.82, 1)
 
-    createText(notePanel, "Current / generated Officer Note", nil, "TOPLEFT", notePanel, "TOPLEFT", 10, -137)
+    createText(notePanel, __m("Current / generated Officer Note"), nil, "TOPLEFT", notePanel, "TOPLEFT", 10, -137)
     UI.frames.profileOfficerCurrent = createText(notePanel, "", nil, "TOPLEFT", notePanel, "TOPLEFT", 10, -158)
     UI.frames.profileOfficerCurrent:SetPoint("TOPRIGHT", notePanel, "TOPRIGHT", -10, -158)
     UI.frames.profileOfficerCurrent:SetTextColor(0.72, 0.76, 0.8)
@@ -2275,7 +2276,7 @@ local function createRosterTab(content)
     UI.frames.profileOfficerPreview:SetPoint("TOPRIGHT", notePanel, "TOPRIGHT", -10, -184)
     UI.frames.profileOfficerPreview:SetTextColor(0.92, 0.75, 0.42)
 
-    createText(notePanel, "Armory link", nil, "TOPLEFT", notePanel, "TOPLEFT", 10, -219)
+    createText(notePanel, __m("Armory link"), nil, "TOPLEFT", notePanel, "TOPLEFT", 10, -219)
     local armoryUrl = createFlatEdit(notePanel, 220, 22, 10, -237)
     armoryUrl:ClearAllPoints()
     armoryUrl:SetPoint("TOPLEFT", notePanel, "TOPLEFT", 10, -237)
@@ -2292,45 +2293,45 @@ local function createRosterTab(content)
         self:SetText(detailsValue and detailsValue.armoryUrl or "")
         self:ClearFocus()
     end)
-    UI.frames.profileArmorySelect = createButton(notePanel, "Select URL", 92, 22, 10, -266, function()
+    UI.frames.profileArmorySelect = createButton(notePanel, __m("Select URL"), 92, 22, 10, -266, function()
         armoryUrl:SetFocus()
         armoryUrl:HighlightText()
     end)
-    UI.frames.profileArmoryPrint = createButton(notePanel, "Print URL", 86, 22, 108, -266, function()
+    UI.frames.profileArmoryPrint = createButton(notePanel, __m("Print URL"), 86, 22, 108, -266, function()
         local value = Util.Trim(armoryUrl:GetText())
-        if value == "" then setStatus("No Armory URL is available for the selected character")
+        if value == "" then setStatus(__m("No Armory URL is available for the selected character"))
         else GRM335.Print(value) end
     end)
 
     local function queueSelectedPublicNote()
-        if not UI.selectedCharacterKey then setStatus("Select a character first"); return end
+        if not UI.selectedCharacterKey then setStatus(__m("Select a character first")); return end
         local force = IsShiftKeyDown and IsShiftKeyDown()
         local ok, err = Profile.QueuePublicNote(UI.selectedCharacterKey, force)
-        setStatus(ok and ("Guild Note queued for " .. characterDisplay(UI.selectedCharacterKey)) or tostring(err))
+        setStatus(ok and (__m("Guild Note queued for ") .. characterDisplay(UI.selectedCharacterKey)) or tostring(err))
     end
     local function queueSelectedAltNote()
-        if not UI.selectedCharacterKey then setStatus("Select an alt first"); return end
+        if not UI.selectedCharacterKey then setStatus(__m("Select an alt first")); return end
         local ok, err = Profile.QueueExplicitOfficerAltNote(UI.selectedCharacterKey)
-        setStatus(ok and ("Officer Note queued for " .. characterDisplay(UI.selectedCharacterKey)) or tostring(err))
+        setStatus(ok and (__m("Officer Note queued for ") .. characterDisplay(UI.selectedCharacterKey)) or tostring(err))
     end
     local function queuePersonAltNotes()
-        if not UI.selectedPersonId then setStatus("Select a person first"); return end
+        if not UI.selectedPersonId then setStatus(__m("Select a person first")); return end
         local count, err = Profile.QueuePersonAltNotes(UI.selectedPersonId, true, true)
-        setStatus(err or (tostring(count) .. " mapped Alt Officer Note update(s) queued"))
+        setStatus(err or (tostring(count) .. __m(" mapped Alt Officer Note update(s) queued")))
     end
 
-    UI.frames.profileWritePublic = createButton(notePanel, "Write Guild Note", 124, 24, 10, -304,
+    UI.frames.profileWritePublic = createButton(notePanel, __m("Write Guild Note"), 124, 24, 10, -304,
         queueSelectedPublicNote)
-    UI.frames.profileWriteAlt = createButton(notePanel, "Write Alt Note", 104, 24, 138, -304,
+    UI.frames.profileWriteAlt = createButton(notePanel, __m("Write Alt Note"), 104, 24, 138, -304,
         queueSelectedAltNote)
-    UI.frames.profileWriteAllAlts = createButton(notePanel, "Write all alts", 124, 24, 10, -336,
+    UI.frames.profileWriteAllAlts = createButton(notePanel, __m("Write all alts"), 124, 24, 10, -336,
         queuePersonAltNotes)
-    UI.frames.profileOpenCharacters = createButton(notePanel, "Characters", 104, 24, 138, -336,
+    UI.frames.profileOpenCharacters = createButton(notePanel, __m("Characters"), 104, 24, 138, -336,
         function() UI.ShowDetailTab("CHARACTERS") end,
         "Return to Characters & notes to review the selected mapping and note values.")
 
     UI.frames.profileWriteHelp = createText(notePanel,
-        "Explicit Officer Note writes replace the complete native note with the bare main name after creating a rollback snapshot. Background automation remains conservative.",
+        __m("Explicit Officer Note writes replace the complete native note with the bare main name after creating a rollback snapshot. Background automation remains conservative."),
         nil, "TOPLEFT", notePanel, "TOPLEFT", 10, -376)
     UI.frames.profileWriteHelp:SetPoint("TOPRIGHT", notePanel, "TOPRIGHT", -10, -376)
     UI.frames.profileWriteHelp:SetTextColor(0.72, 0.68, 0.54)
@@ -2397,7 +2398,7 @@ local function createAuditTab(content)
     local tab = CreateFrame("Frame", nil, content)
     tab:SetAllPoints(content)
     UI.frames.contentTabs.AUDIT = tab
-    createText(tab, "Search audit", nil, "TOPLEFT", tab, "TOPLEFT", 12, -15)
+    createText(tab, __m("Search audit"), nil, "TOPLEFT", tab, "TOPLEFT", 12, -15)
     local search = createEdit(tab, 400, 25, 88, -9, false)
     search:SetScript("OnTextChanged", function()
         if UI.auditSearchTimer then UI.auditSearchTimer:Cancel() end
@@ -2413,10 +2414,10 @@ local function createAuditTab(content)
         UI.auditOffset = 0
         UI.RefreshAudit()
     end, false)
-    createButton(tab, "Newest", 80, 23, 500, -9, function() UI.auditOffset = 0; UI.RefreshAudit() end)
-    createButton(tab, "Export", 80, 23, 585, -9, function() UI.ShowTab("EXPORT"); UI.GenerateExport() end)
+    createButton(tab, __m("Newest"), 80, 23, 500, -9, function() UI.auditOffset = 0; UI.RefreshAudit() end)
+    createButton(tab, __m("Export"), 80, 23, 585, -9, function() UI.ShowTab("EXPORT"); UI.GenerateExport() end)
     local actorHelp = createText(tab,
-        "Note editor is exact for changes made on a GRM335 client; otherwise it is shown as Unknown.",
+        __m("Note editor is exact for changes made on a GRM335 client; otherwise it is shown as Unknown."),
         nil, "TOPRIGHT", tab, "TOPRIGHT", -12, -12, "RIGHT")
     actorHelp:SetWidth(335)
     actorHelp:SetTextColor(0.68, 0.7, 0.74)
@@ -2430,11 +2431,11 @@ local function createAuditTab(content)
         UI.auditOffset = math.max(0, UI.auditOffset - delta * 4)
         UI.RefreshAudit()
     end)
-    createText(panel, "Date", nil, "TOPLEFT", panel, "TOPLEFT", 11, -13)
-    createText(panel, "Actor", nil, "TOPLEFT", panel, "TOPLEFT", 126, -13)
-    createText(panel, "Action", nil, "TOPLEFT", panel, "TOPLEFT", 239, -13)
-    createText(panel, "Entity", nil, "TOPLEFT", panel, "TOPLEFT", 372, -13)
-    createText(panel, "Detail", nil, "TOPLEFT", panel, "TOPLEFT", 520, -13)
+    createText(panel, __m("Date"), nil, "TOPLEFT", panel, "TOPLEFT", 11, -13)
+    createText(panel, __m("Actor"), nil, "TOPLEFT", panel, "TOPLEFT", 126, -13)
+    createText(panel, __m("Action"), nil, "TOPLEFT", panel, "TOPLEFT", 239, -13)
+    createText(panel, __m("Entity"), nil, "TOPLEFT", panel, "TOPLEFT", 372, -13)
+    createText(panel, __m("Detail"), nil, "TOPLEFT", panel, "TOPLEFT", 520, -13)
     local separator = panel:CreateTexture(nil, "ARTWORK")
     separator:SetTexture(0.25, 0.32, 0.42, 0.8)
     separator:SetPoint("TOPLEFT", panel, "TOPLEFT", 8, -38)
@@ -2477,19 +2478,19 @@ local function createSyncTab(content)
     setBackdrop(right, 0.55)
     UI.frames.syncLeftPanel, UI.frames.syncRightPanel = left, right
 
-    createText(left, "Guild synchronization", 15, "TOPLEFT", left, "TOPLEFT", 12, -12)
+    createText(left, __m("Guild synchronization"), 15, "TOPLEFT", left, "TOPLEFT", 12, -12)
     UI.frames.syncSummary = createText(left, "", nil, "TOPLEFT", left, "TOPLEFT", 12, -38)
     UI.frames.syncSummary:SetTextColor(0.68, 0.72, 0.78)
 
-    createButton(left, "Hello all", 92, 23, 12, -68, function()
+    createButton(left, __m("Hello all"), 92, 23, 12, -68, function()
         local count, err = Sync.SyncAll(false)
-        setStatus(err or ("Hello sent to " .. tostring(count) .. " guild peer(s)"))
+        setStatus(err or (__m("Hello sent to ") .. tostring(count) .. __m(" guild peer(s)")))
     end)
-    createButton(left, "Full sync all", 102, 23, 110, -68, function()
+    createButton(left, __m("Full sync all"), 102, 23, 110, -68, function()
         local count, err = Sync.SyncAll(true)
-        setStatus(err or ("Full synchronization queued for " .. tostring(count) .. " guild peer(s)"))
+        setStatus(err or (__m("Full synchronization queued for ") .. tostring(count) .. __m(" guild peer(s)")))
     end)
-    createButton(left, "Refresh roster", 105, 23, 218, -68, function() Roster.RequestScan(0.05) end)
+    createButton(left, __m("Refresh roster"), 105, 23, 218, -68, function() Roster.RequestScan(0.05) end)
 
     -- Keep Target peer controls in one anchored row.  InputBoxTemplate extends
     -- decorative textures outside the EditBox frame on the 3.3.5 client and
@@ -2498,11 +2499,11 @@ local function createSyncTab(content)
     targetRow:SetPoint("TOPRIGHT", left, "TOPRIGHT", -12, -98)
     targetRow:SetHeight(30)
     UI.frames.syncTargetRow = targetRow
-    local targetLabel = createText(targetRow, "Target peer", nil, "LEFT", targetRow, "LEFT", 0, 0)
+    local targetLabel = createText(targetRow, __m("Target peer"), nil, "LEFT", targetRow, "LEFT", 0, 0)
     targetLabel:SetWidth(82)
-    local syncButton = createButton(targetRow, "Sync", 70, 22, 0, 0, function() end,
+    local syncButton = createButton(targetRow, __m("Sync"), 70, 22, 0, 0, function() end,
         "Queue a complete synchronization with the named guild peer. Enter in the field does the same.")
-    local pingButton = createButton(targetRow, "Ping", 70, 22, 0, 0, function() end)
+    local pingButton = createButton(targetRow, __m("Ping"), 70, 22, 0, 0, function() end)
     syncButton:ClearAllPoints();syncButton:SetPoint("RIGHT",pingButton,"LEFT",-6,0)
     pingButton:ClearAllPoints();pingButton:SetPoint("RIGHT",targetRow,"RIGHT",0,0)
     local target = createFlatEdit(targetRow, 180, 24, 0, 0)
@@ -2511,21 +2512,21 @@ local function createSyncTab(content)
     local function syncTarget()
         local name = Util.Trim(target:GetText())
         local ok, err = Sync.SyncTarget(name, true)
-        setStatus(ok and ("Synchronization queued for " .. name) or tostring(err))
+        setStatus(ok and (__m("Synchronization queued for ") .. name) or tostring(err))
     end
     syncButton:SetScript("OnClick",syncTarget)
     pingButton:SetScript("OnClick",function()
         local name = Util.Trim(target:GetText()); local ok, err = Sync.Ping(name)
-        setStatus(ok and ("Ping sent to " .. name) or tostring(err))
+        setStatus(ok and (__m("Ping sent to ") .. name) or tostring(err))
     end)
     bindEnter(target, syncTarget, false)
-    setEditCancel(target, function(self) self:SetText(""); self:ClearFocus(); setStatus("Target peer entry cancelled") end)
+    setEditCancel(target, function(self) self:SetText(""); self:ClearFocus(); setStatus(__m("Target peer entry cancelled")) end)
 
-    createText(left, "Known peers", nil, "TOPLEFT", left, "TOPLEFT", 12, -144)
-    createText(left, "Name", nil, "TOPLEFT", left, "TOPLEFT", 19, -168)
-    createText(left, "Version", nil, "TOPLEFT", left, "TOPLEFT", 137, -168)
-    createText(left, "Last seen", nil, "TOPLEFT", left, "TOPLEFT", 210, -168)
-    createText(left, "Result", nil, "TOPLEFT", left, "TOPLEFT", 323, -168)
+    createText(left, __m("Known peers"), nil, "TOPLEFT", left, "TOPLEFT", 12, -144)
+    createText(left, __m("Name"), nil, "TOPLEFT", left, "TOPLEFT", 19, -168)
+    createText(left, __m("Version"), nil, "TOPLEFT", left, "TOPLEFT", 137, -168)
+    createText(left, __m("Last seen"), nil, "TOPLEFT", left, "TOPLEFT", 210, -168)
+    createText(left, __m("Result"), nil, "TOPLEFT", left, "TOPLEFT", 323, -168)
     local peerList = CreateFrame("Frame", nil, left)
     peerList:SetPoint("TOPLEFT", left, "TOPLEFT", 10, -184)
     peerList:SetPoint("BOTTOMRIGHT", left, "BOTTOMRIGHT", -8, 8)
@@ -2537,20 +2538,20 @@ local function createSyncTab(content)
     UI.frames.peerScrollBar = createVirtualScrollBar(peerList, -4, 4, function(offset) UI.peerOffset = offset; UI.RefreshSync() end,
         "Scroll through all addon peers discovered in this guild.")
 
-    createText(right, "Transport", 15, "TOPLEFT", right, "TOPLEFT", 12, -12)
+    createText(right, __m("Transport"), 15, "TOPLEFT", right, "TOPLEFT", 12, -12)
     UI.frames.transportText = createText(right, "", nil, "TOPLEFT", right, "TOPLEFT", 12, -42)
     UI.frames.transportText:SetJustifyH("LEFT"); UI.frames.transportText:SetJustifyV("TOP")
 
-    createText(right, "Conflict log", 15, "TOPLEFT", right, "TOPLEFT", 12, -270)
+    createText(right, __m("Conflict log"), 15, "TOPLEFT", right, "TOPLEFT", 12, -270)
     UI.frames.conflictText = createText(right, "", nil, "TOPLEFT", right, "TOPLEFT", 12, -300)
     UI.frames.conflictText:SetJustifyV("TOP")
-    local clear = createButton(right, "Clear conflicts", 110, 22, 12, -487, function() Store.ClearConflicts(); UI.RefreshSync() end)
-    local copy = createButton(right, "Copy diagnostics", 120, 22, 128, -487, function()
+    local clear = createButton(right, __m("Clear conflicts"), 110, 22, 12, -487, function() Store.ClearConflicts(); UI.RefreshSync() end)
+    local copy = createButton(right, __m("Copy diagnostics"), 120, 22, 128, -487, function()
         UI.ShowTab("EXPORT")
         local status = Sync.GetStatus(true)
         local text = GRM335.Json.Encode({ runtime = GRM335.Runtime, sync = status, stats = Store.GetStatistics() })
         UI.LoadExportParts({ text }, { parts = 1, people = 0, bytes = string.len(text), kind = "diagnostics" })
-        setStatus("Diagnostics loaded as one safe JSON part")
+        setStatus(__m("Diagnostics loaded as one safe JSON part"))
     end)
     UI.frames.syncClearConflicts, UI.frames.syncCopyDiagnostics = clear, copy
 
@@ -2614,7 +2615,7 @@ local function createScrollingEdit(parent, x, y, width, height)
         if not UI.suppressExportTextChanged then
             UI.importTextDirty = true
             if string.len(text) >= EXPORT_EDIT_MAX_LETTERS then
-                setStatus("The current JSON part reached the safe EditBox limit; validation will fail if the paste was truncated")
+                setStatus(__m("The current JSON part reached the safe EditBox limit; validation will fail if the paste was truncated"))
             end
         end
     end)
@@ -2649,7 +2650,7 @@ function UI.UpdateExportNavigation()
     if UI.frames.exportPageLabel then
         local imported = index > 0 and UI.exportImportedParts[index]
         local suffix = imported and "  |cff65d66e(imported)|r" or ""
-        UI.frames.exportPageLabel:SetText(count > 0 and ("Part " .. tostring(index) .. " / " .. tostring(count) .. suffix) or "No JSON generated")
+        UI.frames.exportPageLabel:SetText(count > 0 and (__m("Part ") .. tostring(index) .. " / " .. tostring(count) .. suffix) or __m("No JSON generated"))
     end
     if UI.frames.exportPrevious then
         if index > 1 then UI.frames.exportPrevious:Enable() else UI.frames.exportPrevious:Disable() end
@@ -2687,7 +2688,7 @@ function UI.GenerateExport()
     if UI.exportGenerating then return end
     UI.exportGenerating = true
     if UI.frames.exportGenerate then UI.frames.exportGenerate:Disable() end
-    setStatus("Generating compact, safe-sized editable JSON parts...")
+    setStatus(__m("Generating compact, safe-sized editable JSON parts..."))
 
     -- Defer one frame so the status text is painted before the bounded export
     -- build begins. Unlike RC1/RC2, this path never serializes audit/journal data.
@@ -2697,19 +2698,19 @@ function UI.GenerateExport()
         if UI.frames.exportGenerate then UI.frames.exportGenerate:Enable() end
 
         if not callOk then
-            setStatus("Export failed: " .. tostring(parts))
+            setStatus(__m("Export failed: ") .. tostring(parts))
             return
         end
         if not parts then
-            setStatus("Export failed: " .. tostring(details))
+            setStatus(__m("Export failed: ") .. tostring(details))
             return
         end
 
         UI.LoadExportParts(parts, details)
         setStatus(
-            "Generated " .. tostring(details.parts or #parts) .. " safe JSON part(s), "
-            .. tostring(details.people or 0) .. " people, " .. tostring(details.bytes or 0) .. " bytes total; "
-            .. "copy or import each part separately"
+            __m("Generated ") .. tostring(details.parts or #parts) .. __m(" safe JSON part(s), ")
+            .. tostring(details.people or 0) .. __m(" people, ") .. tostring(details.bytes or 0) .. __m(" bytes total; ")
+            .. __m("copy or import each part separately")
         )
     end)
 end
@@ -2718,9 +2719,9 @@ local function createExportTab(content)
     local tab = CreateFrame("Frame", nil, content)
     tab:SetAllPoints(content)
     UI.frames.contentTabs.EXPORT = tab
-    createText(tab, "Safe editable JSON exchange", 15, "TOPLEFT", tab, "TOPLEFT", 12, -12)
+    createText(tab, __m("Safe editable JSON exchange"), 15, "TOPLEFT", tab, "TOPLEFT", 12, -12)
     local info = createText(tab,
-        "Generate creates compact, independently importable JSON parts. Audit, journal and duplicate roster snapshots stay in SavedVariables and officer sync, so the 3.3.5a client never has to render a multi-hundred-kilobyte EditBox.",
+        __m("Generate creates compact, independently importable JSON parts. Audit, journal and duplicate roster snapshots stay in SavedVariables and officer sync, so the 3.3.5a client never has to render a multi-hundred-kilobyte EditBox."),
         nil, "TOPLEFT", tab, "TOPLEFT", 12, -38)
     info:SetWidth(980)
     info:SetTextColor(0.68, 0.72, 0.78)
@@ -2729,43 +2730,43 @@ local function createExportTab(content)
     UI.frames.exportScroll = scroll
     UI.frames.exportEdit = edit
 
-    UI.frames.exportGenerate = createButton(tab, "Generate", 90, 23, 12, -520, UI.GenerateExport)
-    UI.frames.exportPrevious = createButton(tab, "Previous", 70, 23, 108, -520, function()
+    UI.frames.exportGenerate = createButton(tab, __m("Generate"), 90, 23, 12, -520, UI.GenerateExport)
+    UI.frames.exportPrevious = createButton(tab, __m("Previous"), 70, 23, 108, -520, function()
         UI.ShowExportPart((UI.exportPartIndex or 1) - 1)
     end)
-    UI.frames.exportPageLabel = createText(tab, "No JSON generated", nil, "TOPLEFT", tab, "TOPLEFT", 188, -526)
+    UI.frames.exportPageLabel = createText(tab, __m("No JSON generated"), nil, "TOPLEFT", tab, "TOPLEFT", 188, -526)
     UI.frames.exportPageLabel:SetWidth(150)
-    UI.frames.exportNext = createButton(tab, "Next", 60, 23, 340, -520, function()
+    UI.frames.exportNext = createButton(tab, __m("Next"), 60, 23, 340, -520, function()
         UI.ShowExportPart((UI.exportPartIndex or 0) + 1)
     end)
-    createButton(tab, "Select all", 82, 23, 406, -520, function() edit:SetFocus(); edit:HighlightText() end)
-    createButton(tab, "Clear part", 82, 23, 494, -520, function()
+    createButton(tab, __m("Select all"), 82, 23, 406, -520, function() edit:SetFocus(); edit:HighlightText() end)
+    createButton(tab, __m("Clear part"), 82, 23, 494, -520, function()
         UI.SetExportText("")
         if UI.exportPartIndex and UI.exportPartIndex > 0 then UI.exportParts[UI.exportPartIndex] = "" end
     end)
     local function validateExportPart()
         local decoded, err = GRM335.Json.Decode(edit:GetText() or "")
         if not decoded or decoded.format ~= "GRM335-EXPORT" then
-            setStatus("Validation failed: " .. tostring(err or "wrong export envelope"))
+            setStatus(__m("Validation failed: ") .. tostring(err or "wrong export envelope"))
             return
         end
         local version = tonumber(decoded.version)
         if version == 2 and type(decoded.view) == "table" then
-            setStatus("Valid editable JSON part " .. tostring(decoded.part or 1) .. " / " .. tostring(decoded.parts or 1))
+            setStatus(__m("Valid editable JSON part ") .. tostring(decoded.part or 1) .. " / " .. tostring(decoded.parts or 1))
         elseif version == 1 and type(decoded.data) == "table" then
-            setStatus("Valid legacy RC1/RC2 full export")
+            setStatus(__m("Valid legacy RC1/RC2 full export"))
         else
-            setStatus("Validation failed: unsupported export version or missing payload")
+            setStatus(__m("Validation failed: unsupported export version or missing payload"))
         end
     end
-    createButton(tab, "Validate", 82, 23, 582, -520, validateExportPart)
+    createButton(tab, __m("Validate"), 82, 23, 582, -520, validateExportPart)
     bindEnter(edit, validateExportPart, true)
-    createButton(tab, "Merge part", 96, 23, 670, -520, function()
+    createButton(tab, __m("Merge part"), 96, 23, 670, -520, function()
         if not requireEditPermission() then return end
         StaticPopup_Show("GRM335_IMPORT_CONFIRM")
     end)
-    createButton(tab, "SavedVariables path", 190, 23, 772, -520, function()
-        setStatus("WTF\\Account\\<account>\\SavedVariables\\ElvUI_GRM.lua")
+    createButton(tab, __m("SavedVariables path"), 190, 23, 772, -520, function()
+        setStatus(__m("WTF\\Account\\<account>\\SavedVariables\\ElvUI_GRM.lua"))
     end)
 
     UI.frames.exportStats = createText(tab, "", nil, "TOPLEFT", tab, "TOPLEFT", 12, -558)
@@ -2823,7 +2824,7 @@ local function ensureCharacterMenu()
         self.characterKey = nil
         hideTooltip()
     end)
-    menu.title = createText(menu, "Character actions", 14, "TOPLEFT", menu, "TOPLEFT", 14, -14)
+    menu.title = createText(menu, __m("Character actions"), 14, "TOPLEFT", menu, "TOPLEFT", 14, -14)
     menu.subtitle = createText(menu, "", nil, "TOPLEFT", menu, "TOPLEFT", 14, -36)
     menu.subtitle:SetWidth(262)
     menu.subtitle:SetTextColor(0.65, 0.7, 0.78)
@@ -2903,7 +2904,7 @@ openCharacterMenu = function(anchor, characterKey)
         membershipText = record.rankName ~= "" and record.rankName or "Unknown rank"
     end
     menu.subtitle:SetText(membershipText
-        .. "  |  " .. (key == Store.GetMainKey(personId) and "Main" or "Alt"))
+        .. "  |  " .. (key == Store.GetMainKey(personId) and __m("Main") or __m("Alt")))
 
     local canEdit = Roster.CanEdit()
     local characters = personId and Store.GetCharactersForPerson(personId, true) or {}
@@ -2918,57 +2919,57 @@ openCharacterMenu = function(anchor, characterKey)
     end
 
     local rows = menu.rows
-    configureCharacterMenuRow(rows[1], "Open Characters & notes", true, function()
+    configureCharacterMenuRow(rows[1], __m("Open Characters & notes"), true, function()
         UI.ShowTab("ROSTER"); UI.ShowDetailTab("CHARACTERS")
     end, "Open this person's character list and Blizzard guild notes.")
-    configureCharacterMenuRow(rows[2], "Open Gear & notes", true, function()
+    configureCharacterMenuRow(rows[2], __m("Open Gear & notes"), true, function()
         UI.ShowTab("ROSTER"); UI.ShowDetailTab("AUTOMATION")
     end, "Open this character's observed profile and generated note previews.")
-    configureCharacterMenuRow(rows[3], "Whisper " .. record.name, true, function()
+    configureCharacterMenuRow(rows[3], __m("Whisper ") .. record.name, true, function()
         ChatFrame_SendTell(record.name)
     end, "Open a whisper to this character.")
-    configureCharacterMenuRow(rows[4], "Set as person main", canEdit and key ~= mainKey, function()
+    configureCharacterMenuRow(rows[4], __m("Set as person main"), canEdit and key ~= mainKey, function()
         local operation, err = Store.SetMain(personId, key)
-        setStatus(operation and "Main character updated" or tostring(err))
+        setStatus(operation and __m("Main character updated") or tostring(err))
     end, "Make this character the main of the current person group.", key == mainKey and "This character is already the main." or nil)
-    configureCharacterMenuRow(rows[5], "Link to another person...", canEdit, function()
+    configureCharacterMenuRow(rows[5], __m("Link to another person..."), canEdit, function()
         openLinkDialog(key)
     end, "Move this character into the person group containing another current-guild or verified external character.")
-    configureCharacterMenuRow(rows[6], "Unlink into own person", canEdit and #characters > 1 and key ~= mainKey, function()
+    configureCharacterMenuRow(rows[6], __m("Unlink into own person"), canEdit and #characters > 1 and key ~= mainKey, function()
         local operation, err = Store.UnlinkCharacter(key)
-        setStatus(operation and "Character unlinked" or tostring(err))
+        setStatus(operation and __m("Character unlinked") or tostring(err))
     end, "Detach this alt into a new one-character person record.",
         key == mainKey and "Set another main before unlinking the current main." or (#characters <= 1 and "This is already a one-character person." or nil))
-    configureCharacterMenuRow(rows[7], "Rank: " .. (record.rankName ~= "" and record.rankName or "Unknown"), false, nil,
+    configureCharacterMenuRow(rows[7], __m("Rank: ") .. (record.rankName ~= "" and record.rankName or __m("Unknown")), false, nil,
         "Current Blizzard guild rank. Rank changes below move one step at a time.")
-    configureCharacterMenuRow(rows[8], "Choose target rank...", canChooseRank, function()
+    configureCharacterMenuRow(rows[8], __m("Choose target rank..."), canChooseRank, function()
         UI.OpenRankSelector(key)
     end, "Select a target rank. Each step waits for its actual server acknowledgement.", "Native rank permission unavailable.")
-    configureCharacterMenuRow(rows[9], "Resume automatic Alt mapping", canEdit and GRM335.GuildStructure.HasManualOverride(key), function()
-        local ok,err=GRM335.GuildStructure.ClearManualOverride(key);setStatus(ok and "Local rank exception cleared" or err)
+    configureCharacterMenuRow(rows[9], __m("Resume automatic Alt mapping"), canEdit and GRM335.GuildStructure.HasManualOverride(key), function()
+        local ok,err=GRM335.GuildStructure.ClearManualOverride(key);setStatus(ok and __m("Local rank exception cleared") or err)
     end, "Remove this character's local manual rank exception.", "No local rank exception is active.")
     local isGuildMember = record.status == "member"
-    configureCharacterMenuRow(rows[10], "Write generated Guild Note",
+    configureCharacterMenuRow(rows[10], __m("Write generated Guild Note"),
         isGuildMember and profile ~= nil and profile.publicPreview ~= "" and integration.canEditPublicNote == true, function()
         local ok, err = Profile.QueuePublicNote(key, IsShiftKeyDown and IsShiftKeyDown())
-        setStatus(ok and ("Guild Note queued for " .. record.name) or tostring(err))
+        setStatus(ok and (__m("Guild Note queued for ") .. record.name) or tostring(err))
     end, "Queue this character's generated Spec, GS (Prof1, Prof2) Guild Note. Missing profile components are omitted. Hold Shift to force this one public-note write.",
         not isGuildMember and "External characters have no row in this guild's Blizzard roster."
             or (profile and profile.publicPreview == "" and tostring(profile.publicError or "No profile component is available.")
                 or (profile and "You cannot edit Guild Notes with the current guild permissions." or "No captured/profile note data is available.")))
     local altPreview = profile and profile.officerPreview and profile.officerPreview ~= ""
-    configureCharacterMenuRow(rows[11], "Write canonical Alt Officer Note",
+    configureCharacterMenuRow(rows[11], __m("Write canonical Alt Officer Note"),
         isGuildMember and altPreview and integration.canEditOfficerNote == true, function()
         local ok, err = Profile.QueueExplicitOfficerAltNote(key)
-        setStatus(ok and ("Officer Note queued for " .. record.name) or tostring(err))
+        setStatus(ok and (__m("Officer Note queued for ") .. record.name) or tostring(err))
     end, "Write the mapped main name while preserving DKP ownership. GuildDKP balances/banks are never replaced; QDKP2 payloads are retained.",
         not isGuildMember and "External characters have no Officer Note in this guild."
             or (key == mainKey and "The selected character is the main, not an alt." or "No Officer Note preview or edit permission is available."))
-    configureCharacterMenuRow(rows[12], "Add verified external...", canEdit and External ~= nil, function()
+    configureCharacterMenuRow(rows[12], __m("Add verified external..."), canEdit and External ~= nil, function()
         openExternalDialog()
     end, BUTTON_HELP["Add external..."],
         External == nil and "The external-character module is unavailable." or nil)
-    configureCharacterMenuRow(rows[13], "Remove external character...", canEdit and record.status == "external", function()
+    configureCharacterMenuRow(rows[13], __m("Remove external character..."), canEdit and record.status == "external", function()
         StaticPopup_Show("GRM335_REMOVE_EXTERNAL", record.name, nil, key)
     end, BUTTON_HELP["Remove external"],
         record.status ~= "external" and "Only verified external characters can be removed with this action." or nil)
@@ -3006,10 +3007,10 @@ local function createLinkDialog()
     end)
     dialog.characterText = createText(dialog, "", nil, "TOPLEFT", dialog, "TOPLEFT", 18, -20)
     dialog.characterText:SetWidth(460)
-    createText(dialog, "Target main or any managed character of the target person", nil, "TOPLEFT", dialog, "TOPLEFT", 18, -66)
+    createText(dialog, __m("Target main or any managed character of the target person"), nil, "TOPLEFT", dialog, "TOPLEFT", 18, -66)
     dialog.input = createEdit(dialog, 330, 25, 18, -82, false)
     dialog.input:SetMaxLetters(48)
-    dialog.match = createText(dialog, "Start typing a guild or verified external character name", nil, "TOPLEFT", dialog, "TOPLEFT", 18, -115)
+    dialog.match = createText(dialog, __m("Start typing a guild or verified external character name"), nil, "TOPLEFT", dialog, "TOPLEFT", 18, -115)
     dialog.match:SetWidth(460)
     dialog.match:SetTextColor(0.66, 0.72, 0.8)
 
@@ -3086,14 +3087,14 @@ local function createLinkDialog()
         local exact = query ~= "" and Roster.ResolveCharacterKey(query) or nil
         if exact and exact ~= dialog.characterKey then
             local personId = Store.GetPersonIdForCharacter(exact)
-            dialog.match:SetText("Exact match -> |cff79c5ff" .. Store.GetDisplayName(personId) .. "|r")
+            dialog.match:SetText(__m("Exact match -> |cff79c5ff") .. Store.GetDisplayName(personId) .. __m("|r"))
         elseif dialog.matches and #dialog.matches > 0 then
             local selected = dialog.matches[dialog.selectedMatchIndex] or dialog.matches[1]
-            dialog.match:SetText("Suggested -> |cff79c5ff" .. selected.name .. "|r in " .. Store.GetDisplayName(selected.personId))
+            dialog.match:SetText(__m("Suggested -> |cff79c5ff") .. selected.name .. __m("|r in ") .. Store.GetDisplayName(selected.personId))
         elseif query == "" then
-            dialog.match:SetText("Start typing a guild or verified external character name")
+            dialog.match:SetText(__m("Start typing a guild or verified external character name"))
         else
-            dialog.match:SetText("No managed character matches '" .. query .. "'")
+            dialog.match:SetText(__m("No managed character matches '") .. query .. "'")
         end
     end
 
@@ -3135,7 +3136,7 @@ local function createLinkDialog()
             UI.selectedCharacterKey = sourceKey
             UI.selectedPersonId = Store.GetPersonIdForCharacter(sourceKey) or targetPerson
             cancelDialog()
-            setStatus(characterDisplay(sourceKey) .. " linked to " .. characterDisplay(target) .. " and synchronized")
+            setStatus(characterDisplay(sourceKey) .. __m(" linked to ") .. characterDisplay(target) .. __m(" and synchronized"))
             UI.RefreshAll()
         else
             GRM335.Error(err)
@@ -3161,8 +3162,8 @@ local function createLinkDialog()
     -- mouse selection, Tab completion, Enter submit and Escape cancel.
     setEditCancel(dialog.input, cancelDialog)
     bindEnter(dialog.input, function() dialog.Submit() end, false)
-    dialog.linkButton = createButton(dialog, "Link", 90, 23, 286, -286, function() dialog.Submit() end)
-    dialog.cancelButton = createButton(dialog, "Cancel", 90, 23, 384, -286, cancelDialog)
+    dialog.linkButton = createButton(dialog, __m("Link"), 90, 23, 286, -286, function() dialog.Submit() end)
+    dialog.cancelButton = createButton(dialog, __m("Cancel"), 90, 23, 384, -286, cancelDialog)
     dialog:Hide()
     UI.frames.linkDialog = dialog
 end
@@ -3186,15 +3187,15 @@ local function createExternalDialog()
     dialog.busy = false
     dialog.suppressInput = false
 
-    dialog.title = createText(dialog, "Add verified external character", 16, "TOPLEFT", dialog, "TOPLEFT", 18, -18)
+    dialog.title = createText(dialog, __m("Add verified external character"), 16, "TOPLEFT", dialog, "TOPLEFT", 18, -18)
     local intro = createText(dialog,
-        "Only a real character verified from target, mouseover, or an exact online /who result can be added. "
-        .. "External characters are synchronized between officers, but no Blizzard Guild/Officer Note can be written for them.",
+        __m("Only a real character verified from target, mouseover, or an exact online /who result can be added. ")
+        .. __m("External characters are synchronized between officers, but no Blizzard Guild/Officer Note can be written for them."),
         nil, "TOPLEFT", dialog, "TOPLEFT", 18, -46)
     intro:SetPoint("TOPRIGHT", dialog, "TOPRIGHT", -18, -46)
     intro:SetTextColor(0.72, 0.76, 0.82)
 
-    createText(dialog, "Exact character name", nil, "TOPLEFT", dialog, "TOPLEFT", 18, -94)
+    createText(dialog, __m("Exact character name"), nil, "TOPLEFT", dialog, "TOPLEFT", 18, -94)
     dialog.nameInput = createFlatEdit(dialog, 250, 24, 18, -111)
     dialog.nameInput:SetMaxLetters(48)
     attachTooltip(dialog.nameInput, "External character name", {
@@ -3202,23 +3203,23 @@ local function createExternalDialog()
         "A typed name alone is never accepted as proof that the character exists."
     })
 
-    dialog.targetButton = createButton(dialog, "Use target", 92, 24, 278, -111, function()
+    dialog.targetButton = createButton(dialog, __m("Use target"), 92, 24, 278, -111, function()
         local metadata, err = External and External.VerifyUnit and External.VerifyUnit("target")
         if metadata then
-            dialog.SetVerified(metadata, "Verified from your current target.", "target")
+            dialog.SetVerified(metadata, __m("Verified from your current target."), "target")
         else
             dialog.ClearVerification(tostring(err), true)
         end
     end, BUTTON_HELP["Use target"])
-    dialog.mouseoverButton = createButton(dialog, "Use mouseover", 112, 24, 374, -111, function()
+    dialog.mouseoverButton = createButton(dialog, __m("Use mouseover"), 112, 24, 374, -111, function()
         local metadata, err = External and External.VerifyUnit and External.VerifyUnit("mouseover")
         if metadata then
-            dialog.SetVerified(metadata, "Verified from the current mouseover player.", "mouseover")
+            dialog.SetVerified(metadata, __m("Verified from the current mouseover player."), "mouseover")
         else
             dialog.ClearVerification(tostring(err), true)
         end
     end, BUTTON_HELP["Use mouseover"])
-    dialog.whoButton = createButton(dialog, "Verify /who", 84, 24, 490, -111, nil, BUTTON_HELP["Verify /who"])
+    dialog.whoButton = createButton(dialog, __m("Verify /who"), 84, 24, 490, -111, nil, BUTTON_HELP["Verify /who"])
 
     local verifiedPanel = CreateFrame("Frame", nil, dialog)
     verifiedPanel:SetPoint("TOPLEFT", dialog, "TOPLEFT", 18, -150)
@@ -3226,9 +3227,9 @@ local function createExternalDialog()
     verifiedPanel:SetHeight(132)
     setBackdrop(verifiedPanel, 0.42)
     dialog.verifiedPanel = verifiedPanel
-    dialog.verifiedTitle = createText(verifiedPanel, "No character verified", 14, "TOPLEFT", verifiedPanel, "TOPLEFT", 12, -12)
+    dialog.verifiedTitle = createText(verifiedPanel, __m("No character verified"), 14, "TOPLEFT", verifiedPanel, "TOPLEFT", 12, -12)
     dialog.verifiedDetails = createText(verifiedPanel,
-        "Use target/mouseover, or enter an exact online character name and run /who verification.",
+        __m("Use target/mouseover, or enter an exact online character name and run /who verification."),
         nil, "TOPLEFT", verifiedPanel, "TOPLEFT", 12, -39)
     dialog.verifiedDetails:SetPoint("TOPRIGHT", verifiedPanel, "TOPRIGHT", -12, -39)
     dialog.verifiedDetails:SetTextColor(0.66, 0.72, 0.8)
@@ -3237,10 +3238,10 @@ local function createExternalDialog()
     dialog.selectedGroup:SetPoint("TOPRIGHT", dialog, "TOPRIGHT", -18, -298)
     dialog.selectedGroup:SetTextColor(0.72, 0.8, 0.9)
 
-    dialog.addNewButton = createButton(dialog, "Add as new main", 158, 25, 18, -326, nil, BUTTON_HELP["Add as new main"])
-    dialog.addAltButton = createButton(dialog, "Add as selected alt", 176, 25, 183, -326, nil, BUTTON_HELP["Add as selected alt"])
-    dialog.addMainButton = createButton(dialog, "Add as selected main", 190, 25, 366, -326, nil, BUTTON_HELP["Add as selected main"])
-    dialog.cancelButton = createButton(dialog, "Cancel", 92, 24, 482, -386, nil, BUTTON_HELP["Cancel"])
+    dialog.addNewButton = createButton(dialog, __m("Add as new main"), 158, 25, 18, -326, nil, BUTTON_HELP["Add as new main"])
+    dialog.addAltButton = createButton(dialog, __m("Add as selected alt"), 176, 25, 183, -326, nil, BUTTON_HELP["Add as selected alt"])
+    dialog.addMainButton = createButton(dialog, __m("Add as selected main"), 190, 25, 366, -326, nil, BUTTON_HELP["Add as selected main"])
+    dialog.cancelButton = createButton(dialog, __m("Cancel"), 92, 24, 482, -386, nil, BUTTON_HELP["Cancel"])
     dialog.status = createText(dialog, "", nil, "BOTTOMLEFT", dialog, "BOTTOMLEFT", 18, 21)
     dialog.status:SetPoint("BOTTOMRIGHT", dialog.cancelButton, "BOTTOMLEFT", -12, 0)
     dialog.status:SetTextColor(0.75, 0.78, 0.84)
@@ -3250,10 +3251,10 @@ local function createExternalDialog()
         local selectedPerson = UI.selectedPersonId and Store.GetPerson(UI.selectedPersonId) or nil
         local selectedName = selectedPerson and Store.GetDisplayName(UI.selectedPersonId) or nil
         if selectedName and selectedName ~= "" then
-            dialog.selectedGroup:SetText("Selected person group: |cffffffff" .. selectedName
-                .. "|r  -  choose Alt or Main to attach the verified character here.")
+            dialog.selectedGroup:SetText(__m("Selected person group: |cffffffff") .. selectedName
+                .. __m("|r  -  choose Alt or Main to attach the verified character here."))
         else
-            dialog.selectedGroup:SetText("No person group selected. Only 'Add as new main' is available.")
+            dialog.selectedGroup:SetText(__m("No person group selected. Only 'Add as new main' is available."))
         end
         setButtonEnabled(dialog.targetButton, not dialog.busy)
         setButtonEnabled(dialog.mouseoverButton, not dialog.busy)
@@ -3266,9 +3267,9 @@ local function createExternalDialog()
     function dialog.ClearVerification(message, isError)
         dialog.verified = nil
         dialog.verifiedUnit = nil
-        dialog.verifiedTitle:SetText("No character verified")
+        dialog.verifiedTitle:SetText(__m("No character verified"))
         dialog.verifiedTitle:SetTextColor(0.82, 0.82, 0.82)
-        dialog.verifiedDetails:SetText("Use target/mouseover, or enter an exact online character name and run /who verification.")
+        dialog.verifiedDetails:SetText(__m("Use target/mouseover, or enter an exact online character name and run /who verification."))
         dialog.status:SetText(tostring(message or ""))
         dialog.status:SetTextColor(isError and 1 or 0.75, isError and 0.42 or 0.78, isError and 0.34 or 0.84)
         dialog.RefreshActions()
@@ -3285,16 +3286,16 @@ local function createExternalDialog()
         local guildText = metadata.guildName and metadata.guildName ~= "" and metadata.guildName or "not in a guild"
         local classText = metadata.class and metadata.class ~= "" and metadata.class or "Unknown class"
         local levelText = tonumber(metadata.level) and tonumber(metadata.level) > 0 and tostring(metadata.level) or "?"
-        dialog.verifiedTitle:SetText(tostring(metadata.name or "?") .. " - verified external character")
+        dialog.verifiedTitle:SetText(tostring(metadata.name or "?") .. __m(" - verified external character"))
         dialog.verifiedTitle:SetTextColor(0.45, 0.88, 0.58)
         dialog.verifiedDetails:SetText(
-            "Realm: " .. tostring(metadata.realm or GRM335.State.realm or "-")
-            .. "   |   Level/class: " .. levelText .. " " .. classText
-            .. "\nCurrent guild: " .. guildText
+            __m("Realm: ") .. tostring(metadata.realm or GRM335.State.realm or "-")
+            .. __m("   |   Level/class: ") .. levelText .. " " .. classText
+            .. __m("\nCurrent guild: ") .. guildText
             .. (metadata.guildRankName and metadata.guildRankName ~= "" and (" (" .. metadata.guildRankName .. ")") or "")
-            .. "\nVerified via " .. tostring(metadata.verificationSource or "unknown")
-            .. " by " .. tostring(metadata.verifiedBy or Util.PlayerName())
-            .. " at " .. Util.FormatDate(metadata.verifiedAt, true)
+            .. __m("\nVerified via ") .. tostring(metadata.verificationSource or "unknown")
+            .. __m(" by ") .. tostring(metadata.verifiedBy or Util.PlayerName())
+            .. __m(" at ") .. Util.FormatDate(metadata.verifiedAt, true)
         )
         dialog.status:SetText(tostring(message or "Character verified. Choose how to add it."))
         dialog.status:SetTextColor(0.55, 0.9, 0.62)
@@ -3306,13 +3307,13 @@ local function createExternalDialog()
         local name = Util.Trim(dialog.nameInput:GetText())
         dialog.ClearVerification("", false)
         dialog.busy = true
-        dialog.status:SetText("Waiting for an exact /who result for " .. tostring(name) .. "...")
+        dialog.status:SetText(__m("Waiting for an exact /who result for ") .. tostring(name) .. "...")
         dialog.status:SetTextColor(0.82, 0.78, 0.45)
         dialog.RefreshActions()
         local started, err = External.BeginWhoVerification(name, function(success, metadata, message)
             dialog.busy = false
-            if success and metadata then dialog.SetVerified(metadata, message or "Verified online by /who.", nil)
-            else dialog.ClearVerification(message or "The exact /who verification failed.", true) end
+            if success and metadata then dialog.SetVerified(metadata, message or __m("Verified online by /who."), nil)
+            else dialog.ClearVerification(message or __m("The exact /who verification failed."), true) end
         end)
         if not started then
             dialog.busy = false
@@ -3326,7 +3327,7 @@ local function createExternalDialog()
         if dialog.suppressInput then return end
         local verifiedName = dialog.verified and Util.NormalizeName(dialog.verified.name) or ""
         if verifiedName ~= "" and Util.NormalizeName(self:GetText()) ~= verifiedName then
-            dialog.ClearVerification("The typed name changed; verify the character again.", false)
+            dialog.ClearVerification(__m("The typed name changed; verify the character again."), false)
         end
     end)
 
@@ -3354,8 +3355,8 @@ local function createExternalDialog()
         if unit and Profile and Profile.CaptureUnit and UnitExists and UnitExists(unit) then
             Util.After(0, function() Profile.CaptureUnit(unit, { manual = true }) end)
         end
-        setStatus(tostring(metadata.name) .. " added as a verified external "
-            .. (mode == "alt" and "alt" or "main") .. " and queued for officer synchronization")
+        setStatus(tostring(metadata.name) .. __m(" added as a verified external ")
+            .. (mode == "alt" and __m("alt") or __m("main")) .. __m(" and queued for officer synchronization"))
         UI.RefreshAll()
     end
 
@@ -3421,15 +3422,15 @@ local function createWarningDialog()
     dialog:SetBackdrop(BACKDROP)
     dialog:SetBackdropColor(0.03, 0.04, 0.06, 1)
     dialog:EnableMouse(true)
-    dialog.title = createText(dialog, "Add warning", 15, "TOPLEFT", dialog, "TOPLEFT", 18, -18)
-    createText(dialog, "Severity", nil, "TOPLEFT", dialog, "TOPLEFT", 18, -58)
-    dialog.severity = createButton(dialog, "Severity 1", 120, 23, 90, -51, function(self)
+    dialog.title = createText(dialog, __m("Add warning"), 15, "TOPLEFT", dialog, "TOPLEFT", 18, -18)
+    createText(dialog, __m("Severity"), nil, "TOPLEFT", dialog, "TOPLEFT", 18, -58)
+    dialog.severity = createButton(dialog, __m("Severity 1"), 120, 23, 90, -51, function(self)
         UI.warningSeverity = UI.warningSeverity % 3 + 1
-        self:SetText("Severity " .. tostring(UI.warningSeverity))
+        self:SetText(__m("Severity ") .. tostring(UI.warningSeverity))
     end, "Cycle warning severity: S1 informational, S2 significant, S3 serious.")
-    createText(dialog, "Category", nil, "TOPLEFT", dialog, "TOPLEFT", 230, -58)
+    createText(dialog, __m("Category"), nil, "TOPLEFT", dialog, "TOPLEFT", 230, -58)
     dialog.category = createEdit(dialog, 185, 23, 300, -51, false)
-    createText(dialog, "Reason / incident details", nil, "TOPLEFT", dialog, "TOPLEFT", 18, -96)
+    createText(dialog, __m("Reason / incident details"), nil, "TOPLEFT", dialog, "TOPLEFT", 18, -96)
     dialog.reason = createEdit(dialog, 466, 145, 18, -112, true)
     dialog.reason:SetMaxLetters(2500)
     local function saveWarning()
@@ -3445,16 +3446,16 @@ local function createWarningDialog()
         end
         if operation then
             dialog:Hide()
-            setStatus("Warning saved and synchronized")
+            setStatus(__m("Warning saved and synchronized"))
             UI.RefreshAll()
         else
             GRM335.Error(err)
         end
     end
-    createButton(dialog, "Save", 90, 23, 296, -284, saveWarning)
+    createButton(dialog, __m("Save"), 90, 23, 296, -284, saveWarning)
     bindEnter(dialog.category, function() dialog.reason:SetFocus() end, false)
     bindEnter(dialog.reason, saveWarning, true)
-    createButton(dialog, "Cancel", 90, 23, 394, -284, cancelDialog)
+    createButton(dialog, __m("Cancel"), 90, 23, 394, -284, cancelDialog)
     dialog:Hide()
     UI.frames.warningDialog = dialog
 end
@@ -3473,22 +3474,22 @@ local function createResolveDialog()
     dialog:SetBackdrop(BACKDROP)
     dialog:SetBackdropColor(0.03, 0.04, 0.06, 1)
     dialog:EnableMouse(true)
-    createText(dialog, "Resolve warning", 15, "TOPLEFT", dialog, "TOPLEFT", 18, -18)
-    createText(dialog, "Resolution note", nil, "TOPLEFT", dialog, "TOPLEFT", 18, -54)
+    createText(dialog, __m("Resolve warning"), 15, "TOPLEFT", dialog, "TOPLEFT", 18, -18)
+    createText(dialog, __m("Resolution note"), nil, "TOPLEFT", dialog, "TOPLEFT", 18, -54)
     dialog.reason = createEdit(dialog, 426, 105, 18, -72, true)
     local function submitResolution()
         local operation, err = Store.ResolveWarning(dialog.personId, dialog.warningId, dialog.reason:GetText())
         if operation then
             dialog:Hide()
-            setStatus("Warning resolved")
+            setStatus(__m("Warning resolved"))
             UI.RefreshAll()
         else
             GRM335.Error(err)
         end
     end
-    createButton(dialog, "Resolve", 90, 23, 256, -201, submitResolution)
+    createButton(dialog, __m("Resolve"), 90, 23, 256, -201, submitResolution)
     bindEnter(dialog.reason, submitResolution, true)
-    createButton(dialog, "Cancel", 90, 23, 354, -201, cancelDialog)
+    createButton(dialog, __m("Cancel"), 90, 23, 354, -201, cancelDialog)
     dialog:Hide()
     UI.frames.resolveDialog = dialog
 end
@@ -3525,11 +3526,11 @@ local function setCharacterActionState(details, selectedCharacter, suggestion)
         and Store.GetPersonIdForCharacter(selectedCharacter) ~= Store.GetPersonIdForCharacter(suggestion.mainKey))
     local summary = Roster.GetSuggestionSummary()
     setButtonEnabled(UI.frames.applyAllButton, canEdit and summary.autoApplicable > 0)
-    if UI.frames.applyAllButton then UI.frames.applyAllButton:SetText("Apply safe (" .. tostring(summary.autoApplicable) .. ")") end
+    if UI.frames.applyAllButton then UI.frames.applyAllButton:SetText(__m("Apply safe (") .. tostring(summary.autoApplicable) .. ")") end
 end
 
 local function clearRosterDetails()
-    if UI.frames.personTitle then UI.frames.personTitle:SetText("Select a person") end
+    if UI.frames.personTitle then UI.frames.personTitle:SetText(__m("Select a person")) end
     if UI.frames.personMeta then UI.frames.personMeta:SetText("") end
     for index = 1, #UI.characterRows do UI.characterRows[index].data = nil; UI.characterRows[index]:Hide() end
     for index = 1, #UI.tagRows do UI.tagRows[index].tag = nil; UI.tagRows[index]:Hide() end
@@ -3541,11 +3542,11 @@ local function clearRosterDetails()
     if UI.frames.tagSummary then UI.frames.tagSummary:SetText("") end
     if UI.frames.characterSuggestionSummary then UI.frames.characterSuggestionSummary:SetText("") end
     if UI.frames.warningSummary then UI.frames.warningSummary:SetText("") end
-    if UI.frames.warningDetailTitle then UI.frames.warningDetailTitle:SetText("Select a warning") end
+    if UI.frames.warningDetailTitle then UI.frames.warningDetailTitle:SetText(__m("Select a warning")) end
     if UI.frames.warningDetailMeta then UI.frames.warningDetailMeta:SetText("") end
     if UI.frames.warningDetailScroll then UI.frames.warningDetailScroll:SetGRMText("") end
     if UI.frames.profileIntegration then UI.frames.profileIntegration:SetText("") end
-    if UI.frames.profileSelected then UI.frames.profileSelected:SetText("Select a character") end
+    if UI.frames.profileSelected then UI.frames.profileSelected:SetText(__m("Select a character")) end
     if UI.frames.profileMeta then UI.frames.profileMeta:SetText("") end
     if UI.frames.profilePublicCurrent then UI.frames.profilePublicCurrent:SetText("") end
     if UI.frames.profilePublicPreview then UI.frames.profilePublicPreview:SetText("") end
@@ -3620,11 +3621,11 @@ function UI.RefreshRoster()
     end
     if UI.frames.rosterFilterSummary then
         local groupState = Roster.GetGroupMembership and Roster.GetGroupMembership() or { mode = "solo" }
-        UI.frames.rosterFilterSummary:SetText("Scope: "
+        UI.frames.rosterFilterSummary:SetText(__m("Scope: ")
             .. filterLabel(ROSTER_MEMBERSHIP_FILTERS, UI.rosterMembershipFilter) .. " / "
             .. filterLabel(ROSTER_PRESENCE_FILTERS, UI.rosterPresenceFilter) .. " / "
             .. filterLabel(ROSTER_ACTIVITY_FILTERS, UI.rosterActivityFilter)
-            .. "   |   Current group: " .. tostring(groupState.mode or "solo"))
+            .. __m("   |   Current group: ") .. tostring(groupState.mode or "solo"))
     end
     local displayRows, totalCharacters = flattenRosterGroups(groups)
     UI.visibleRosterRows = getVisibleRosterRowCount()
@@ -3714,11 +3715,11 @@ function UI.RefreshRoster()
             local red, green, blue = Util.ClassColor(record and record.classFile)
             if record and record.status == "external" then
                 row.name:SetTextColor(0.62, 0.8, 0.95)
-                row.rank:SetText("External")
+                row.rank:SetText(__m("External"))
             else
                 row.name:SetTextColor(red, green, blue)
                 row.rank:SetText(record and record.rankName ~= "" and record.rankName
-                    or (record and record.status == "former" and "Former" or "Unknown"))
+                    or (record and record.status == "former" and __m("Former") or __m("Unknown")))
             end
             row.gearScore:SetText(data.gearScoreText ~= "" and data.gearScoreText or "-")
             if data.gearScore > 0 then row.gearScore:SetTextColor(0.48, 0.82, 1)
@@ -3742,8 +3743,8 @@ function UI.RefreshRoster()
                 row.warnings:SetText("")
             end
             if data.isMain and group then
-                if group.activityState == "inactive" then row.lastOnline:SetText("Inactive")
-                elseif group.activityState == "unknown" then row.lastOnline:SetText("Unknown")
+                if group.activityState == "inactive" then row.lastOnline:SetText(__m("Inactive"))
+                elseif group.activityState == "unknown" then row.lastOnline:SetText(__m("Unknown"))
                 else row.lastOnline:SetText(Roster.GetLastOnlineCompactText(group.activityRoster)) end
             else
                 row.lastOnline:SetText(Roster.GetLastOnlineCompactText(record))
@@ -3761,14 +3762,14 @@ function UI.RefreshRoster()
 
     if UI.frames.rosterCount then
         local collapsedCount = math.max(0, totalCharacters - #displayRows)
-        UI.frames.rosterCount:SetText(tostring(#groups) .. " people / " .. tostring(totalCharacters) .. " characters"
-            .. (collapsedCount > 0 and (" | " .. tostring(collapsedCount) .. " hidden in collapsed groups") or "")
-            .. ((UI.rosterMembershipFilter ~= "all" or UI.rosterPresenceFilter ~= "any" or UI.rosterActivityFilter ~= "any") and " | filtered" or ""))
+        UI.frames.rosterCount:SetText(tostring(#groups) .. __m(" people / ") .. tostring(totalCharacters) .. __m(" characters")
+            .. (collapsedCount > 0 and (" | " .. tostring(collapsedCount) .. __m(" hidden in collapsed groups")) or "")
+            .. ((UI.rosterMembershipFilter ~= "all" or UI.rosterPresenceFilter ~= "any" or UI.rosterActivityFilter ~= "any") and __m(" | filtered") or ""))
     end
     if UI.frames.rosterPage then
         local first = #displayRows == 0 and 0 or UI.rosterOffset + 1
         local last = math.min(#displayRows, UI.rosterOffset + UI.visibleRosterRows)
-        UI.frames.rosterPage:SetText(tostring(first) .. "-" .. tostring(last) .. " of " .. tostring(#displayRows))
+        UI.frames.rosterPage:SetText(tostring(first) .. "-" .. tostring(last) .. __m(" of ") .. tostring(#displayRows))
     end
 
     local details = selectedGroup and Roster.GetPersonDetails(selectedGroup.id, selectedGroup) or nil
@@ -3788,12 +3789,12 @@ function UI.RefreshRoster()
     end
     UI.frames.personTitle:SetText(details.displayName)
     UI.frames.personMeta:SetText(
-        "Main: " .. characterDisplay(details.mainKey)
-        .. "   |   " .. tostring(#details.characters) .. " character(s)"
-        .. (externalCount > 0 and (" / " .. tostring(externalCount) .. " external") or "")
-        .. "   |   " .. tostring(#details.tags) .. " tag(s)"
-        .. "   |   " .. tostring(activeWarnings) .. " active warning(s)"
-        .. (highestSeverity > 0 and (" (highest S" .. tostring(highestSeverity) .. ")") or "")
+        __m("Main: ") .. characterDisplay(details.mainKey)
+        .. "   |   " .. tostring(#details.characters) .. __m(" character(s)")
+        .. (externalCount > 0 and (" / " .. tostring(externalCount) .. __m(" external")) or "")
+        .. "   |   " .. tostring(#details.tags) .. __m(" tag(s)")
+        .. "   |   " .. tostring(activeWarnings) .. __m(" active warning(s)")
+        .. (highestSeverity > 0 and (__m(" (highest S") .. tostring(highestSeverity) .. ")") or "")
     )
 
     local characterExists = false
@@ -3830,14 +3831,14 @@ function UI.RefreshRoster()
                 row.main:SetTextColor(1, 0.83, 0.25)
                 local record = data.record
                 local displayName = record and record.name or characterDisplay(data.key)
-                row.name:SetText(nameWithLevel(displayName, record) .. (record and record.status == "external" and " [EXT]" or ""))
+                row.name:SetText(nameWithLevel(displayName, record) .. (record and record.status == "external" and __m(" [EXT]") or ""))
                 local red, green, blue = Util.ClassColor(record and record.classFile)
                 if record and record.status == "external" then row.name:SetTextColor(0.62, 0.8, 0.95)
                 else row.name:SetTextColor(red, green, blue) end
                 row.profile:SetText(Profile and Profile.GetProfileText and Profile.GetProfileText(data.key) or "")
                 if record then
-                    row.class:SetText((record.class ~= "" and record.class or "Unknown") .. "  L" .. tostring(record.level or "?"))
-                    row.rank:SetText(record.status == "external" and "External" or (record.rankName ~= "" and record.rankName or "Unknown rank"))
+                    row.class:SetText((record.class ~= "" and record.class or __m("Unknown")) .. __m("  L") .. tostring(record.level or "?"))
+                    row.rank:SetText(record.status == "external" and __m("External") or (record.rankName ~= "" and record.rankName or __m("Unknown rank")))
                     row.activity:SetText(Roster.GetLastOnlineText(record))
                     row.publicNote:SetText(record.publicNote ~= "" and record.publicNote or "-")
                     if record.officerNote ~= "" then
@@ -3847,13 +3848,13 @@ function UI.RefreshRoster()
                         row.officerNote:SetText("-")
                         row.officerNote:SetTextColor(0.72, 0.72, 0.72)
                     else
-                        row.officerNote:SetText("<not available with this guild rank>")
+                        row.officerNote:SetText(__m("<not available with this guild rank>"))
                         row.officerNote:SetTextColor(0.55, 0.55, 0.55)
                     end
                 else
-                    row.class:SetText("No roster data")
+                    row.class:SetText(__m("No roster data"))
                     row.rank:SetText("")
-                    row.activity:SetText("Former / unknown")
+                    row.activity:SetText(__m("Former / unknown"))
                     row.publicNote:SetText("-")
                     row.officerNote:SetText("-")
                 end
@@ -3863,7 +3864,7 @@ function UI.RefreshRoster()
                         row.suggestion:SetText("-> " .. tostring(suggestion.mainName) .. "  " .. tostring(suggestion.confidence) .. "%")
                         row.suggestion:SetTextColor(suggestion.conflict and 1 or 0.45, suggestion.conflict and 0.45 or 0.9, 0.25)
                     else
-                        row.suggestion:SetText("Unresolved: " .. tostring(suggestion.mainName))
+                        row.suggestion:SetText(__m("Unresolved: ") .. tostring(suggestion.mainName))
                         row.suggestion:SetTextColor(1, 0.55, 0.2)
                     end
                 else
@@ -3951,11 +3952,11 @@ function UI.RefreshRoster()
                 row.severity:SetTextColor(warningColor(warning.severity))
                 row.category:SetText(tostring(warning.category or "General"))
                 if warning.status == "resolved" then
-                    row.status:SetText("RESOLVED | " .. Util.FormatDate(warning.resolvedAt, false))
+                    row.status:SetText(__m("RESOLVED | ") .. Util.FormatDate(warning.resolvedAt, false))
                     row.status:SetTextColor(0.48, 0.72, 0.52)
                     row.reason:SetTextColor(0.58, 0.62, 0.6)
                 else
-                    row.status:SetText("ACTIVE | " .. Util.FormatDate(warning.createdAt, false))
+                    row.status:SetText(__m("ACTIVE | ") .. Util.FormatDate(warning.createdAt, false))
                     row.status:SetTextColor(warningColor(warning.severity))
                     row.reason:SetTextColor(0.92, 0.92, 0.92)
                 end
@@ -3972,34 +3973,34 @@ function UI.RefreshRoster()
         local totalWarnings = #details.warnings
         local first = #warnings == 0 and 0 or UI.warningOffset + 1
         local last = math.min(#warnings, UI.warningOffset + visibleCount)
-        UI.frames.warningSummary:SetText(tostring(activeWarnings) .. " active / " .. tostring(totalWarnings)
-            .. " total | " .. tostring(first) .. "-" .. tostring(last) .. " of " .. tostring(#warnings))
+        UI.frames.warningSummary:SetText(tostring(activeWarnings) .. __m(" active / ") .. tostring(totalWarnings)
+            .. __m(" total | ") .. tostring(first) .. "-" .. tostring(last) .. __m(" of ") .. tostring(#warnings))
 
         if selected then
             UI.frames.warningDetailTitle:SetText("S" .. tostring(selected.severity or 1) .. " | " .. tostring(selected.category or "General"))
             UI.frames.warningDetailTitle:SetTextColor(warningColor(selected.severity))
             UI.frames.warningDetailMeta:SetText(
-                "ID: " .. tostring(selected.id) .. "\n"
-                .. "Created " .. Util.FormatDate(selected.createdAt, true) .. " by " .. tostring(selected.createdBy or "-") .. "\n"
-                .. "Last changed " .. Util.FormatDate(selected.modifiedAt, true) .. " by " .. tostring(selected.modifiedBy or "-")
+                __m("ID: ") .. tostring(selected.id) .. "\n"
+                .. __m("Created ") .. Util.FormatDate(selected.createdAt, true) .. __m(" by ") .. tostring(selected.createdBy or "-") .. "\n"
+                .. __m("Last changed ") .. Util.FormatDate(selected.modifiedAt, true) .. __m(" by ") .. tostring(selected.modifiedBy or "-")
             )
             local body = "Reason / incident\n" .. tostring(selected.reason or "")
             if selected.status == "resolved" then
                 body = body .. "\n\nResolution\n" .. tostring(selected.resolution or "")
                     .. "\n\nResolved " .. Util.FormatDate(selected.resolvedAt, true)
                     .. " by " .. tostring(selected.resolvedBy or "-")
-                UI.frames.warningResolveButton:SetText("Reopen")
+                UI.frames.warningResolveButton:SetText(__m("Reopen"))
             else
                 body = body .. "\n\nStatus\nActive warning. Use Resolve to record an outcome without deleting history."
-                UI.frames.warningResolveButton:SetText("Resolve")
+                UI.frames.warningResolveButton:SetText(__m("Resolve"))
             end
             UI.frames.warningDetailScroll:SetGRMText(body, true)
         else
-            UI.frames.warningDetailTitle:SetText("No warning selected")
+            UI.frames.warningDetailTitle:SetText(__m("No warning selected"))
             UI.frames.warningDetailTitle:SetTextColor(0.82, 0.82, 0.82)
             UI.frames.warningDetailMeta:SetText("")
             UI.frames.warningDetailScroll:SetGRMText("No warnings match the current filter.")
-            UI.frames.warningResolveButton:SetText("Resolve")
+            UI.frames.warningResolveButton:SetText(__m("Resolve"))
         end
         local canEdit = GRM335.Permissions.Can("ManageWarnings")
         setButtonEnabled(UI.frames.warningAddButton, canEdit and UI.selectedPersonId ~= nil)
@@ -4015,19 +4016,19 @@ function UI.RefreshRoster()
         local selectedRecord = UI.selectedCharacterKey and Roster.GetRecord(UI.selectedCharacterKey) or nil
 
         UI.frames.profileIntegration:SetText(
-            "GearLens: " .. (integration.gearLens and "|cff62d96bdetected|r" or "|cffff6655not detected|r")
-            .. " / InspectData: " .. (integration.inspectData and "|cff62d96bdetected|r" or "|cffff6655not detected|r")
-            .. "   |   DataStore_Crafts: " .. (integration.dataStoreCrafts and "|cff62d96bdetected|r" or "|cffaaaaaanot detected|r")
-            .. "\nNote rights: Guild " .. (integration.canEditPublicNote and "|cff62d96byes|r" or "|cffff6655no|r")
-            .. " / Officer " .. (integration.canEditOfficerNote and "|cff62d96byes|r" or "|cffff6655no|r")
+            __m("GearLens: ") .. (integration.gearLens and __m("|cff62d96bdetected|r") or __m("|cffff6655not detected|r"))
+            .. __m(" / InspectData: ") .. (integration.inspectData and __m("|cff62d96bdetected|r") or __m("|cffff6655not detected|r"))
+            .. __m("   |   DataStore_Crafts: ") .. (integration.dataStoreCrafts and __m("|cff62d96bdetected|r") or __m("|cffaaaaaanot detected|r"))
+            .. __m("\nNote rights: Guild ") .. (integration.canEditPublicNote and __m("|cff62d96byes|r") or __m("|cffff6655no|r"))
+            .. __m(" / Officer ") .. (integration.canEditOfficerNote and __m("|cff62d96byes|r") or __m("|cffff6655no|r"))
         )
 
         if profile and selectedRecord then
             local compact = Profile.GetProfileText(UI.selectedCharacterKey)
             local professions = Profile.GetProfessionText(UI.selectedCharacterKey)
             UI.frames.profileSelected:SetText(selectedRecord.name
-                .. (selectedRecord.status == "external" and "   |cff78aee8[EXTERNAL - NOT IN GUILD]|r" or "")
-                .. (compact ~= "" and ("   |   " .. compact) or "   |   no profile components captured"))
+                .. (selectedRecord.status == "external" and __m("   |cff78aee8[EXTERNAL - NOT IN GUILD]|r") or "")
+                .. (compact ~= "" and ("   |   " .. compact) or __m("   |   no profile components captured")))
             local observed
             if profile.capturedAt and profile.capturedAt > 0 then
                 observed = Util.FormatDuration(profile.age or 0) .. " ago via " .. tostring(profile.source ~= "" and profile.source or "unknown")
@@ -4036,13 +4037,13 @@ function UI.RefreshRoster()
             if profile.observationStatus~="" then observed=profile.observationStatus end
             local activeBuild = tonumber(profile.activeTalentGroup) == 2 and "Build 2" or "Build 1"
             UI.frames.profileMeta:SetText(
-                "Build 1 ilvl: " .. tostring(profile.averageItemLevel and profile.averageItemLevel > 0 and profile.averageItemLevel or "-")
-                .. "   |   Build 2 ilvl: " .. tostring(profile.offAverageItemLevel and profile.offAverageItemLevel > 0 and profile.offAverageItemLevel or "-")
-                .. "   |   Professions: " .. (professions ~= "" and professions or "unknown")
-                .. "\nBuild 1 GS: " .. tostring(profile.gearScoreSource and profile.gearScoreSource ~= ""
+                __m("Build 1 ilvl: ") .. tostring(profile.averageItemLevel and profile.averageItemLevel > 0 and profile.averageItemLevel or "-")
+                .. __m("   |   Build 2 ilvl: ") .. tostring(profile.offAverageItemLevel and profile.offAverageItemLevel > 0 and profile.offAverageItemLevel or "-")
+                .. __m("   |   Professions: ") .. (professions ~= "" and professions or __m("unknown"))
+                .. __m("\nBuild 1 GS: ") .. tostring(profile.gearScoreSource and profile.gearScoreSource ~= ""
                     and profile.gearScoreSource or "unknown")
-                .. "   |   Build 2 GS: " .. tostring(profile.offGearScoreSource and profile.offGearScoreSource ~= ""
-                    and profile.offGearScoreSource or "unknown") .. "   |   Active: " .. activeBuild
+                .. __m("   |   Build 2 GS: ") .. tostring(profile.offGearScoreSource and profile.offGearScoreSource ~= ""
+                    and profile.offGearScoreSource or "unknown") .. __m("   |   Active: ") .. activeBuild
                 .. "   |   " .. observed)
             if not UI.frames.profileGearScoreInput:HasFocus() then
                 UI.frames.profileGearScoreInput:SetText((tonumber(profile.manualGearScore) or 0) > 0 and tostring(profile.manualGearScore) or "")
@@ -4077,22 +4078,22 @@ function UI.RefreshRoster()
                 UI.frames.profileArmoryUrl:SetText(profile.armoryUrl or "")
             end
             if selectedRecord.status == "external" then
-                UI.frames.profilePublicCurrent:SetText("Current: <not in this guild - no Blizzard Guild Note>")
-                UI.frames.profileOfficerCurrent:SetText("Current: <not in this guild - no Blizzard Officer Note>")
+                UI.frames.profilePublicCurrent:SetText(__m("Current: <not in this guild - no Blizzard Guild Note>"))
+                UI.frames.profileOfficerCurrent:SetText(__m("Current: <not in this guild - no Blizzard Officer Note>"))
             else
-                UI.frames.profilePublicCurrent:SetText("Current: " .. (profile.currentPublicNote ~= "" and profile.currentPublicNote or "<empty>"))
-                UI.frames.profileOfficerCurrent:SetText("Current: " .. (profile.currentOfficerNote ~= "" and profile.currentOfficerNote or "<empty>"))
+                UI.frames.profilePublicCurrent:SetText(__m("Current: ") .. (profile.currentPublicNote ~= "" and profile.currentPublicNote or __m("<empty>")))
+                UI.frames.profileOfficerCurrent:SetText(__m("Current: ") .. (profile.currentOfficerNote ~= "" and profile.currentOfficerNote or __m("<empty>")))
             end
-            UI.frames.profilePublicPreview:SetText("Generated: " .. (profile.publicPreview ~= "" and profile.publicPreview
-                or ("<unavailable: " .. tostring(profile.publicError or "no profile component is known") .. ">")))
+            UI.frames.profilePublicPreview:SetText(__m("Generated: ") .. (profile.publicPreview ~= "" and profile.publicPreview
+                or (__m("<unavailable: ") .. tostring(profile.publicError or "no profile component is known") .. ">")))
             if profile.dkp and profile.dkp.provider=="GuildDKP" and profile.dkp.kind=="balance" then
-                UI.frames.profileOfficerCurrent:SetText("GuildDKP: N:"..tostring(profile.dkp.net).." B:"..tostring(profile.dkp.gross)
-                    ..(profile.dkp.bank and " G (bank)" or "").." | "..tostring(profile.dkp.owner))
+                UI.frames.profileOfficerCurrent:SetText(__m("GuildDKP: N:")..tostring(profile.dkp.net)..__m(" B:")..tostring(profile.dkp.gross)
+                    ..(profile.dkp.bank and __m(" G (bank)") or "").." | "..tostring(profile.dkp.owner))
             end
-            UI.frames.profileOfficerPreview:SetText("Generated: " .. (profile.officerPreview ~= "" and profile.officerPreview
-                or ("<unavailable: " .. tostring(profile.officerError or "not an alt") .. ">")))
+            UI.frames.profileOfficerPreview:SetText(__m("Generated: ") .. (profile.officerPreview ~= "" and profile.officerPreview
+                or (__m("<unavailable: ") .. tostring(profile.officerError or "not an alt") .. ">")))
         else
-            UI.frames.profileSelected:SetText("Select a guild character")
+            UI.frames.profileSelected:SetText(__m("Select a guild character"))
             UI.frames.profileMeta:SetText("")
             if not UI.frames.profileGearScoreInput:HasFocus() then UI.frames.profileGearScoreInput:SetText("") end
             if UI.frames.profileOffGearScoreInput and not UI.frames.profileOffGearScoreInput:HasFocus() then
@@ -4193,8 +4194,8 @@ function UI.RefreshAudit()
     end
     local first = #filtered == 0 and 0 or UI.auditOffset + 1
     local last = math.min(#filtered, UI.auditOffset + visibleCount)
-    UI.frames.auditCount:SetText(tostring(#filtered) .. " matching / " .. tostring(#source) .. " total audit events")
-    if UI.frames.auditPage then UI.frames.auditPage:SetText(tostring(first) .. "-" .. tostring(last) .. " of " .. tostring(#filtered)) end
+    UI.frames.auditCount:SetText(tostring(#filtered) .. __m(" matching / ") .. tostring(#source) .. __m(" total audit events"))
+    if UI.frames.auditPage then UI.frames.auditPage:SetText(tostring(first) .. "-" .. tostring(last) .. __m(" of ") .. tostring(#filtered)) end
 end
 
 
@@ -4210,9 +4211,9 @@ function UI.RefreshSync()
     local threshold = GRM335.Permissions and GRM335.Permissions.Policy() and GRM335.Permissions.Policy().protectedThreshold
     local thresholdName = threshold~=nil and Roster.GetRankName(threshold) or "not established"
     UI.frames.syncSummary:SetText(
-        "Node " .. tostring(status.nodeId) .. "  |  digest " .. tostring(status.digest or "-")
-        .. "  |  local " .. role .. "  |  protected readers " .. thresholdName .. "+"
-        .. "  |  " .. (settings.syncEnabled and "enabled" or "disabled"))
+        __m("Node ") .. tostring(status.nodeId) .. __m("  |  digest ") .. tostring(status.digest or "-")
+        .. __m("  |  local ") .. role .. __m("  |  protected readers ") .. thresholdName .. "+"
+        .. "  |  " .. (settings.syncEnabled and __m("enabled") or __m("disabled")))
     local peers = Sync.GetPeers()
     local visibleCount = visibleVirtualRows(UI.frames.peerListPanel, 28, 8, #UI.peerRows)
     local maximumOffset = math.max(0, #peers - visibleCount)
@@ -4225,22 +4226,22 @@ function UI.RefreshSync()
             row:Show()
             row.name:SetText(peer.name or "")
             row.version:SetText(peer.version or "-")
-            row.seen:SetText(peer.lastSeenAt and Util.FormatDuration(Util.Now() - peer.lastSeenAt) .. " ago" or "-")
+            row.seen:SetText(peer.lastSeenAt and Util.FormatDuration(Util.Now() - peer.lastSeenAt) .. __m(" ago") or "-")
             row.result:SetText(peer.lastResult or "")
         else row:Hide() end
     end
     local stats = status.stats
     UI.frames.transportText:SetText(
-        "Queue: " .. tostring(status.queue) .. " packets\n"
-        .. "Incoming sessions: " .. tostring(status.incoming) .. "\n"
-        .. "Outgoing sessions: " .. tostring(status.outgoing) .. "\n"
-        .. "Packets sent / received: " .. tostring(stats.sent) .. " / " .. tostring(stats.received) .. "\n"
-        .. "Documents sent / received: " .. tostring(stats.documentsSent) .. " / " .. tostring(stats.documentsReceived) .. "\n"
-        .. "Bytes sent / received: " .. tostring(stats.bytesSent) .. " / " .. tostring(stats.bytesReceived) .. "\n"
-        .. "Rejected senders: " .. tostring(stats.rejected) .. "\n"
-        .. "Checksum / decode errors: " .. tostring(stats.checksumErrors) .. " / " .. tostring(stats.decodeErrors) .. "\n"
-        .. "Last sender: " .. tostring(stats.lastSender ~= "" and stats.lastSender or "-") .. "\n"
-        .. "Last error: " .. tostring(stats.lastError ~= "" and stats.lastError or "-"))
+        __m("Queue: ") .. tostring(status.queue) .. __m(" packets\n")
+        .. __m("Incoming sessions: ") .. tostring(status.incoming) .. "\n"
+        .. __m("Outgoing sessions: ") .. tostring(status.outgoing) .. "\n"
+        .. __m("Packets sent / received: ") .. tostring(stats.sent) .. " / " .. tostring(stats.received) .. "\n"
+        .. __m("Documents sent / received: ") .. tostring(stats.documentsSent) .. " / " .. tostring(stats.documentsReceived) .. "\n"
+        .. __m("Bytes sent / received: ") .. tostring(stats.bytesSent) .. " / " .. tostring(stats.bytesReceived) .. "\n"
+        .. __m("Rejected senders: ") .. tostring(stats.rejected) .. "\n"
+        .. __m("Checksum / decode errors: ") .. tostring(stats.checksumErrors) .. " / " .. tostring(stats.decodeErrors) .. "\n"
+        .. __m("Last sender: ") .. tostring(stats.lastSender ~= "" and stats.lastSender or "-") .. "\n"
+        .. __m("Last error: ") .. tostring(stats.lastError ~= "" and stats.lastError or "-"))
     local conflicts = Store.GetConflicts()
     local lines = { tostring(#conflicts) .. " recorded deterministic tie(s)." }
     for index = math.max(1, #conflicts - 4), #conflicts do
@@ -4261,11 +4262,11 @@ function UI.RefreshExport()
     local partCount = #UI.exportParts
     local partIndex = tonumber(UI.exportPartIndex) or 0
     UI.frames.exportStats:SetText(
-        "Current database: " .. tostring(stats.persons) .. " people, " .. tostring(stats.characters) .. " characters, "
-        .. tostring(stats.activeWarnings) .. " active / " .. tostring(stats.warnings) .. " total warnings, "
-        .. tostring(stats.audit) .. " audit events, " .. tostring(stats.conflicts) .. " conflicts.\n"
-        .. "JSON buffer: " .. (partCount > 0 and ("part " .. tostring(partIndex) .. "/" .. tostring(partCount)) or "empty")
-        .. ", " .. tostring(currentBytes) .. " bytes currently rendered (safe limit " .. tostring(EXPORT_EDIT_MAX_LETTERS) .. ")."
+        __m("Current database: ") .. tostring(stats.persons) .. __m(" people, ") .. tostring(stats.characters) .. __m(" characters, ")
+        .. tostring(stats.activeWarnings) .. __m(" active / ") .. tostring(stats.warnings) .. __m(" total warnings, ")
+        .. tostring(stats.audit) .. __m(" audit events, ") .. tostring(stats.conflicts) .. __m(" conflicts.\n")
+        .. __m("JSON buffer: ") .. (partCount > 0 and (__m("part ") .. tostring(partIndex) .. "/" .. tostring(partCount)) or __m("empty"))
+        .. ", " .. tostring(currentBytes) .. __m(" bytes currently rendered (safe limit ") .. tostring(EXPORT_EDIT_MAX_LETTERS) .. ")."
     )
 end
 
@@ -4274,11 +4275,11 @@ function UI.RefreshStatus()
     local guild = Store.GetGuild()
     if guild then
         local stats = Store.GetStatistics()
-        setStatus(guild.name .. " | " .. tostring(stats.persons) .. " people | "
-            .. tostring(stats.activeWarnings) .. " active warnings | "
+        setStatus(guild.name .. " | " .. tostring(stats.persons) .. __m(" people | ")
+            .. tostring(stats.activeWarnings) .. __m(" active warnings | ")
             .. (Roster.CanEdit() and GRM335.Translate("editing allowed","szerkeszthető") or GRM335.Translate("read-only rank","olvasói rang")))
     else
-        setStatus("Not currently in a guild")
+        setStatus(__m("Not currently in a guild"))
     end
 end
 
@@ -4380,7 +4381,7 @@ StaticPopupDialogs.GRM335_DELETE_WARNING = {
     OnAccept = function()
         if UI.selectedPersonId and UI.selectedWarningId then
             local operation, err = Store.DeleteWarning(UI.selectedPersonId, UI.selectedWarningId)
-            if operation then UI.selectedWarningId = nil; setStatus("Warning deleted with synchronized tombstone"); UI.RefreshAll()
+            if operation then UI.selectedWarningId = nil; setStatus(__m("Warning deleted with synchronized tombstone")); UI.RefreshAll()
             else GRM335.Error(err) end
         end
     end,
@@ -4405,7 +4406,7 @@ StaticPopupDialogs.GRM335_REMOVE_EXTERNAL = {
         if ok then
             UI.selectedPersonId = nil
             UI.selectedCharacterKey = nil
-            setStatus(tostring(name) .. " removed from the managed external roster")
+            setStatus(tostring(name) .. __m(" removed from the managed external roster"))
             UI.RefreshAll()
         else
             GRM335.Error(err)
@@ -4434,7 +4435,7 @@ StaticPopupDialogs.GRM335_IMPORT_CONFIRM = {
             local index = tonumber(UI.exportPartIndex) or 0
             if index > 0 then UI.exportImportedParts[index] = true end
             UI.UpdateExportNavigation()
-            setStatus(label .. " merge complete: " .. tostring(count or 0) .. " change(s) accepted")
+            setStatus(label .. __m(" merge complete: ") .. tostring(count or 0) .. __m(" change(s) accepted"))
             UI.RefreshAll()
         else GRM335.Error("import failed: " .. tostring(err)) end
     end,

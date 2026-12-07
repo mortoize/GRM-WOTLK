@@ -1,6 +1,6 @@
 # ElvUI_GRM
 
-> Documentation for local development candidate `2.9.0-RC3`. The published installer remains `2.8.1-RC2`; newer language/help features described here are not yet in that download.
+> Documentation for version `2.9.0-RC4` (RC prerelease).
 
 - [English](enUS/README.md)
 - [Magyar](huHU/README.md)

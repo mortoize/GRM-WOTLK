@@ -1,6 +1,6 @@
 # ElvUI_GRM — Deutsch
 
-> Dokumentation des lokalen Entwicklungskandidaten `2.9.0-RC3`. Das veröffentlichte Installationspaket bleibt `2.8.1-RC2`; die hier beschriebenen neuen Sprach- und Hilfefunktionen sind darin noch nicht enthalten.
+> Dokumentation für Version `2.9.0-RC4` (RC-Vorabversion).
 
 - [Installation und Aktualisierungen](installation.md)
 - [Angefangen haben](start.md)

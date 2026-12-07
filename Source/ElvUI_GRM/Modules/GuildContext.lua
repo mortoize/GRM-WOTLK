@@ -1,3 +1,4 @@
+local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 -- <summary>Live-guild boundaries, isolated read-only snapshots and explicitly confirmed local purge.</summary>
 if not GRM335 or not GRM335.Enabled then return end
 local U,S,R=GRM335.Util,GRM335.Store,GRM335.Roster
@@ -144,9 +145,9 @@ function C.Refresh()
     if not C.frame then return end
     local guild=GRM335DB and GRM335DB.guilds[C.selectedKey]
     if not guild then C.selectedKey=GRM335.State.guildKey;guild=S.GetGuild() end
-    C.title:SetText(guild and (tostring(guild.name).." - "..tostring(guild.realm)) or "No saved guild")
-    C.mode:SetText(C.selectedKey==GRM335.State.guildKey and "Current guild snapshot | Live actions remain in the main roster"
-        or "Saved guild snapshot | Read-only | Public fields only")
+    C.title:SetText(guild and (tostring(guild.name).." - "..tostring(guild.realm)) or __m("No saved guild"))
+    C.mode:SetText(C.selectedKey==GRM335.State.guildKey and __m("Current guild snapshot | Live actions remain in the main roster")
+        or __m("Saved guild snapshot | Read-only | Public fields only"))
     local rows=C.Rows(C.selectedKey,C.search:GetText())
     local pages=math.max(1,math.ceil(#rows/15));C.page=math.max(1,math.min(C.page,pages))
     for index,columns in ipairs(C.rows) do
@@ -157,7 +158,7 @@ function C.Refresh()
         columns[4]:SetText(row and (row.profile~="" and row.profile or row.publicNote) or "")
         columns[5]:SetText(row and row.status or "")
     end
-    C.footer:SetText(#rows.." characters | Page "..C.page.." / "..pages..(guild and guild.localSyncPaused and " | Sync paused" or ""))
+    C.footer:SetText(#rows..__m(" characters | Page ")..C.page.." / "..pages..(guild and guild.localSyncPaused and __m(" | Sync paused") or ""))
 end
 
 -- <summary>Select a known guild snapshot without changing the live realm/guild context.</summary>
@@ -182,11 +183,11 @@ function C.Open()
             for index,guild in ipairs(guilds) do if guild.key==C.selectedKey then current=index end end
             if #guilds>0 then C.Select(guilds[(current-1+direction)%#guilds+1].key) end
         end
-        button(f,"Previous guild",120,22,-80,function() cycle(-1) end)
-        button(f,"Next guild",120,150,-80,function() cycle(1) end)
-        button(f,"Live roster",120,280,-80,function() f:Hide();GRM335.UI.Show();GRM335.UI.ShowTab("ROSTER") end)
-        button(f,"Close",90,734,-22,function() f:Hide() end)
-        label(f,"Search",55,425,-84)
+        button(f,__m("Previous guild"),120,22,-80,function() cycle(-1) end)
+        button(f,__m("Next guild"),120,150,-80,function() cycle(1) end)
+        button(f,__m("Live roster"),120,280,-80,function() f:Hide();GRM335.UI.Show();GRM335.UI.ShowTab("ROSTER") end)
+        button(f,__m("Close"),90,734,-22,function() f:Hide() end)
+        label(f,__m("Search"),55,425,-84)
         local search=CreateFrame("EditBox",nil,f);search:SetWidth(330);search:SetHeight(24);search:SetPoint("TOPLEFT",f,"TOPLEFT",485,-80)
         search:SetFontObject(GameFontHighlightSmall);search:SetAutoFocus(false);search:SetMaxLetters(80)
         search:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"});search:SetBackdropColor(0.1,0.1,0.1,1)
@@ -199,12 +200,12 @@ function C.Open()
         C.rows={}
         for row=1,15 do C.rows[row]={};for col=1,5 do C.rows[row][col]=label(f,"",widths[col],xs[col],-145-(row-1)*23) end end
         C.footer=label(f,"",780,22,-495)
-        button(f,"Previous page",120,22,-526,function() C.page=math.max(1,C.page-1);C.Refresh() end)
-        button(f,"Next page",120,150,-526,function() C.page=C.page+1;C.Refresh() end)
-        button(f,"Confirm my gear",160,280,-526,function()
+        button(f,__m("Previous page"),120,22,-526,function() C.page=math.max(1,C.page-1);C.Refresh() end)
+        button(f,__m("Next page"),120,150,-526,function() C.page=C.page+1;C.Refresh() end)
+        button(f,__m("Confirm my gear"),160,280,-526,function()
             local ok,message=GRM335.ObservationGate.ConfirmPlayerGear();if ok then GRM335.Print(message) else GRM335.Error(message) end
         end)
-        button(f,"Purge selected guild",180,645,-526,function()
+        button(f,__m("Purge selected guild"),180,645,-526,function()
             local guild=GRM335DB.guilds[C.selectedKey]
             if guild then StaticPopup_Show("GRM335_PURGE_GUILD",guild.name.." - "..guild.realm,nil,{key=C.selectedKey}) end
         end)
@@ -227,14 +228,14 @@ StaticPopupDialogs.GRM335_PURGE_GUILD={
 function C.Attach()
     local frame=GRM335.UI.frames.main
     if not frame or C.launcher then return end
-    C.launcher=button(frame,"Guilds / Purge",140,0,0,C.Open)
+    C.launcher=button(frame,__m("Guilds / Purge"),140,0,0,C.Open)
     C.launcher:ClearAllPoints();C.launcher:SetPoint("TOPRIGHT",frame,"TOPRIGHT",-22,-42)
     C.liveLabel=label(frame,"",690,22,-45)
-    C.liveLabel:SetText("Current guild: "..tostring(GRM335.State.guildName or "none").." | "..tostring(GRM335.State.realm or GetRealmName()))
+    C.liveLabel:SetText(__m("Current guild: ")..tostring(GRM335.State.guildName or "none").." | "..tostring(GRM335.State.realm or GetRealmName()))
 end
 
 GRM335.On("GUILD_CONTEXT_CHANGED",function()
     C.CancelPending();C.selectedKey=GRM335.State.guildKey
     if C.frame then C.frame:Hide() end
-    if C.liveLabel then C.liveLabel:SetText("Current guild: "..tostring(GRM335.State.guildName or "none").." | "..tostring(GRM335.State.realm or GetRealmName())) end
+    if C.liveLabel then C.liveLabel:SetText(__m("Current guild: ")..tostring(GRM335.State.guildName or "none").." | "..tostring(GRM335.State.realm or GetRealmName())) end
 end)

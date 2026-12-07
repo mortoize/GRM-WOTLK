@@ -2,14 +2,14 @@
 -- Original WoW 3.3.5a / Lua 5.1. No addon comm, saved chat or global API hooks.
 local stub = _G.LibStub
 if type(stub) ~= "table" or type(stub.NewLibrary) ~= "function" then return end
-local W = stub:NewLibrary("LibMortoizeWhisper-1.0", 1)
+local W = stub:NewLibrary("LibMortoizeWhisper-1.0", 2)
 if not W then return end
 W.apiVersion = 1
 W.providers = W.providers or {}
 W.queue = W.queue or {}
 W.buckets = W.buckets or {}
 W.errors = W.errors or {}
-W.settings = W.settings or {language="huHU",publishInviteWord=false}
+W.settings = W.settings or {language="auto",publishInviteWord=false}
 W.stats = W.stats or {help=0,commands=0,sent=0,dropped=0}
 local order = {"dkp","grm","invite","dbm","cell"}
 local aliases = {guilddkp="dkp",guildrostermanager="grm",mrc="invite",inv="invite",profile="grm"}
@@ -19,7 +19,22 @@ local controls="["..string.char(1).."-"..string.char(31)..string.char(127).."]"
 local function now() return GetTime and GetTime() or 0 end
 function W:Trim(v) return type(v)=="string" and v:match("^ *(.-) *$") or "" end
 function W:HasControl(v) return type(v)=="string" and (v:find(controls)~=nil or v:find("%z")~=nil) end
-function W:T(en,hu,lang) return (lang or self.settings.language)=="enUS" and en or hu or en end
+local languageCodes={enus="enUS",engb="enUS",en="enUS",huhu="huHU",hu="huHU",dede="deDE",frfr="frFR",eses="esES",esmx="esMX",ruru="ruRU",kokr="koKR",zhcn="zhCN",zhtw="zhTW"}
+local localeOwners={"Mortoizes_WhisperHelper","ElvUI_GuildDKP","ElvUI_GRM","Mortoizes_RaidCooldowns"}
+function W:Language(value)
+ if type(value)=="string"and languageCodes[value:lower()]then return languageCodes[value:lower()]end
+ for _,addon in ipairs(localeOwners)do local L=_G[addon.."_DocumentationLocale"];if L then return L:Language()end end
+ if self.settings.language and languageCodes[self.settings.language:lower()]then return languageCodes[self.settings.language:lower()]end
+ return languageCodes[(GetLocale and GetLocale()or"enUS"):lower()]or"enUS"
+end
+function W:T(en,hu,lang)
+ local language=self:Language(lang)
+ for _,addon in ipairs(localeOwners)do
+  local L=_G[addon.."_DocumentationLocale"]
+  if L and L.englishIndex[en]then return L:Text(en,hu,language)end
+ end
+ return language=="huHU"and(hu or en)or en
+end
 function W:ValidSender(v)
     return type(v)=="string" and #v>=2 and #v<=96 and not v:find("[ |;:]") and not self:HasControl(v) and v:sub(1,1)~="["
 end
@@ -91,7 +106,7 @@ function W:Visible(p,ctx)
     return value==true
 end
 function W:Context(sender,lang,localOnly)
-    return {sender=sender,character=self:LocalCharacter(sender),language=lang or self.settings.language,localOnly=localOnly==true}
+    return {sender=sender,character=self:LocalCharacter(sender),language=self:Language(lang),localOnly=localOnly==true}
 end
 function W:Unavailable(ctx,id,state)
     local module=id=="invite" and "AutoInvite" or id:upper()
@@ -119,8 +134,8 @@ function W:BuildHelp(query,ctx)
     query=self:Trim(query)
     local tokens={}
     for token in query:gmatch("%S+") do tokens[#tokens+1]=token:lower() end
-    if tokens[#tokens]=="en" or tokens[#tokens]=="hu" then
-        ctx={sender=ctx.sender,character=ctx.character,localOnly=ctx.localOnly,language=tokens[#tokens]=="en" and "enUS" or "huHU"}
+    if languageCodes[tokens[#tokens]] then
+        ctx={sender=ctx.sender,character=ctx.character,localOnly=ctx.localOnly,language=languageCodes[tokens[#tokens]]}
         table.remove(tokens)
     end
     local key=tokens[1]

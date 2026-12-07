@@ -1,17 +1,17 @@
 # GRM-WOTLK
 
-> Documentation for local development candidate `2.9.0-RC3`. The published installer remains `2.8.1-RC2`; newer language/help features described here are not yet in that download.
+> Documentation for version `2.9.0-RC4` (RC prerelease).
 
 
 Guild roster and personal character views with explicit native-write permissions.
 
 **Original World of Warcraft 3.3.5a · build 12340 · Interface 30300 · Lua 5.1.**
-Current version: **2.8.1-RC2** (prerelease).
+Current version: **2.9.0-RC4** (prerelease).
 
 <!-- installer-download:start -->
-**Download the installable ZIP:** [GRM-WOTLK-2.8.1-RC2.zip](https://github.com/mortoize/GRM-WOTLK/releases/download/v2.8.1-RC2/GRM-WOTLK-2.8.1-RC2.zip)
+**Download the installable ZIP:** [GRM-WOTLK-2.9.0-RC4.zip](https://github.com/mortoize/GRM-WOTLK/releases/download/v2.9.0-RC4/GRM-WOTLK-2.9.0-RC4.zip)
 
-[Release notes and SHA256 checksums](https://github.com/mortoize/GRM-WOTLK/releases/tag/v2.8.1-RC2). This is an RC/beta prerelease. The ZIP is a permanent release asset and downloads without an account. GitHub's `releases/latest` shortcut excludes prereleases; use the links above. The automatic **Source code (zip)** download is the development source, not the installer.
+[Release notes and SHA256 checksums](https://github.com/mortoize/GRM-WOTLK/releases/tag/v2.9.0-RC4). This is an RC/beta prerelease. The ZIP is a permanent release asset and downloads without an account. GitHub's `releases/latest` shortcut excludes prereleases; use the links above. The automatic **Source code (zip)** download is the development source, not the installer.
 <!-- installer-download:end -->
 
 ## Install and update

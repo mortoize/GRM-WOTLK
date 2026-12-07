@@ -1,3 +1,4 @@
+local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 if not GRM335 or not GRM335.Enabled then return end
 local G,P,U,S=GRM335,GRM335.Personal,GRM335.PersonalUI,GRM335.Style
 local B={nodes={},lines={},glyphs={},days={}};G.PersonalBoards=B
@@ -23,8 +24,8 @@ end
 function B:CreateTalent(parent)
  local f=CreateFrame("Frame",nil,parent);f:SetAllPoints(parent);f:Hide();self.talent=f;self.treeTitles={}
  self.talentStatus=label(f,"",0,0,780)
- button(f,"Build 1",0,-24,100,function() B.group=1;U:Paint() end)
- button(f,"Build 2",108,-24,100,function() B.group=2;U:Paint() end)
+ button(f,__m("Build 1"),0,-24,100,function() B.group=1;U:Paint() end)
+ button(f,__m("Build 2"),108,-24,100,function() B.group=2;U:Paint() end)
  button(f,T("GearLens editor (current character)","GearLens editor (aktuális karakter)"),224,-24,360,function() local a=ElvUI[1].GearLens;if a and a.Talents and a.Talents.Open then a.Talents:Open() end end)
  for tree=1,3 do self.treeTitles[tree]=label(f,"",0,-54,230) end
  for index=1,120 do
@@ -113,7 +114,7 @@ function B:Calendar()
  if not self.calendar then self:CreateCalendar(self.root) end;self.calendar:Show()
  local C=G.PersonalCalendar;self.year=self.year or tonumber(date("%Y"));self.month=self.month or tonumber(date("%m"))
  local monday=P:DB().settings.calendarMonday;local _,known= C:ServerOffset();local server=P:DB().settings.calendarServerTime~=false and known
- self.monthTitle:SetText(string.format("%04d-%02d · ",self.year,self.month)..(server and T("Server time","Szerveridő") or T("Local time","Helyi idő")))
+ self.monthTitle:SetText(string.format(__m("%04d-%02d · "),self.year,self.month)..(server and T("Server time","Szerveridő") or T("Local time","Helyi idő")))
  local width=self.root:GetWidth();local height=self.root:GetHeight();local w=width/7;local h=math.max(30,(height-88)/6)
  local events={}
  for _,r in ipairs(C:Events(U.character,U.group,U.filters)) do

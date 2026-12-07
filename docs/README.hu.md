@@ -1,6 +1,6 @@
 # GRM-WOTLK
 
-> A helyi `2.9.0-RC3` fejlesztői verzió dokumentációja. A publikált telepítő továbbra is `2.8.1-RC2`; az itt leírt új nyelvi és súgófunkciók még nem részei annak a letöltésnek.
+> A `2.9.0-RC4` verzió dokumentációja (RC előkiadás).
 
 Guild roster and personal character views with explicit native-write permissions.
 

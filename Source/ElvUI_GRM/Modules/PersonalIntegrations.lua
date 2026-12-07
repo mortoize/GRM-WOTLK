@@ -1,3 +1,4 @@
+local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 if not GRM335 or not GRM335.Enabled then return end
 local G,P,I,R=GRM335,GRM335.Personal,GRM335.PersonalIndex,GRM335.PersonalProviders
 local X={quests={},nodes={},questCache={},dirty={}};G.PersonalIntegrations=X
@@ -19,7 +20,7 @@ function I:Tooltip(tip)
  local f=X:TooltipScope();local spell,kind=R:TeachingSpell(id);local any=false
  if spell then
   local records={};for _,c in ipairs(P:Characters(nil,nil,f)) do local state=R:CollectionState(c,spell,kind);records[#records+1]=c.name..": "..state end
-  tip:AddLine(marker..kind.." · "..(GetSpellInfo(spell) or ("spell:"..spell)),.46,.72,.91,true)
+  tip:AddLine(marker..kind.." · "..(GetSpellInfo(spell) or (__m("spell:")..spell)),.46,.72,.91,true)
   for index=1,math.min(#records,8) do tip:AddLine(records[index],.7,.8,.9,true) end;any=true
  end
  for _,spell in ipairs(G.PersonalRecipeItems[id] or {}) do

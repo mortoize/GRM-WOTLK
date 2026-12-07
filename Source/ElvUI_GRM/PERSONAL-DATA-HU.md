@@ -42,7 +42,7 @@ A jóváhagyott képernyőtervek új felülete a `/grm personal` paranccsal vagy
 
 A személyes navigáció 45 bejegyzés helyett 29 feladat szerinti célpontból áll. A lista, altmátrix és katalógus ugyanazon panel Nézet választójába került. Automatikus módban a karakterkijelölés választ megjelenítést. Teljes panelenkénti indoklás és megfeleltetés: [PERSONAL-PANELS-HU.md](PERSONAL-PANELS-HU.md).
 
-A beviteli mezők fókuszban kék keretet és natív villogó kurzort kapnak; részletek: [INPUT-FOCUS-HU.md](INPUT-FOCUS-HU.md). Teljes UI designaudit: [UI-DESIGN-AUDIT-HU.md](UI-DESIGN-AUDIT-HU.md).
+A beviteli mezők fókuszban kék keretet és natív villogó kurzort kapnak; részletek: [INPUT-FOCUS-HU.md](INPUT-FOCUS-HU.md). Teljes UI designaudit: UI-DESIGN-AUDIT-HU.md (`UI-DESIGN-AUDIT-HU.md`, local historical reference).
 
 ## Navigáció
 

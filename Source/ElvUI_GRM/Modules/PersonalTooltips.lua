@@ -1,3 +1,4 @@
+local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 if not GRM335 or not GRM335.Enabled then return end
 local G,P,I=GRM335,GRM335.Personal,GRM335.PersonalIndex
 local function T(a,b) return G.Translate(a,b) end
@@ -34,6 +35,6 @@ function I:Tooltip(tooltip)
   tooltip:AddLine(marker..T("Recipe known by: ","A receptet ismeri: ")..(#known>0 and owners(known) or T("No observed owner","Nincs megfigyelt tulajdonos")),.84,.71,.43,true)
  end
  local meta=self:Metadata(id)
- if settings.tooltipItemInfo then tooltip:AddLine("GRM itemID "..id.." · ilvl "..tostring(meta.level or "?"),.6,.7,.8) end
+ if settings.tooltipItemInfo then tooltip:AddLine(__m("GRM itemID ")..id..__m(" · ilvl ")..tostring(meta.level or "?"),.6,.7,.8) end
 end
 for _,tooltip in ipairs({GameTooltip,ItemRefTooltip}) do if tooltip and tooltip.HookScript then tooltip:HookScript("OnTooltipSetItem",function(self) I:Tooltip(self) end) end end

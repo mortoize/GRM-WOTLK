@@ -1,0 +1,68 @@
+{
+  "addon": "ElvUI_GRM",
+  "locales": [
+    "enUS",
+    "huHU",
+    "deDE",
+    "frFR",
+    "esES",
+    "esMX",
+    "ruRU",
+    "koKR",
+    "zhCN",
+    "zhTW"
+  ],
+  "chapters": [
+    {
+      "id": "installation"
+    },
+    {
+      "id": "start"
+    },
+    {
+      "id": "roster"
+    },
+    {
+      "id": "profile"
+    },
+    {
+      "id": "notes"
+    },
+    {
+      "id": "permissions"
+    },
+    {
+      "id": "whisper"
+    },
+    {
+      "id": "inbox"
+    },
+    {
+      "id": "qdkp"
+    },
+    {
+      "id": "rules"
+    },
+    {
+      "id": "sync"
+    },
+    {
+      "id": "external"
+    },
+    {
+      "id": "upgrade"
+    },
+    {
+      "id": "personal"
+    },
+    {
+      "id": "compact"
+    },
+    {
+      "id": "professionlink"
+    },
+    {
+      "id": "localization"
+    }
+  ]
+}

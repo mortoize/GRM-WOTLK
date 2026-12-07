@@ -1,6 +1,6 @@
 # ElvUI_GRM — Español (Latinoamérica)
 
-> Documentación de la versión de desarrollo local `2.9.0-RC3`. El instalador publicado sigue siendo `2.8.1-RC2`; las nuevas funciones de idioma y ayuda descritas aquí aún no están incluidas en esa descarga.
+> Documentación de la versión `2.9.0-RC4` (versión preliminar RC).
 
 - [Instalación y actualizaciones](installation.md)
 - [Comenzar](start.md)

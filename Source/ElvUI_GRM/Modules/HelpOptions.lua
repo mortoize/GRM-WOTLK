@@ -1,3 +1,4 @@
+local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 if not GRM335 or not GRM335.Enabled then return end
 local G,E=GRM335,ElvUI[1]
 local queries={}
@@ -74,7 +75,7 @@ function G.BuildPersonalOptions()
   tooltips={type="toggle",order=5,width="full",name=function() return T("Local stock / recipe ownership in tooltips","Helyi készlet / receptismeret a tooltipben") end,get=function() return G.Personal:DB().settings.itemTooltips~=false end,set=function(_,v) G.Personal:DB().settings.itemTooltips=v end},
   allRealms={type="toggle",order=6,width="full",name=function() return T("Tooltip: all local realms","Tooltip: minden helyi realm") end,get=function() return G.Personal:DB().settings.tooltipAllRealms==true end,set=function(_,v) G.Personal:DB().settings.tooltipAllRealms=v end},
   itemInfo={type="toggle",order=7,width="full",name=function() return T("Tooltip itemID / ilvl","Tooltip itemID / ilvl") end,get=function() return G.Personal:DB().settings.tooltipItemInfo==true end,set=function(_,v) G.Personal:DB().settings.tooltipItemInfo=v end},
-  xp={type="select",order=8,name="XP / rested",values={percent="Percent",levels="Level equivalents",raw="Raw values"},get=function() return G.Personal:DB().settings.xpDisplay or "percent" end,set=function(_,v) G.Personal:DB().settings.xpDisplay=v;if G.PersonalUI then G.PersonalUI:RequestRefresh() end end},
+  xp={type="select",order=8,name=function() return __m("XP / rested") end,values={percent="Percent",levels="Level equivalents",raw="Raw values"},get=function() return G.Personal:DB().settings.xpDisplay or "percent" end,set=function(_,v) G.Personal:DB().settings.xpDisplay=v;if G.PersonalUI then G.PersonalUI:RequestRefresh() end end},
   mailBody={type="toggle",order=9,width="full",name=function() return T("DataStore: collect mail body (marks mail read)","DataStore: levéltörzs gyűjtése (olvasottnak jelöl)") end,
    desc=function() return T("Changes the existing collector option. Viewing GRM does not open mail. The current DataStore setting is retained until you change it.","A meglévő adatgyűjtő kapcsolóját állítja. A GRM nézet nem nyit levelet. A jelenlegi DataStore-beállítás megmarad, amíg át nem állítod.") end,
    disabled=function() return not G.Personal:Module("Mails") end,get=function() return G.Personal:Call("GetOption","DataStore_Mails","ScanMailBody")==1 end,

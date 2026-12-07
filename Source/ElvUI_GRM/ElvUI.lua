@@ -1,3 +1,4 @@
+local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 if not GRM335 or not GRM335.Enabled then return end
 
 local E, G = ElvUI[1], GRM335
@@ -170,21 +171,21 @@ local function insertOptions()
         access = {type="description", order=1, name=function()
             return P.IsEditor() and "Guildbeállítások szerkesztése" or "Olvasói hozzáférés"
         end},
-        protected = {type="select", name="Védett adatok olvasása ettől a rangtól",
+        protected = {type="select", name=function() return __m("Védett adatok olvasása ettől a rangtól") end,
             order=2, values=ranks, disabled=editorOnly,
             get=function() return (P.Policy() or P.DefaultPolicy()).protectedThreshold end,
             set=function(_, value) savePolicy(function(p) p.protectedThreshold=value end) end},
-        inactivity = {type="range", name="Inaktivitási küszöb (hónap)", order=3,
+        inactivity = {type="range", name=function() return __m("Inaktivitási küszöb (hónap)") end, order=3,
             min=1, max=24, step=1, disabled=editorOnly,
             get=function() return (P.Policy() or P.DefaultPolicy()).inactivityMonths end,
             set=function(_, value) savePolicy(function(p) p.inactivityMonths=value end) end},
-        external = {type="toggle", name="Külső whisper kérelmek", order=4, disabled=editorOnly,
+        external = {type="toggle", name=function() return __m("Külső whisper kérelmek") end, order=4, disabled=editorOnly,
             get=function() return (P.Policy() or P.DefaultPolicy()).allowExternalRequests end,
             set=function(_, value) savePolicy(function(p) p.allowExternalRequests=value end) end},
-        automation = {type="toggle", name="Automatikus alt-rangigazítás ezen a karakteren",
+        automation = {type="toggle", name=function() return __m("Automatikus alt-rangigazítás ezen a karakteren") end,
             order=5, disabled=editorOnly, get=G.GuildStructure.IsAutomationEnabled,
             set=function(_, value) if not editorOnly() then G.GuildStructure.SetAutomationEnabled(value) end end},
-        reconcile = execute("Rangok egyeztetése", 6, function()
+        reconcile = execute(__m("Rangok egyeztetése"), 6, function()
             local _, err = G.GuildStructure.Reconcile("manual")
             if err then G.Error(err) end
         end, true),
@@ -203,29 +204,29 @@ local function insertOptions()
             end}
     end
     args.grm = {type="group", name=G.DisplayName, args={
-        open=execute("Roster megnyitása", 1, G.UI.Show),
-        general={type="group", name="Általános", order=2, args={
-            sync=captureOption("syncEnabled","Guildszinkron",1),
-            auto=captureOption("autoSync","Automatikus szinkron",2),
-            officerSearch=captureOption("includeOfficerNotesInSearch","Keresés Officer Note-ban",3),
+        open=execute(__m("Roster megnyitása"), 1, G.UI.Show),
+        general={type="group", name=function() return __m("Általános") end, order=2, args={
+            sync=captureOption("syncEnabled",__m("Guildszinkron"),1),
+            auto=captureOption("autoSync",__m("Automatikus szinkron"),2),
+            officerSearch=captureOption("includeOfficerNotesInSearch",__m("Keresés Officer Note-ban"),3),
             noteLinks=noteOption("autoLinkFromNotes","Automatikus összekötés Guild Note alapján",4),
-            minimap={type="toggle", name="Minimap gomb", order=5,
+            minimap={type="toggle", name=function() return __m("Minimap gomb") end, order=5,
                 get=function() return G.Launcher:IsEnabled() end,
                 set=function(_, value) G.Launcher:SetEnabled(value) end},
-            syncNow=execute("Szinkronizálás most",9,function() G.Sync.SyncAll(false) end),
-            debug=captureOption("debug","Hibakeresési üzenetek",6),
-            armory={type="input", name="Armory URL-sablon", order=7, width="full",
+            syncNow=execute(__m("Szinkronizálás most"),9,function() G.Sync.SyncAll(false) end),
+            debug=captureOption("debug",__m("Hibakeresési üzenetek"),6),
+            armory={type="input", name=function() return __m("Armory URL-sablon") end, order=7, width="full",
                 get=G.Profile.GetArmoryTemplate, set=function(_,value)
                     local ok,err=G.Profile.SetArmoryTemplate(value)
                     if not ok then G.Error(err) end
                 end},
-            resetArmory=execute("Alap Armory URL visszaállítása",8,G.Profile.ResetArmoryTemplate),
+            resetArmory=execute(__m("Alap Armory URL visszaállítása"),8,G.Profile.ResetArmoryTemplate),
         }},
-        setup={type="group", name="Guildbeállítások", order=3, args=setup},
-        mapping={type="group", name="Main -> Alt rangok", order=4, args=mapping},
-        notes={type="group", name="Note-kezelés", order=5, args={
-            writes={type="toggle", name="Guildmódosítások engedélyezése", order=0, disabled=editorOnly,
-                desc="Engedélyezi a note-írást, a rangmódosítást és a tageltávolítást a natív jogosultságok szerint.",
+        setup={type="group", name=function() return __m("Guildbeállítások") end, order=3, args=setup},
+        mapping={type="group", name=function() return __m("Main -> Alt rangok") end, order=4, args=mapping},
+        notes={type="group", name=function() return __m("Note-kezelés") end, order=5, args={
+            writes={type="toggle", name=function() return __m("Guildmódosítások engedélyezése") end, order=0, disabled=editorOnly,
+                desc=function() return __m("Engedélyezi a note-írást, a rangmódosítást és a tageltávolítást a natív jogosultságok szerint.") end,
                 get=S.GuildWritesEnabled,
                 set=function(_, value)
                     if not editorOnly() then S.GetSettings().guildWritesEnabled = value == true end
@@ -234,18 +235,18 @@ local function insertOptions()
             public=noteOption("profileAutoUpdatePublicNote","Automatikus Guild Note",1,"localAutoPublicPaused"),
             officer=noteOption("profileAutoUpdateAltOfficerNote","Automatikus Alt Officer Note",2,"localAutoOfficerPaused"),
             overwrite=noteOption("profileOverwriteUnmanagedNotes","Nem kezelt note-ok felülírása",3),
-            backups=execute("Note-mentések",4,function() G.ExtensionUI.OpenBackups() end,true),
-            snapshot=execute("Note-pillanatkép készítése",5,function()
+            backups=execute(__m("Note-mentések"),4,function() G.ExtensionUI.OpenBackups() end,true),
+            snapshot=execute(__m("Note-pillanatkép készítése"),5,function()
                 local result,err=G.NoteBackup.Create("Manual snapshot",true,false)
                 if not result then G.Error(err) end
             end,true),
-            bulk=execute("Generált note-ok áttekintése",6,function() GRM335_Runtime.ToggleBulkFrame() end,true),
-            apply=execute("Érvényes note-kapcsolatok alkalmazása",7,function() G.Roster.ApplyNoteSuggestions(true) end,true),
+            bulk=execute(__m("Generált note-ok áttekintése"),6,function() GRM335_Runtime.ToggleBulkFrame() end,true),
+            apply=execute(__m("Érvényes note-kapcsolatok alkalmazása"),7,function() G.Roster.ApplyNoteSuggestions(true) end,true),
         }},
-        maintenance={type="group",name="Karbantartás",order=6,args={
-            rescan=execute("Guildlista frissítése",1,function() G.Roster.RequestScan(0.05) end),
-            clear=execute("Ütközésnapló ürítése",2,function() S.ClearConflicts(); G.UI.RefreshAll() end),
-            reset=execute("Rosterablak helyzetének visszaállítása",3,G.UI.ResetWindowPosition),
+        maintenance={type="group",name=function() return __m("Karbantartás") end,order=6,args={
+            rescan=execute(__m("Guildlista frissítése"),1,function() G.Roster.RequestScan(0.05) end),
+            clear=execute(__m("Ütközésnapló ürítése"),2,function() S.ClearConflicts(); G.UI.RefreshAll() end),
+            reset=execute(__m("Rosterablak helyzetének visszaállítása"),3,G.UI.ResetWindowPosition),
         }},
     }}
     args.grm.args.help = G.BuildHelpOptions()
@@ -253,11 +254,11 @@ local function insertOptions()
     G.Style:StyleInputOptions(args.grm)
     G.LocalizeOptions(E.Options.args.grm)
     E.InspectData:InsertOptions()
-    args.inspectData.args.grmProfiles = {type="group", name="GRM profilok rögzítése",
+    args.inspectData.args.grmProfiles = {type="group", name=function() return __m("GRM profilok rögzítése") end,
         order=20, inline=true, args={
-            capture=captureOption("profileCaptureEnabled","Profilok rögzítése",1),
-            target=captureOption("profileCaptureTarget","Célpont profiljának rögzítése",2),
-            mouseover=captureOption("profileCaptureMouseover","Egér alatti karakter profiljának rögzítése",3),
+            capture=captureOption("profileCaptureEnabled",__m("Profilok rögzítése"),1),
+            target=captureOption("profileCaptureTarget",__m("Célpont profiljának rögzítése"),2),
+            mouseover=captureOption("profileCaptureMouseover",__m("Egér alatti karakter profiljának rögzítése"),3),
         }}
     G.LocalizeOptions(args.inspectData.args.grmProfiles)
 end

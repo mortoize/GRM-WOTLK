@@ -1,3 +1,4 @@
+local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 -- One native launcher shared by the main UI and historical slash commands.
 if not GRM335 or not GRM335.Enabled then return end
 local G,S=GRM335,GRM335.Style
@@ -91,7 +92,7 @@ function L:OpenMenu()
    row:SetScript("OnClick",function(b) local action=b.action;menu:Hide();if action then action() end end)
   end
  end
- local menu=self.menu;local actions=self:Actions();menu.title:SetText("GuildRosterManager")
+ local menu=self.menu;local actions=self:Actions();menu.title:SetText(__m("GuildRosterManager"))
  local fontSize=tonumber(ElvUI[1].db and ElvUI[1].db.general and ElvUI[1].db.general.fontSize) or 11
  local rowHeight,headerHeight=math.max(25,fontSize+9),math.max(22,fontSize+9);local width=206
  for n,row in ipairs(menu.rows) do local action=actions[n];if action then row.action=action[3];row:SetText(T(action[1],action[2]));row:Show()
@@ -104,7 +105,7 @@ function L:OpenMenu()
  menu:Show()
 end
 function L:Tooltip()
- GameTooltip:SetOwner(self.button,"ANCHOR_LEFT");GameTooltip:SetText("|cff76b8e7Mortoize's|r |cffd7b56dGuildRosterManager|r · v"..(G.Version or ""),unpack(S.gold))
+ GameTooltip:SetOwner(self.button,"ANCHOR_LEFT");GameTooltip:SetText(__m("|cff76b8e7Mortoize's|r |cffd7b56dGuildRosterManager|r · v")..(G.Version or ""),unpack(S.gold))
  GameTooltip:AddLine(T("Left click: open / close","Bal kattintás: megnyitás / elrejtés"),.85,.85,.85)
  GameTooltip:AddLine(T("Right click: quick menu","Jobb kattintás: gyorsmenü"),.85,.85,.85)
  GameTooltip:AddLine(self:Docked() and T("Position is managed by the button dock.","A helyzetet a gombgyűjtő kezeli.") or T("Drag: move around the minimap","Húzás: mozgatás a minimap körül"),unpack(S.blue))

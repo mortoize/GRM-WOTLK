@@ -1,3 +1,4 @@
+local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 -- Guild Roster Manager - WotLK runtime operations and compatibility layer.
 -- Original WoW 3.3.5a only (build 12340 / interface 30300).
 
@@ -869,8 +870,8 @@ local function updateBulkProgress()
         bulk.bar:SetMinMaxValues(0, max(1, total))
         bulk.bar:SetValue(min(bulk.cursor, total))
     end
-    if bulk.barText then bulk.barText:SetText(format("%d / %d", min(bulk.cursor, total), total)) end
-    setBulkStatus(format("Written: %d   Skipped: %d   Failed: %d", bulk.written, bulk.skipped, bulk.failed))
+    if bulk.barText then bulk.barText:SetText(format(__m("%d / %d"), min(bulk.cursor, total), total)) end
+    setBulkStatus(format(__m("Written: %d   Skipped: %d   Failed: %d"), bulk.written, bulk.skipped, bulk.failed))
 end
 
 -- <summary>Revalidate the canonical roster index without adding a second full native scan.</summary>
@@ -885,8 +886,8 @@ local function completeBulk(message)
     updateBulkProgress()
     if bulk.startSafe then bulk.startSafe:Enable() end
     if bulk.startForce then bulk.startForce:Enable() end
-    if bulk.cancel then bulk.cancel:SetText("Close") end
-    if message then setBulkStatus(message .. format("  Written: %d, skipped: %d, failed: %d.", bulk.written, bulk.skipped, bulk.failed)) end
+    if bulk.cancel then bulk.cancel:SetText(__m("Close")) end
+    if message then setBulkStatus(message .. format(__m("  Written: %d, skipped: %d, failed: %d."), bulk.written, bulk.skipped, bulk.failed)) end
     if GuildRoster then pcall(GuildRoster) end
     rebuildRosterIndex()
 end
@@ -991,7 +992,7 @@ local function buildBulkPlan(force)
 end
 
 local function startBulk(force)
-    if not GRM335.Store.GuildWritesEnabled() then setBulkStatus("Guild writes are disabled in ElvUI > GuildRosterManager > Note management"); return end
+    if not GRM335.Store.GuildWritesEnabled() then setBulkStatus(__m("Guild writes are disabled in ElvUI > GuildRosterManager > Note management")); return end
     if bulk.running then return end
     bulk.jobs, bulk.skipped = buildBulkPlan(force)
     bulk.force = force and true or false
@@ -1000,7 +1001,7 @@ local function startBulk(force)
     bulk.cancelled, bulk.running = false, true
     if bulk.startSafe then bulk.startSafe:Disable() end
     if bulk.startForce then bulk.startForce:Disable() end
-    if bulk.cancel then bulk.cancel:SetText("Cancel") end
+    if bulk.cancel then bulk.cancel:SetText(__m("Cancel")) end
     updateBulkProgress()
     if #bulk.jobs == 0 then completeBulk("Nothing to write.") return end
     local needsOfficer = false
@@ -1011,11 +1012,11 @@ local function startBulk(force)
             bulk.running = false
             if bulk.startSafe then bulk.startSafe:Enable() end
             if bulk.startForce then bulk.startForce:Enable() end
-            setBulkStatus("Stopped: could not create safety snapshot - " .. tostring(backupError))
+            setBulkStatus(__m("Stopped: could not create safety snapshot - ") .. tostring(backupError))
             return
         end
     end
-    setBulkStatus(format("Safety snapshot saved. Applying %d note changes; queue is throttled.", #bulk.jobs))
+    setBulkStatus(format(__m("Safety snapshot saved. Applying %d note changes; queue is throttled."), #bulk.jobs))
     Patch.After(0.05, runNextBulkJob, "bulk-next")
 end
 
@@ -1033,13 +1034,13 @@ local function createBulkFrame()
 
     local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 22, -20)
-    title:SetText("Apply all generated Guild / Officer Notes")
+    title:SetText(__m("Apply all generated Guild / Officer Notes"))
 
     local description = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     description:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -10)
     description:SetPoint("RIGHT", frame, "RIGHT", -22, 0)
     description:SetJustifyH("LEFT")
-    description:SetText("Safe mode updates empty or GRM-managed Guild Notes and canonical alt Officer Notes. GuildDKP complete balance/bank notes and QDKP2 payloads are protected, including Force mode.")
+    description:SetText(__m("Safe mode updates empty or GRM-managed Guild Notes and canonical alt Officer Notes. GuildDKP complete balance/bank notes and QDKP2 payloads are protected, including Force mode."))
 
     local bar = CreateFrame("StatusBar", nil, frame)
     bar:SetPoint("TOPLEFT", description, "BOTTOMLEFT", 0, -22)
@@ -1057,27 +1058,27 @@ local function createBulkFrame()
     status:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, -10)
     status:SetPoint("RIGHT", frame, "RIGHT", -22, 0)
     status:SetJustifyH("LEFT")
-    status:SetText("Ready.")
+    status:SetText(__m("Ready."))
     bulk.status = status
 
     local safe = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     safe:SetWidth(170); safe:SetHeight(25)
     safe:SetPoint("BOTTOMLEFT", 22, 20)
-    safe:SetText("Apply safe changes")
+    safe:SetText(__m("Apply safe changes"))
     safe:SetScript("OnClick", function() startBulk(false) end)
     bulk.startSafe = safe
 
     local force = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     force:SetWidth(190); force:SetHeight(25)
     force:SetPoint("LEFT", safe, "RIGHT", 8, 0)
-    force:SetText("Apply all / overwrite")
+    force:SetText(__m("Apply all / overwrite"))
     force:SetScript("OnClick", function() startBulk(true) end)
     bulk.startForce = force
 
     local cancel = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     cancel:SetWidth(110); cancel:SetHeight(25)
     cancel:SetPoint("BOTTOMRIGHT", -22, 20)
-    cancel:SetText("Close")
+    cancel:SetText(__m("Close"))
     cancel:SetScript("OnClick", function()
         if bulk.running then bulk.cancelled = true else frame:Hide() end
     end)
@@ -1087,7 +1088,7 @@ local function createBulkFrame()
         bulk.jobs, bulk.skipped = buildBulkPlan(false)
         bulk.cursor, bulk.written, bulk.failed = 0, 0, 0
         updateBulkProgress()
-        setBulkStatus(format("Safe preview: %d changes ready; %d unmanaged or unavailable entries skipped.", #bulk.jobs, bulk.skipped))
+        setBulkStatus(format(__m("Safe preview: %d changes ready; %d unmanaged or unavailable entries skipped."), #bulk.jobs, bulk.skipped))
     end)
     bulk.frame = frame
     return frame

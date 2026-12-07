@@ -1,3 +1,4 @@
+local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 local E = ElvUI and ElvUI[1]
 if not E or E.MortoizeHelp then return end
 local S = GRM335 and GRM335.Style
@@ -85,8 +86,8 @@ local function build()
     local close = CreateFrame("Button",nil,frame,"UIPanelCloseButton")
     close:SetPoint("TOPRIGHT",frame,"TOPRIGHT",-4,-4)
     close:SetScript("OnClick",function() frame:Hide() end)
-    button(frame,"English",80,626,-12,function() owner.SetLanguage("en");render() end)
-    button(frame,"Magyar",80,710,-12,function() owner.SetLanguage("hu");render() end)
+    button(frame,__m("English"),80,626,-12,function() owner.SetLanguage("en");render() end)
+    button(frame,__m("Magyar"),80,710,-12,function() owner.SetLanguage("hu");render() end)
     local search = CreateFrame("EditBox",nil,frame,"InputBoxTemplate")
     search:SetSize(184,22)
     search:SetPoint("TOPLEFT",frame,"TOPLEFT",18,-73)

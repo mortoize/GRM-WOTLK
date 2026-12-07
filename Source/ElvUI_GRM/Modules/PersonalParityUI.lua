@@ -1,3 +1,4 @@
+local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 if not GRM335 or not GRM335.Enabled then return end
 local G,P,U,S=GRM335,GRM335.Personal,GRM335.PersonalUI,GRM335.Style
 local function T(a,b) return G.Translate(a,b) end
@@ -129,7 +130,7 @@ function U:OpenRealmPurge()
   button(f,T("Cancel","Mégse"),500,-390,180,function() f:Hide() end)
  end
  self.purgePreview=preview
- self.purgeText:SetText(account.." / "..realm.."\n\n"..T("Characters:","Karakterek:").."\n"..table.concat(preview.characters,"\n").."\n\nGuild banks:\n"..table.concat(preview.guilds,"\n").."\n\n"..T("Protected logged-in character: ","Védett bejelentkezett karakter: ")..table.concat(preview.protected,", ").."\n"..T("Module records: ","Modulbejegyzések: ")..preview.moduleRecords.."\n"..T("Guild roster, notes and history are retained.","A guildtaglista, note-ok és előzmények megmaradnak."));self.purgeFrame:Show()
+ self.purgeText:SetText(account.." / "..realm.."\n\n"..T("Characters:","Karakterek:").."\n"..table.concat(preview.characters,"\n")..__m("\n\nGuild banks:\n")..table.concat(preview.guilds,"\n").."\n\n"..T("Protected logged-in character: ","Védett bejelentkezett karakter: ")..table.concat(preview.protected,", ").."\n"..T("Module records: ","Modulbejegyzések: ")..preview.moduleRecords.."\n"..T("Guild roster, notes and history are retained.","A guildtaglista, note-ok és előzmények megmaradnak."));self.purgeFrame:Show()
 end
 function U:OpenLocalArchive()
  if not self.archiveFrame then

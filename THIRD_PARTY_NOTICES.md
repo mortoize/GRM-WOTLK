@@ -15,4 +15,4 @@ Retain these notices and any file-specific attribution when redistributing the c
 The root MIT grant covers original Mortoize work only. Existing component headers, author credits and supplied license texts remain authoritative for their files. Separate runtime dependencies are not claimed as Mortoize code.
 
 Component notice files:
-- [Source/ElvUI_GRM/Libs/LibMortoizeWhisper-1.0/LICENSE.txt](Source/ElvUI_GRM/Libs/LibMortoizeWhisper-1.0/LICENSE.txt)
+- [Source/ElvUI_GRM/Libs/LibMortoizeWhisper-1.0/LICENSE.txt](https://github.com/mortoize/GRM-WOTLK/blob/main/Source/ElvUI_GRM/Libs/LibMortoizeWhisper-1.0/LICENSE.txt)

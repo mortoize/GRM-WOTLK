@@ -1,3 +1,4 @@
+local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 -- <summary>Native, lazy-created Help, Guild Setup, Requests and protected Raid Note pages.</summary>
 if not GRM335 or not GRM335.Enabled then return end
 local U,S,P,Q,H = GRM335.Util,GRM335.Store,GRM335.Permissions,GRM335.Requests,GRM335.Help
@@ -97,7 +98,7 @@ local function refreshBackupWindow()
         if item then row:SetText((item.id==E.backupSelected and "> " or "  ")..snapshotLabel(item));row:Show() else row:Hide() end
     end
     local selected=E.backupSelected and B.Get(E.backupSelected) or nil
-    if not selected then E.backupPreview:SetText("No note snapshot selected.");return end
+    if not selected then E.backupPreview:SetText(__m("No note snapshot selected."));return end
     local diff,err=B.BuildDiff(selected.id)
     if not diff then E.backupPreview:SetText(tostring(err));return end
     local lines={"Snapshot: "..snapshotLabel(selected),"Digest: "..tostring(selected.digest or "-"),
@@ -117,15 +118,15 @@ local function ensureBackupWindow()
     local frame=CreateFrame("Frame","GRM335NoteBackupsFrame",UIParent)
     frame:SetSize(900,540);frame:SetPoint("CENTER",UIParent,"CENTER",0,30);frame:SetFrameStrata("DIALOG");frame:SetClampedToScreen(true);frame:EnableMouse(true)
     GRM335.Style:Frame(frame);frame:SetBackdropColor(0.025,0.035,0.055,0.98);frame:Hide();table.insert(UISpecialFrames,frame:GetName())
-    label(frame,"Native Guild / Officer Note backups",18,-16,700,16)
-    label(frame,"Snapshots are local rollback material and are never synchronized to guild peers.",18,-43,820,11)
+    label(frame,__m("Native Guild / Officer Note backups"),18,-16,700,16)
+    label(frame,__m("Snapshots are local rollback material and are never synchronized to guild peers."),18,-43,820,11)
     E.backupRows={}
     for index=1,10 do
         local row=button(frame,"",18,-75-(index-1)*32,385,function(self) E.backupSelected=self.snapshotId;refreshBackupWindow() end)
         row:SetHeight(28);E.backupRows[index]=row
     end
     E.backupPreview=scrollText(frame,420,-75,-32,86)
-    button(frame,"Create snapshot",18,-420,130,function()
+    button(frame,__m("Create snapshot"),18,-420,130,function()
         local snap,err=B.Create("Manual snapshot",true,false);message(snap~=nil,snap and "Native note snapshot saved" or err);if snap then E.backupSelected=snap.id end;refreshBackupWindow()
     end)
     local function restore(public,officer)
@@ -133,10 +134,10 @@ local function ensureBackupWindow()
         StaticPopup_Show("GRM335_RESTORE_NOTES",public and officer and "Guild + Officer Notes" or (public and "Guild Notes" or "Officer Notes"),nil,
             {id=E.backupSelected,public=public,officer=officer})
     end
-    button(frame,"Restore Guild",420,-465,120,function() restore(true,false) end)
-    button(frame,"Restore Officer",548,-465,125,function() restore(false,true) end)
-    button(frame,"Restore both",681,-465,115,function() restore(true,true) end)
-    button(frame,"Close",805,-465,70,function() frame:Hide() end)
+    button(frame,__m("Restore Guild"),420,-465,120,function() restore(true,false) end)
+    button(frame,__m("Restore Officer"),548,-465,125,function() restore(false,true) end)
+    button(frame,__m("Restore both"),681,-465,115,function() restore(true,true) end)
+    button(frame,__m("Close"),805,-465,70,function() frame:Hide() end)
     frame:SetScript("OnShow",refreshBackupWindow)
     E.backupFrame=frame
     UI.frames.noteBackups=frame
@@ -168,7 +169,7 @@ end
 -- <summary>Build the protected request inbox, verification and explicit decision controls.</summary>
 local function createRequests(content)
     local tab=panel(content); UI.frames.contentTabs.REQUESTS=tab; E.requestTab=tab
-    label(tab,"Whisper requests / officer approval",14,-14,850,16)
+    label(tab,__m("Whisper requests / officer approval"),14,-14,850,16)
     E.requestStatus=label(tab,"",14,-42,960)
     E.requestRows={}
     for index=1,10 do
@@ -178,25 +179,25 @@ local function createRequests(content)
         row:SetHeight(34)
         E.requestRows[index]=row
     end
-    button(tab,"Previous",14,-464,100,function() E.requestPage=math.max(1,E.requestPage-1); E.RefreshRequests() end)
-    button(tab,"Next",123,-464,100,function() E.requestPage=E.requestPage+1; E.RefreshRequests() end)
+    button(tab,__m("Previous"),14,-464,100,function() E.requestPage=math.max(1,E.requestPage-1); E.RefreshRequests() end)
+    button(tab,__m("Next"),123,-464,100,function() E.requestPage=E.requestPage+1; E.RefreshRequests() end)
     E.requestPageText=label(tab,"",237,-470,155,11)
     E.requestDetail=scrollText(tab,414,-76,-34,197)
     E.requestReason=edit(tab,414,-383,530,30,false)
-    label(tab,"Internal rejection reason (not automatically whispered back)",414,-367,550,10)
-    E.approve=button(tab,"Approve...",414,-426,110,function()
+    label(tab,__m("Internal rejection reason (not automatically whispered back)"),414,-367,550,10)
+    E.approve=button(tab,__m("Approve..."),414,-426,110,function()
         if not E.requestId then return end
         local value=selectedRequest()
         if value then StaticPopup_Show("GRM335_APPROVE_REQUEST",value.sender,"?"..value.kind.." "..value.argument,value.id) end
     end)
-    E.reject=button(tab,"Reject",532,-426,90,function() requestAction(Q.Reject,E.requestReason:GetText()) end)
-    E.baseline=button(tab,"Review current baseline",630,-426,196,function() requestAction(Q.RefreshBaseline) end)
-    E.takeover=button(tab,"Take ownership",834,-426,138,function() requestAction(Q.TakeOwnership) end)
-    E.verifyTarget=button(tab,"Verify target",414,-464,125,function() requestAction(Q.Verify,"target",message) end)
-    E.verifyMouse=button(tab,"Verify mouseover",547,-464,145,function() requestAction(Q.Verify,"mouseover",message) end)
-    E.verifyWho=button(tab,"Verify /who",700,-464,118,function() requestAction(Q.Verify,"who",message) end)
-    button(tab,"Whisper help",826,-464,146,function() GRM335.OpenHelp("whisper") end)
-    label(tab,"Verification never applies a request. Review and explicitly approve afterwards.",414,-510,560,11)
+    E.reject=button(tab,__m("Reject"),532,-426,90,function() requestAction(Q.Reject,E.requestReason:GetText()) end)
+    E.baseline=button(tab,__m("Review current baseline"),630,-426,196,function() requestAction(Q.RefreshBaseline) end)
+    E.takeover=button(tab,__m("Take ownership"),834,-426,138,function() requestAction(Q.TakeOwnership) end)
+    E.verifyTarget=button(tab,__m("Verify target"),414,-464,125,function() requestAction(Q.Verify,"target",message) end)
+    E.verifyMouse=button(tab,__m("Verify mouseover"),547,-464,145,function() requestAction(Q.Verify,"mouseover",message) end)
+    E.verifyWho=button(tab,__m("Verify /who"),700,-464,118,function() requestAction(Q.Verify,"who",message) end)
+    button(tab,__m("Whisper help"),826,-464,146,function() GRM335.OpenHelp("whisper") end)
+    label(tab,__m("Verification never applies a request. Review and explicitly approve afterwards."),414,-510,560,11)
 end
 
 -- <summary>Refresh the paginated inbox and current request ownership controls.</summary>
@@ -207,7 +208,7 @@ function E.RefreshRequests()
     local pages=math.max(1,math.ceil(#all/10)); E.requestPage=math.min(E.requestPage,pages)
     local pending=0
     for _,value in ipairs(all) do if value.status=="pending" then pending=pending+1 end end
-    E.requestStatus:SetText(allowed and (pending.." pending | "..#all.." retained | only the assigned owner decides") or "Read-only: this character cannot view the officer request inbox.")
+    E.requestStatus:SetText(allowed and (pending..__m(" pending | ")..#all..__m(" retained | only the assigned owner decides")) or __m("Read-only: this character cannot view the officer request inbox."))
     E.requestPageText:SetText(E.requestPage.." / "..pages)
     for index,row in ipairs(E.requestRows) do
         local value=all[(E.requestPage-1)*10+index]
@@ -222,7 +223,7 @@ function E.RefreshRequests()
     local owner=canAct and U.NormalizeName(value.owner)==U.NormalizeName(U.PlayerName())
     for _,control in ipairs({E.approve,E.reject,E.baseline,E.verifyTarget,E.verifyMouse,E.verifyWho}) do enable(control,owner==true) end
     enable(E.takeover,canAct==true)
-    if not value then E.requestDetail:SetText(allowed and "Select a request." or "No request data is available to this character."); return end
+    if not value then E.requestDetail:SetText(allowed and __m("Select a request.") or __m("No request data is available to this character.")); return end
     local key=GRM335.Roster.ResolveCharacterKey(value.sender)
     local record=key and GRM335.Roster.GetRecord(key)
     local lines={"Sender: "..value.sender,"Command: ?"..value.kind.." "..value.argument,"Owner: "..value.owner,
@@ -249,14 +250,14 @@ local function createRaidNote()
     local tab=CreateFrame("Frame",nil,details)
     tab:SetPoint("TOPLEFT",details,"TOPLEFT",8,-91); tab:SetPoint("BOTTOMRIGHT",details,"BOTTOMRIGHT",-8,8)
     UI.frames.detailPanels.RAIDNOTE=tab
-    UI.frames.detailTabButtons.RAIDNOTE=button(details,"Raid Note",440,-61,86,function() UI.ShowDetailTab("RAIDNOTE") end)
-    label(tab,"Protected Raid Note",10,-12,570,13)
-    label(tab,"Addon-owned person-level note. Not the native Officer Note.",10,-39,570,11)
+    UI.frames.detailTabButtons.RAIDNOTE=button(details,__m("Raid Note"),440,-61,86,function() UI.ShowDetailTab("RAIDNOTE") end)
+    label(tab,__m("Protected Raid Note"),10,-12,570,13)
+    label(tab,__m("Addon-owned person-level note. Not the native Officer Note."),10,-39,570,11)
     E.raidText=edit(tab,10,-68,540,260,true)
     E.raidText:ClearAllPoints()
     E.raidText:SetPoint("TOPLEFT",tab,"TOPLEFT",10,-68)
     E.raidText:SetPoint("BOTTOMRIGHT",tab,"BOTTOMRIGHT",-10,66)
-    E.raidSave=button(tab,"Save Raid Note",10,-342,145,function()
+    E.raidSave=button(tab,__m("Save Raid Note"),10,-342,145,function()
         if not UI.selectedPersonId then return end
         local operation,err=S.SetPersonField(UI.selectedPersonId,"raidNote",E.raidText:GetText())
         message(operation~=nil,operation and "Raid Note saved" or err)

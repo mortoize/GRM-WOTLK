@@ -1,3 +1,4 @@
+local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 if not GRM335 or not GRM335.Enabled then return end
 
 local Util = GRM335.Util
@@ -65,11 +66,11 @@ local function appendManagedUnit(tooltip)
     table.sort(alts, function(left, right) return string.lower(left) < string.lower(right) end)
 
     tooltip:AddLine(" ")
-    tooltip:AddLine("Guild Roster Manager", 0.35, 0.78, 1.0)
+    tooltip:AddLine(__m("Guild Roster Manager"), 0.35, 0.78, 1.0)
     if characterKey == mainKey then
-        tooltip:AddDoubleLine("Roster relation", "Main", 0.72, 0.76, 0.82, 0.45, 0.92, 0.55)
+        tooltip:AddDoubleLine(__m("Roster relation"), __m("Main"), 0.72, 0.76, 0.82, 0.45, 0.92, 0.55)
     else
-        tooltip:AddDoubleLine("Main", displayName(mainKey), 0.72, 0.76, 0.82, 1.0, 0.82, 0.35)
+        tooltip:AddDoubleLine(__m("Main"), displayName(mainKey), 0.72, 0.76, 0.82, 1.0, 0.82, 0.35)
     end
     if #alts > 0 then
         local label = characterKey == mainKey and "Alts: " or "Other alts: "
@@ -79,7 +80,7 @@ local function appendManagedUnit(tooltip)
         for index = 1, #characters do
             if characters[index] ~= mainKey then linked[#linked + 1] = displayName(characters[index]) end
         end
-        if #linked > 0 then tooltip:AddLine("Alts: " .. shorten(table.concat(linked, ", "), 220), 0.78, 0.82, 0.9, true) end
+        if #linked > 0 then tooltip:AddLine(__m("Alts: ") .. shorten(table.concat(linked, ", "), 220), 0.78, 0.82, 0.9, true) end
     end
 
     local record = Roster.GetRecord(characterKey)
@@ -99,7 +100,7 @@ local function appendManagedUnit(tooltip)
                 mainParts[#mainParts+1]=Profile.FormatStoredGLS(details.gearLensScore)
             end
             if #mainParts > 0 then
-                tooltip:AddDoubleLine("Build 1", table.concat(mainParts, " / "), 0.72, 0.76, 0.82, 0.92, 0.92, 0.92)
+                tooltip:AddDoubleLine(__m("Build 1"), table.concat(mainParts, " / "), 0.72, 0.76, 0.82, 0.92, 0.92, 0.92)
             end
 
             local offParts = {}
@@ -111,7 +112,7 @@ local function appendManagedUnit(tooltip)
                 offParts[#offParts+1]=Profile.FormatStoredGLS(details.offGearLensScore)
             end
             if #offParts > 0 then
-                tooltip:AddDoubleLine("Build 2", table.concat(offParts, " / "), 0.72, 0.76, 0.82, 0.78, 0.88, 1.0)
+                tooltip:AddDoubleLine(__m("Build 2"), table.concat(offParts, " / "), 0.72, 0.76, 0.82, 0.78, 0.88, 1.0)
             end
         end
     end
@@ -123,12 +124,12 @@ local function appendManagedUnit(tooltip)
         local warningText = tostring(active) .. " active / " .. tostring(totalWarnings) .. " total"
         if (tonumber(maximum) or 0) > 0 then warningText = warningText .. " (max S" .. tostring(maximum) .. ")" end
         local r, g, b = active > 0 and 1.0 or 0.7, active > 0 and 0.42 or 0.8, active > 0 and 0.25 or 0.7
-        tooltip:AddDoubleLine("Warnings", warningText, 0.72, 0.76, 0.82, r, g, b)
+        tooltip:AddDoubleLine(__m("Warnings"), warningText, 0.72, 0.76, 0.82, r, g, b)
     end
 
     local privateNote = Util.Trim(Store.GetField(person, "note", ""))
     if privateNote ~= "" then
-        tooltip:AddLine("Private note: " .. shorten(privateNote, 240), 0.96, 0.78, 0.42, true)
+        tooltip:AddLine(__m("Private note: ") .. shorten(privateNote, 240), 0.96, 0.78, 0.42, true)
     end
 
     tooltip.GRM335Appending = nil

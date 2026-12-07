@@ -3,14 +3,17 @@
 ## Title: |cff1784d1ElvUI|r Mortoize's |cffd7b56dGuildRosterManager|r
 ## Notes: Person-centric guild roster, main/alt management, protected notes, warnings, synchronization and guild operations for original WotLK 3.3.5a.
 ## Author: Mortoize@Icecrown
-## Version: 2.8.1-RC2
+## Version: 2.9.0-RC4
 ## Dependencies: ElvUI, ElvUI_InspectData, ElvUI_GearLens
 ## X-Credits: Workflow and feature direction inspired by Guild Roster Manager by Arkaan; authorized WotLK backport scope.
 ## X-Target: WoW 3.3.5a build 12340 only
-## SavedVariables: GRM335DB, ElvUI_GRMLanguage, GRM335PersonalDB
+## SavedVariables: GRM335DB, ElvUI_GRMLanguage, GRM335PersonalDB, MortoizeLocale_ElvUI_GRM
 ## SavedVariablesPerCharacter: GRM335CharDB
 ## OptionalDeps: DataStore, DataStore_Characters, DataStore_Containers, DataStore_Inventory, DataStore_Talents, DataStore_Stats, DataStore_Crafts, DataStore_Skills, DataStore_Spells, DataStore_Mails, DataStore_Auctions, DataStore_Currencies, DataStore_Quests, DataStore_Reputations, DataStore_Achievements, DataStore_Pets, Altoholic, QDKPV2, QDKP2, GuildDKP
 
+MortoizeLocale.lua
+MortoizeMessages.lua
+MortoizeGuide.lua
 Bootstrap.lua
 HelpLocale.lua
 Util.lua
@@ -84,3 +87,4 @@ ElvUI.lua
 Bindings.xml
 Libs\LibMortoizeWhisper-1.0\LibMortoizeWhisper-1.0.lua
 WhisperProvider.lua
+MortoizeLocaleBridge.lua

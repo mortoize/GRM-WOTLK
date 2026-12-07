@@ -1,3 +1,4 @@
+local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 if not GRM335 or not GRM335.Enabled then return end
 local G,U,P=GRM335,GRM335.Util,GRM335.Personal
 local E=ElvUI[1]
@@ -240,7 +241,7 @@ function C:OpenLinkWindow(target)
   local function label(value,x,y,width) local t=f:CreateFontString(nil,"OVERLAY");t:SetPoint("TOPLEFT",x,y);t:SetWidth(width);t:SetJustifyH("LEFT");S:Font(t);t:SetText(value);return t end
   label(T("Online profession link · not saved","Online szakmalink · nincs mentés"),15,-15,470)
   local function edit(x,width) local e=CreateFrame("EditBox",nil,f,"InputBoxTemplate");e:SetSize(width,26);e:SetPoint("TOPLEFT",x,-50);e:SetAutoFocus(false);S:Control(e);return e end
-  self.target=edit(15,270);self.skill=edit(300,190);self.skill:SetText("Engineering")
+  self.target=edit(15,270);self.skill=edit(300,190);self.skill:SetText(__m("Engineering"))
   self.target:SetScript("OnTextChanged",function() C:ClearLink() end);self.skill:SetScript("OnTextChanged",function() C:ClearLink() end)
   self.linkLabel=label("",15,-100,475);self.linkLabel:SetHeight(75)
   local function button(value,x,y,width,func) local b=CreateFrame("Button",nil,f,"UIPanelButtonTemplate");b:SetSize(width,26);b:SetPoint("TOPLEFT",x,y);b:SetText(value);S:Control(b);b:SetScript("OnClick",func);return b end
