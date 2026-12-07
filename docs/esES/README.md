@@ -1,6 +1,6 @@
 # ElvUI_GRM — Español (España)
 
-> Documentación de la versión `2.9.0-RC4` (versión preliminar RC).
+> Documentación de la versión `2.9.0-RC5` (versión preliminar RC).
 
 - [Instalación y actualizaciones](installation.md)
 - [Comenzar](start.md)

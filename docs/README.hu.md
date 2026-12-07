@@ -1,6 +1,6 @@
 # GRM-WOTLK
 
-> A `2.9.0-RC4` verzió dokumentációja (RC előkiadás).
+> A `2.9.0-RC5` verzió dokumentációja (RC előkiadás).
 
 Guild roster and personal character views with explicit native-write permissions.
 

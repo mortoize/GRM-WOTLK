@@ -1,6 +1,6 @@
 # ElvUI_GRM
 
-> Documentation for version `2.9.0-RC4` (RC prerelease).
+> Documentation for version `2.9.0-RC5` (RC prerelease).
 
 - [English](enUS/README.md)
 - [Magyar](huHU/README.md)
