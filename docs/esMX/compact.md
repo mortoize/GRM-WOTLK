@@ -1,0 +1,7 @@
+# Informes de la lista y tráfico
+
+Las filas de la lista, los detalles del personaje y las herramientas muestran informes compactos etiquetados con fuente desde el separado InspectData report store. No hay una ficha de perfil de Guild separada. Buscar es compatible con la especificaciones, profesión: y gls:./manual campos tienen precedencia; los informes entrantes nunca se convierten en instantáneas de inspección local o entradas automáticas de escritura de notas. Un informe contiene sólo la identidad del remitente en línea, dos especificaciones/active construir, GS, GLS con modelo original/profile/partial/time metadatos, y las filas de la profesión primaria./alt las relaciones siguen utilizando GRM permisos y protocolo.
+
+Ningún inventario, engranajes, bolsas, banco, correo, reputación, búsqueda, logro, moneda, lista de recetas, glifos o calendario entra en la nueva carga útil del perfil de gremio. Los árboles de talento no se transfieren en esta beta. Abrir las vistas de datos locales no envía nada.
+
+El informe compacto cuenta con un presupuesto de carga útil de 512 bytes; los fragmentos son en la mayoría de 245 bytes. Los informes son coalesced y se suprime el contenido idéntico. Todos los fragmentos salientes comparten GRM ya existente 0.16 segundos. La membresía de los gremios nativos se comprueba en recepción e inmediatamente antes del envío; las solicitudes no terminadas expiran. Peers necesita los nuevos lanzamientos GRM y InspectData. Los datos auto-reportados nunca reemplazan una instantánea de inspección real o métrica.

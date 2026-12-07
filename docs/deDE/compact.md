@@ -1,0 +1,7 @@
+# Roster-Berichte und Traffic
+
+Roster-Zeilen, Zeichendetails und Tooltips zeigen quellenbeschriftete Kompaktberichte aus den separaten InspectData Es gibt keine separaten Profile für Gilden. Die Suche unterstützt spec:, profession: und gls:./manual Felder haben Vorrang; eingehende Berichte werden niemals zu lokalen Inspect-Schnappschüssen oder automatischen Notizschreibeingaben. Ein Bericht enthält nur die Identität des Online-Senders, zwei Spezifikationen/active Bauten, GS, GLS mit Originalmodell/profile/partial/time Metadaten und Rangliste der Hauptberufe./alt Beziehungen nutzen weiterhin bestehende GRM Berechtigungen und Protokoll.
+
+Kein Inventar, rohe Ausrüstung, Taschen, Bank, Post, Ruf, Quest, Leistung, Währung, Rezeptliste, Glyphen oder Kalender tritt in die neue Gildenprofil-Nutzlast ein. Talentbäume werden in dieser Beta nicht übertragen. Das Öffnen lokaler Datenansichten sendet nichts.
+
+Der kompakte Bericht hat ein 512-Byte-Nutzlastbudget; Fragmente sind höchstens 245 Bytes. Berichte werden zusammengeführt und identische Inhalte werden unterdrückt. Alle ausgehenden Fragmente teilen sich die bestehende 0,16-Sekunden-Warteschlange von GRM. Die native Gildenmitgliedschaft wird am Empfang und unmittelbar vor dem Senden überprüft; unvollendete Anfragen verfallen. Peers benötigen die passenden neuen Versionen GRM und InspectData. Selbstberichtete Daten ersetzen niemals eine tatsächliche Inspect-Schnappschuss oder Metrik.
