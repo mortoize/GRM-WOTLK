@@ -1,23 +1,3 @@
-## 2.9.0-RC12 - 2026-12-08 (local, unpublished)
-
-Compute the same unsigned Adler32 checksum in eight-byte groups, reducing byte reads and modulo operations. Input conversion, uppercase hex, generated/revision IDs and communication values stay identical. Seven portable zlib-reference/work tests; full own-data Store/Permissions/Profile scan output remains equal. Native performance/raid/DC acceptance is separate.
-
-## 2.9.0-RC11 - 2026-12-08 (local, unpublished)
-
-Coalesce delayed guild-context checks with one waiting timer while preserving the earliest and final propagation checks. Immediate context refresh, native scan throttling, stop/restart and merged-request error fallback stay supported. Ten portable actual Util/Roster tests; optional existing Monitor phase counts real settled jobs only while recording. Native speed, raid and DC acceptance remain separate.
-
-## 2.9.0-RC10 - 2026-12-08 (local, unpublished)
-
-Reuse the private immutable QDKP note-label table across parses. Parse output, original note bytes, dynamic QDKP2 separators and DKP write protections stay intact. Five portable actual-module tests verify work and behavior. Native FPS, raid and disconnect acceptance remain separate.
-
-## Local 2.9.0-RC8 — roster note interpretation (unpublished)
-
-Reuse private note-suggestion results only when the complete current name/bank context, guild table and note bytes agree. Native roster rows, permissions, audits and auto-link checks still refresh on every scan. Returned suggestions are copied; cache stays runtime-only and resets on leaving the guild. Immutable note patterns are shared. Native effect needs a new control.
-
-## Local 2.9.0-RC7 — guild performance (unpublished)
-
-Native original-client guild membership checks replace detailed roster walks for boolean questions. Shared Whisper library minor3 keeps group/friend paths and local-realm guards; no new mandatory addon dependency. Rank, level and note authorization paths retain their existing checks. Native startup/FPS/disconnect acceptance remains separate.
-
 <div align="center">
 
 # Mortoize's GuildRosterManager

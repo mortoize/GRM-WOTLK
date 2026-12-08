@@ -180,3 +180,13 @@ Moved existing development tests and helpers beside Source, retained compatibili
 ## 2.5.0-beta4 — 2026-11-30
 
 Collection audit repairs and install-only runtime packaging. Data ownership and prior archives preserved; see the collection repair report for exact behavior and verification.
+
+## Additional release context moved from the README
+
+## Local 2.9.0-RC8 — roster note interpretation (unpublished)
+
+Reuse private note-suggestion results only when the complete current name/bank context, guild table and note bytes agree. Native roster rows, permissions, audits and auto-link checks still refresh on every scan. Returned suggestions are copied; cache stays runtime-only and resets on leaving the guild. Immutable note patterns are shared. Native effect needs a new control.
+
+## Local 2.9.0-RC7 — guild performance (unpublished)
+
+Native original-client guild membership checks replace detailed roster walks for boolean questions. Shared Whisper library minor3 keeps group/friend paths and local-realm guards; no new mandatory addon dependency. Rank, level and note authorization paths retain their existing checks. Native startup/FPS/disconnect acceptance remains separate.
