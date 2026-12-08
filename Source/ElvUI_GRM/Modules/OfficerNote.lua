@@ -6,9 +6,10 @@ GRM335.OfficerNote=N
 GRM335.Modules.OfficerNote=true
 
 -- <summary>Locate the first QDKP2 field without normalizing its original payload bytes.</summary>
+local qdkpLabels={"net","dkp","total","tot","spent","spt","hours","hrs","n","t","g","s","h"}
 local function qdkpStart(text)
     local lower,first=text:lower(),nil
-    for _,label in ipairs({"net","dkp","total","tot","spent","spt","hours","hrs","n","t","g","s","h"}) do
+    for _,label in ipairs(qdkpLabels) do
         local position=1
         while position<=#text do
             local start,last=lower:find(label,position,true);if not start then break end

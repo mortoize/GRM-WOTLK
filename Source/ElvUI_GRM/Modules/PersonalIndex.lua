@@ -168,5 +168,11 @@ frame:SetScript("OnUpdate",function()
   end
  until steps>=2 or debugprofilestop and debugprofilestop()-started>=2
 end)
-G.On("PERSONAL_UPDATED",function(_,key,metadataOnly) if not metadataOnly then I:Invalidate(key) end end)
+local unrelatedIDomains={Stats=true,Achievements=true,Quests=true}
+G.On("PERSONAL_UPDATED",function(_,key,metadataOnly,domain)
+ if metadataOnly then return end
+ -- Full/guild scope and unknown domains retain the original refresh path.
+ if key and key~="guilds" and unrelatedIDomains[domain] then return end
+ I:Invalidate(key)
+end)
 I:Invalidate()

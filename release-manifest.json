@@ -1,10 +1,11 @@
 {
   "addon": "ElvUI_GRM",
   "repository": "mortoize/GRM-WOTLK",
-  "version": "2.9.0-RC5",
-  "previous_version": "2.9.0-RC4",
+  "version": "2.9.0-RC12",
+  "previous_version": "2.9.0-RC11",
   "roots": [
-    "ElvUI_GRM"
+    "ElvUI_GRM",
+    "ElvUI_GRM_Documentation"
   ],
   "main_toc": "ElvUI_GRM/ElvUI_GRM.toc",
   "version_field": "Version",
@@ -297,7 +298,9 @@
     "ElvUI_GRM/docs/zhTW/start.md": "docs/zhTW/start.md",
     "ElvUI_GRM/docs/zhTW/sync.md": "docs/zhTW/sync.md",
     "ElvUI_GRM/docs/zhTW/upgrade.md": "docs/zhTW/upgrade.md",
-    "ElvUI_GRM/docs/zhTW/whisper.md": "docs/zhTW/whisper.md"
+    "ElvUI_GRM/docs/zhTW/whisper.md": "docs/zhTW/whisper.md",
+    "ElvUI_GRM_Documentation/ElvUI_GRM_Documentation.toc": "Source/ElvUI_GRM_Documentation/ElvUI_GRM_Documentation.toc",
+    "ElvUI_GRM_Documentation/GuideData.lua": "Source/ElvUI_GRM_Documentation/GuideData.lua"
   },
   "tests": [
     [
@@ -333,10 +336,46 @@
       "Development",
       "-p",
       "test_display_labels.py"
+    ],
+    [
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "Development",
+      "-p",
+      "test_lazy_documentation.py"
+    ],
+    [
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "Development/tests",
+      "-p",
+      "test_provider_updates.py"
+    ],
+    [
+      "Development/test_native_guild_query.py"
+    ],
+    [
+      "Development/test_roster_note_cache.py"
+    ],
+    [
+      "Development/test_personal_domains.py"
+    ],
+    [
+      "Development/test_constant_note_labels.py"
+    ],
+    [
+      "Development/test_settled_coalescing.py"
+    ],
+    [
+      "Development/test_adler_work.py"
     ]
   ],
   "ci_dependencies": [],
   "dependency_addons": [],
-  "release_notes": "README and visual identity RC for original WoW 3.3.5a.\n\n- Product-specific gold/blue logo and wordmark, with light/dark artwork and local PNG/SVG assets.\n- Centered README header with live CI, prerelease version, client, language, issue and support badges.\n- Short features and quick start, direct installer links, ten-language manual navigation and collapsible folder/developer details.\n- Existing original screenshots, accepted emblems and upstream credits are retained. The complete logo assets accompany the installable documentation.\n\nThis is an RC prerelease. This revision changes documentation, artwork and release-version metadata; gameplay behavior, saved-data schemas and integration ownership are unchanged. Existing localization and searchable EC help are retained. No additional native-client acceptance or live installation is claimed.\n",
-  "previous_local_candidate": "2.9.0-RC2"
+  "release_notes": "Group eight exact Adler32 steps to reduce native byte calls and modulo work. Preserve unsigned result, conversion, uppercase hex and generated/revision IDs. Seven portable independent-zlib regressions and identical full saved-roster Store/Permissions/Profile result. Local unpublished RC; native speed/raid/DC acceptance separate.",
+  "previous_local_candidate": "2.9.0-RC8"
 }

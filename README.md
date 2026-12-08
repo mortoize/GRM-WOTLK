@@ -1,3 +1,23 @@
+## 2.9.0-RC12 - 2026-12-08 (local, unpublished)
+
+Compute the same unsigned Adler32 checksum in eight-byte groups, reducing byte reads and modulo operations. Input conversion, uppercase hex, generated/revision IDs and communication values stay identical. Seven portable zlib-reference/work tests; full own-data Store/Permissions/Profile scan output remains equal. Native performance/raid/DC acceptance is separate.
+
+## 2.9.0-RC11 - 2026-12-08 (local, unpublished)
+
+Coalesce delayed guild-context checks with one waiting timer while preserving the earliest and final propagation checks. Immediate context refresh, native scan throttling, stop/restart and merged-request error fallback stay supported. Ten portable actual Util/Roster tests; optional existing Monitor phase counts real settled jobs only while recording. Native speed, raid and DC acceptance remain separate.
+
+## 2.9.0-RC10 - 2026-12-08 (local, unpublished)
+
+Reuse the private immutable QDKP note-label table across parses. Parse output, original note bytes, dynamic QDKP2 separators and DKP write protections stay intact. Five portable actual-module tests verify work and behavior. Native FPS, raid and disconnect acceptance remain separate.
+
+## Local 2.9.0-RC8 — roster note interpretation (unpublished)
+
+Reuse private note-suggestion results only when the complete current name/bank context, guild table and note bytes agree. Native roster rows, permissions, audits and auto-link checks still refresh on every scan. Returned suggestions are copied; cache stays runtime-only and resets on leaving the guild. Immutable note patterns are shared. Native effect needs a new control.
+
+## Local 2.9.0-RC7 — guild performance (unpublished)
+
+Native original-client guild membership checks replace detailed roster walks for boolean questions. Shared Whisper library minor3 keeps group/friend paths and local-realm guards; no new mandatory addon dependency. Rank, level and note authorization paths retain their existing checks. Native startup/FPS/disconnect acceptance remains separate.
+
 <div align="center">
 
 # Mortoize's GuildRosterManager
@@ -85,3 +105,12 @@ CI checks original Lua 5.1, the explicit TOC/XML/asset manifest and selected beh
 ## Credits and licenses
 
 Original Mortoize code, publication tooling and new artwork use MIT. Inherited code, data, fonts, media and bundled libraries retain their own terms. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+### Local performance RC 2.9.0-RC6
+
+This local candidate is not published to GitHub. Install every folder from the installer ZIP, including the optional `ElvUI_GRM_Documentation` folder. Help content loads on first reading; chapter names remain available in the ElvUI tree. All ten languages and saved choices are preserved. Keep existing WTF/SavedVariables. A full client restart discovers the added data folders. Offline checks do not replace native client acceptance.
+
+
+### Local performance RC 2.9.0-RC9
+
+Background item/recipe/collection indexes skip unrelated stat, achievement and quest notifications. Quest references still refresh for quest changes. Full/guild/unknown scopes and all view/data notifications remain supported. This local RC is unpublished; native raid and reconnect acceptance remains pending.

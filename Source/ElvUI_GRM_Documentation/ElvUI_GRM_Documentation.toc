@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: ElvUI_GRM - Documentation
+## Version: 2.9.0-RC12
+## Dependencies: ElvUI_GRM
+## LoadOnDemand: 1
+GuideData.lua

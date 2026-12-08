@@ -368,3 +368,29 @@
 !/publication-manifest.json
 !/release-manifest.json
 !/requirements-ci.txt
+
+# Explicit public inputs for the local performance RC.
+!/Development/
+!/Development/lazy_localization.py
+!/Development/test_lazy_documentation.py
+!/Source/
+!/Source/ElvUI_GRM_Documentation/
+!/Source/ElvUI_GRM_Documentation/ElvUI_GRM_Documentation.toc
+!/Source/ElvUI_GRM_Documentation/GuideData.lua
+
+# Explicit portable guild-query regression tests.
+!/Development/test_native_guild_query.py
+
+!/Development/test_roster_note_cache.py
+
+# Public domain-specific background refresh regressions.
+!/Development/test_personal_domains.py
+
+# Portable immutable note-label work regressions.
+!/Development/test_constant_note_labels.py
+
+# Portable settled-context scheduling regressions.
+!/Development/test_settled_coalescing.py
+
+# Portable exact Adler work regressions.
+!/Development/test_adler_work.py

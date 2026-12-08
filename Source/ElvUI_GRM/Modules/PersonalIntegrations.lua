@@ -96,7 +96,13 @@ frame:SetScript("OnUpdate",function()
  if not X.job and not X.pending then frame:Hide() end
 end)
 G.On("PERSONAL_INDEX_READY",function() X:Schedule() end)
-G.On("PERSONAL_UPDATED",function(_,key,metadataOnly) if not metadataOnly then X:Schedule(key~="guilds" and key or nil,not key) end end)
+local unrelatedXDomains={Stats=true,Achievements=true}
+G.On("PERSONAL_UPDATED",function(_,key,metadataOnly,domain)
+ if metadataOnly then return end
+ -- Full/guild scope and unknown domains retain the original refresh path.
+ if key and key~="guilds" and unrelatedXDomains[domain] then return end
+ X:Schedule(key~="guilds" and key or nil,not key)
+end)
 if GameTooltip and GameTooltip.HookScript then GameTooltip:HookScript("OnShow",function(self) X:NodeTooltip(self) end) end
 if hooksecurefunc and ItemRefTooltip and ItemRefTooltip.SetHyperlink then hooksecurefunc(ItemRefTooltip,"SetHyperlink",function(self,link) X:QuestTooltip(self,link) end) end
 G.OpenPersonal=function() G.UI.Show();G.UI.ShowTab("PERSONAL") end

@@ -1,3 +1,36 @@
+## 2.9.0-RC12 - 2026-12-08 (local, unpublished)
+
+Compute the same unsigned Adler32 checksum in eight-byte groups, reducing byte reads and modulo operations. Input conversion, uppercase hex, generated/revision IDs and communication values stay identical. Seven portable zlib-reference/work tests; full own-data Store/Permissions/Profile scan output remains equal. Native performance/raid/DC acceptance is separate.
+
+## 2.9.0-RC11 - 2026-12-08 (local, unpublished)
+
+Coalesce delayed guild-context checks with one waiting timer while preserving the earliest and final propagation checks. Immediate context refresh, native scan throttling, stop/restart and merged-request error fallback stay supported. Ten portable actual Util/Roster tests; optional existing Monitor phase counts real settled jobs only while recording. Native speed, raid and DC acceptance remain separate.
+
+## 2.9.0-RC10 - 2026-12-08 (local, unpublished)
+
+Reuse the private immutable QDKP note-label table across parses. Parse output, original note bytes, dynamic QDKP2 separators and DKP write protections stay intact. Five portable actual-module tests verify work and behavior. Native FPS, raid and disconnect acceptance remain separate.
+
+## 2.9.0-RC9 - 2026-12-08 (local, unpublished)
+
+- Avoid unrelated personal item-index and quest-reference rebuilds without suppressing provider/UI notifications.
+- Preserve full/guild/unknown refreshes, real data changes, queued work and failure recovery.
+- Add eight portable actual-worker regression methods to public CI. Native raid/FPS/DC acceptance remains separate.
+
+## 2.9.0-RC8 (local, unpublished)
+
+- Avoid reparsing unchanged relationship notes after a complete native roster scan. Exact guild/name/bank context and per-row note checks invalidate reuse; preserve mutable public-result isolation and native authorization/audit paths.
+- Hoist immutable relationship patterns; cache is bounded by the previous complete roster and is not saved or synchronized.
+
+# 2.9.0-RC7 — 2026-12-08, local only
+
+Native original-client guild membership checks replace detailed roster walks for boolean questions. Shared Whisper library minor3 keeps group/friend paths and local-realm guards; no new mandatory addon dependency. Rank, level and note authorization paths retain their existing checks.
+
+## 2.9.0-RC6 - 2026-12-07 (local, unpublished)
+
+
+
+Cold startup retains help chapter metadata; complete help bodies load on first read from an optional addon. All ten languages, saved choices, search and EC help remain supported. Message tables instantiate only on first access per locale. Keep all installer folders together.
+
 ## 2.9.0-RC3 — local locale display fix
 
 ## 2.9.0-RC5 — 2026-12-07

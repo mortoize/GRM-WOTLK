@@ -194,6 +194,11 @@ end
 local shield={}
 local providerMessages={}
 function P:WatchProviderUpdates()
+ local bridge=MortoizeCarboniteRevisited and MortoizeCarboniteRevisited.CharacterBridge
+ if type(bridge)=="table" and not providerMessages[bridge] and type(bridge.RegisterCallback)=="function" then
+  bridge:RegisterCallback(self,function()P:Invalidate(P:SelfKey(),false,"Quests")end)
+  providerMessages[bridge]=true
+ end
  for _,name in ipairs({"Inventory","Stats","Achievements"}) do
   local addon=_G["DataStore_"..name]
   if type(addon)=="table" and not providerMessages[addon] and type(addon.RegisterMessage)=="function" then
@@ -228,7 +233,7 @@ P.eventFrame=frame
 for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","PLAYER_ENTERING_WORLD","PLAYER_GUILD_UPDATE","PLAYER_ALIVE","PLAYER_LEVEL_UP","TIME_PLAYED_MSG","BAG_UPDATE","PLAYER_EQUIPMENT_CHANGED","PLAYER_MONEY","PLAYER_XP_UPDATE","PLAYER_TALENT_UPDATE","SPELLS_CHANGED","LEARNED_SPELL_IN_TAB","SKILL_LINES_CHANGED","UPDATE_FACTION","CHAT_MSG_COMBAT_FACTION_CHANGE","MAIL_CLOSED","TRADE_SKILL_CLOSE","CURRENCY_DISPLAY_UPDATE","ACHIEVEMENT_EARNED","COMPANION_UPDATE","UPDATE_INSTANCE_INFO","FRIENDLIST_UPDATE","CALENDAR_UPDATE_EVENT_LIST","QUEST_LOG_UPDATE","QUEST_QUERY_COMPLETE","AUCTION_OWNED_LIST_UPDATE","AUCTION_BIDDER_LIST_UPDATE","AUCTION_HOUSE_CLOSED","GUILDBANKFRAME_OPENED","GUILDBANKBAGSLOTS_CHANGED","GUILDBANK_UPDATE_MONEY"}) do pcall(frame.RegisterEvent,frame,event) end
 frame:SetScript("OnEvent",function(_,event,arg)
  if event=="ADDON_LOADED" then
-  if arg=="ElvUI_GRM" or arg=="Altoholic" or tostring(arg):match("^DataStore") then P:ApplyLocalMode();P:Invalidate() end
+  if arg=="ElvUI_GRM" or arg=="ElvUI_CarboniteRevisited" or arg=="Altoholic" or tostring(arg):match("^DataStore") then P:ApplyLocalMode();P:Invalidate() end
  elseif event=="PLAYER_LOGIN" then P:Login();P:ApplyLocalMode()
  elseif event=="PLAYER_ENTERING_WORLD" then
   if not db().characters[P:SelfKey()] then P:Login() end

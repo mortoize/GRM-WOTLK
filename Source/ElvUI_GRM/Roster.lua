@@ -142,6 +142,24 @@ local function hasRelationshipKeyword(note)
         or string.find(text, " twink ", 1, true) ~= nil
 end
 
+-- Immutable matching rules shared by every row and scan.
+local token = "([^%s,;|/%[%]%(%){}<>:=]+)"
+local patterns = {
+    { "alt%s+of%s*[:=%-%>]*%s*" .. token, "alt of MAIN", 100 },
+    { "[%[%(%{<]?alt[%]%)%}>?]?%s*[:=%-%>]+%s*" .. token, "alt: MAIN", 100 },
+    { "^%s*alt%s+" .. token, "alt MAIN", 95 },
+    { "[%[%(%{<]?a[%]%)%}>?]?%s*[:=%-%>]+%s*" .. token, "a: MAIN", 90 },
+    { "[%[%(%{<]?m[%]%)%}>?]?%s*[:=%-%>]+%s*" .. token, "m: MAIN", 90 },
+    { "main%s*[:=%-%>]+%s*" .. token, "main: MAIN", 95 },
+    { "^%s*main%s+" .. token, "main MAIN", 90 },
+    { token .. "%s*'s%s+alt", "MAIN's alt", 95 },
+    { token .. "%s+altja", "MAIN altja", 95 },
+    { token .. "%s*[:=%-%>]+%s*alt", "MAIN - alt", 95 },
+    { token .. "%s+alt[%s,;|/%]%)}%-]", "MAIN alt ...", 90 },
+    { token .. "%s+alt%s*$", "MAIN alt", 90 },
+    { token .. "%s*[%(%[]%s*main%s*[%]%)%}]", "MAIN (main)", 90 },
+}
+
 local function parseExplicitSuggestion(note, knownNames, source)
     local raw = cleanNote(note)
     if raw == "" then return nil end
@@ -158,22 +176,6 @@ local function parseExplicitSuggestion(note, knownNames, source)
             source == "officer" and 98 or 80, source == "officer")
     end
 
-    local token = "([^%s,;|/%[%]%(%){}<>:=]+)"
-    local patterns = {
-        { "alt%s+of%s*[:=%-%>]*%s*" .. token, "alt of MAIN", 100 },
-        { "[%[%(%{<]?alt[%]%)%}>?]?%s*[:=%-%>]+%s*" .. token, "alt: MAIN", 100 },
-        { "^%s*alt%s+" .. token, "alt MAIN", 95 },
-        { "[%[%(%{<]?a[%]%)%}>?]?%s*[:=%-%>]+%s*" .. token, "a: MAIN", 90 },
-        { "[%[%(%{<]?m[%]%)%}>?]?%s*[:=%-%>]+%s*" .. token, "m: MAIN", 90 },
-        { "main%s*[:=%-%>]+%s*" .. token, "main: MAIN", 95 },
-        { "^%s*main%s+" .. token, "main MAIN", 90 },
-        { token .. "%s*'s%s+alt", "MAIN's alt", 95 },
-        { token .. "%s+altja", "MAIN altja", 95 },
-        { token .. "%s*[:=%-%>]+%s*alt", "MAIN - alt", 95 },
-        { token .. "%s+alt[%s,;|/%]%)}%-]", "MAIN alt ...", 90 },
-        { token .. "%s+alt%s*$", "MAIN alt", 90 },
-        { token .. "%s*[%(%[]%s*main%s*[%]%)%}]", "MAIN (main)", 90 },
-    }
     local unresolvedSuggestion = nil
     for index = 1, #patterns do
         local candidate = candidateFromPattern(text, patterns[index][1])
@@ -244,6 +246,21 @@ local function parseAltSuggestion(record, knownNames)
         suggestion.autoApply = false
     end
     return suggestion
+end
+
+-- Only the last complete native snapshot is retained, outside SavedVariables.
+-- Consumers may mutate returned suggestions, so cached results stay private.
+local suggestionCacheGuild, suggestionCacheNames
+local suggestionCache = {}
+local function sameSuggestionNames(previous, current)
+    if not previous then return false end
+    for name, value in pairs(current) do
+        local old = previous[name]
+        if not old or old.key ~= value.key or old.name ~= value.name
+            or old.dkpBank ~= value.dkpBank or old.external ~= value.external then return false end
+    end
+    for name in pairs(previous) do if not current[name] then return false end end
+    return true
 end
 
 local function suggestionEvidence(suggestion)
@@ -343,14 +360,45 @@ function Roster.StopMonitoring()
     if Roster.monitorHandle then Roster.monitorHandle:Cancel(); Roster.monitorHandle = nil end
 end
 
+-- Keep the earliest propagation check and the final check after the latest
+-- notification, with at most one waiting timer. Continuous events cannot starve
+-- the first check. Immediate scans and native roster throttling stay unchanged.
+local settledHandle, settledDueAt, settledReason = nil, 0, nil
+local settledReasons = {}
+local function requestSettled(reason)
+    return Roster.RequestScan(0.08, (reason or "guild-context") .. "-settled")
+end
+local function scheduleSettled(delay, reason)
+    settledHandle = Util.After(delay, function()
+        local monitor = _G.MortoizeStabilityMonitor
+        local token = monitor and monitor.running and type(monitor.Begin) == "function"
+            and type(monitor.Finish) == "function" and monitor:Begin("GRM.context-settled")
+        settledHandle = nil
+        local reasons = settledReasons
+        settledReasons = {}
+        local now = GetTime and GetTime() or 0
+        -- Arm the final check before calling out: errors/reentrant guild events
+        -- must not erase a later notification's propagation check.
+        if settledDueAt > now then scheduleSettled(settledDueAt - now, settledReason) end
+        if #reasons == 0 then reasons[1] = reason end
+        for _, pendingReason in ipairs(reasons) do
+            if not Roster.monitorEnabled then break end
+            -- Once RequestScan succeeds, subsequent simultaneous requests would
+            -- only hit scanPending. Retain the old next-request fallback on error.
+            if Util.SafeCall(requestSettled, pendingReason) then break end
+        end
+        if token then monitor:Finish(token) end
+    end)
+end
+
 function Roster.NotifyGuildContextChanged(reason)
     Store.RefreshGuildContext()
     Roster.RequestScan(0.08, reason or "guild-context")
-    -- A second bounded refresh handles the short propagation delay after joining,
-    -- leaving or changing guilds without installing a fast polling loop.
-    Util.After(1.6, function()
-        if Roster.monitorEnabled then Roster.RequestScan(0.08, (reason or "guild-context") .. "-settled") end
-    end)
+    local now = GetTime and GetTime() or 0
+    settledDueAt = now + 1.6
+    settledReason = reason or "guild-context"
+    settledReasons[#settledReasons + 1] = settledReason
+    if not settledHandle then scheduleSettled(1.6, settledReason) end
 end
 
 local function scheduleDeferredPassive(delay)
@@ -503,6 +551,7 @@ function Roster.Scan(reason)
         GRM335.External.MaterializeAll(true)
     end
     if not guild then
+        suggestionCacheGuild, suggestionCacheNames, suggestionCache = nil, nil, {}
         Roster.nameIndex = {}
         Roster.rankNames = {}
         GRM335.State.guildReady = false
@@ -614,8 +663,19 @@ function Roster.Scan(reason)
     end
 
     local suggestions = {}
+    local reuseSuggestions = suggestionCacheGuild == guild and sameSuggestionNames(suggestionCacheNames, knownNames)
+    local nextSuggestionCache = {}
     for key, record in pairs(scanned) do
-        local suggestion = parseAltSuggestion(record, knownNames)
+        local cached = reuseSuggestions and suggestionCache[key]
+        local suggestion
+        if cached and cached.publicNote == record.publicNote and cached.officerNote == record.officerNote then
+            suggestion = Util.DeepCopy(cached.suggestion)
+            nextSuggestionCache[key] = cached
+        else
+            suggestion = parseAltSuggestion(record, knownNames)
+            nextSuggestionCache[key] = {publicNote=record.publicNote,officerNote=record.officerNote,
+                suggestion=Util.DeepCopy(suggestion)}
+        end
         if suggestion then suggestions[key] = suggestion end
     end
 
@@ -706,6 +766,7 @@ function Roster.Scan(reason)
     if automaticOfficerLinks > 0 then
         GRM335.Print("automatically linked " .. tostring(automaticOfficerLinks) .. " alt(s) from authoritative Officer Notes")
     end
+    suggestionCacheGuild, suggestionCacheNames, suggestionCache = guild, knownNames, nextSuggestionCache
     return true, nil, total
 end
 

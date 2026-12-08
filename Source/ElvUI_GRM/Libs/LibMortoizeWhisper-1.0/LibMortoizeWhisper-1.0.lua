@@ -2,7 +2,7 @@
 -- Original WoW 3.3.5a / Lua 5.1. No addon comm, saved chat or global API hooks.
 local stub = _G.LibStub
 if type(stub) ~= "table" or type(stub.NewLibrary) ~= "function" then return end
-local W = stub:NewLibrary("LibMortoizeWhisper-1.0", 2)
+local W = stub:NewLibrary("LibMortoizeWhisper-1.0", 3)
 if not W then return end
 W.apiVersion = 1
 W.providers = W.providers or {}
@@ -49,12 +49,8 @@ function W:KnownSender(sender)
     local name=self:LocalCharacter(sender)
     if not name then return false end
     if UnitInRaid and UnitInRaid(name) or UnitInParty and UnitInParty(name) then return true end
-    if GetNumGuildMembers and GetGuildRosterInfo then
-        for i=1,GetNumGuildMembers(true) do
-            local n=GetGuildRosterInfo(i)
-            if n and n:lower()==name:lower() then return true end
-        end
-    end
+    -- Original 3.3.5a returns numeric 1 or nil; avoid detailed roster walks.
+    if type(UnitIsInMyGuild)=="function" and UnitIsInMyGuild(name) then return true end
     if GetNumFriends and GetFriendInfo then
         for i=1,GetNumFriends() do local n=GetFriendInfo(i);if n and n:lower()==name:lower() then return true end end
     end

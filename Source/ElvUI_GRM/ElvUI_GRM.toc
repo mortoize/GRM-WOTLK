@@ -3,7 +3,7 @@
 ## Title: |cff1784d1ElvUI|r Mortoize's |cffd7b56dGuildRosterManager|r
 ## Notes: Person-centric guild roster, main/alt management, protected notes, warnings, synchronization and guild operations for original WotLK 3.3.5a.
 ## Author: Mortoize@Icecrown
-## Version: 2.9.0-RC5
+## Version: 2.9.0-RC12
 ## Dependencies: ElvUI, ElvUI_InspectData, ElvUI_GearLens
 ## X-Credits: Workflow and feature direction inspired by Guild Roster Manager by Arkaan; authorized WotLK backport scope.
 ## X-Target: WoW 3.3.5a build 12340 only

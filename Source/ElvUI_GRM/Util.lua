@@ -154,8 +154,18 @@ end
 function Util.Adler32(value)
     local text = tostring(value or "")
     local a, b = 1, 0
-    for index = 1, string.len(text) do
-        a = (a + string.byte(text, index)) % 65521
+    local byte = string.byte
+    local length, index = string.len(text), 1
+    -- Eight successive Adler steps, with the same modulo at each group end.
+    -- Intermediates are small exact integers: a<=67560 and b<=598860.
+    while index + 7 <= length do
+        local x1,x2,x3,x4,x5,x6,x7,x8 = byte(text,index,index+7)
+        b = (b + 8*a + 8*x1 + 7*x2 + 6*x3 + 5*x4 + 4*x5 + 3*x6 + 2*x7 + x8) % 65521
+        a = (a + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8) % 65521
+        index = index + 8
+    end
+    for position = index, length do
+        a = (a + byte(text,position)) % 65521
         b = (b + a) % 65521
     end
     return b * 65536 + a

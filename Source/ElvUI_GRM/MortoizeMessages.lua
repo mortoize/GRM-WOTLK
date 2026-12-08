@@ -1,6 +1,11 @@
 -- Generated from docs/messages.json; run Development/localization.py.
 local L=_G["ElvUI_GRM_DocumentationLocale"]
-L.catalogs["enUS"]={
+local factories={}
+setmetatable(L.catalogs,{__index=function(t,code)
+ local build=factories[code];if not build then return end
+ local value=build();factories[code]=nil;rawset(t,code,value);return value
+end})
+factories["enUS"]=function()return {
  ["ACTIONS_94B81C35"]="Actions...",
  ["ACTION_64CFF131"]="Action",
  ["ACTION_PREVIEW_42200B35"]="Action preview",
@@ -1123,8 +1128,8 @@ L.catalogs["enUS"]={
  ["XP_RESTED_B7AF53DB"]="XP / rested",
  ["ZONES_A53AA373"]="Zones",
  ["ZONE_E8211AA8"]="Zone: ",
-}
-L.catalogs["huHU"]={
+} end
+factories["huHU"]=function()return {
  ["ACTIONS_94B81C35"]="Műveletek...",
  ["ACTION_64CFF131"]="Intézkedés",
  ["ACTION_PREVIEW_42200B35"]="Cselekvési előnézet",
@@ -2247,8 +2252,8 @@ L.catalogs["huHU"]={
  ["XP_RESTED_B7AF53DB"]="XP / kipihent",
  ["ZONES_A53AA373"]="Zónák",
  ["ZONE_E8211AA8"]="Zóna: ",
-}
-L.catalogs["deDE"]={
+} end
+factories["deDE"]=function()return {
  ["ACTIONS_94B81C35"]="Aktionen...",
  ["ACTION_64CFF131"]="Aktion",
  ["ACTION_PREVIEW_42200B35"]="Aktionsvorschau",
@@ -3371,8 +3376,8 @@ L.catalogs["deDE"]={
  ["XP_RESTED_B7AF53DB"]="XP / ausgeruht",
  ["ZONES_A53AA373"]="Zonen",
  ["ZONE_E8211AA8"]="Zone: ",
-}
-L.catalogs["frFR"]={
+} end
+factories["frFR"]=function()return {
  ["ACTIONS_94B81C35"]="Actions...",
  ["ACTION_64CFF131"]="Décision",
  ["ACTION_PREVIEW_42200B35"]="Aperçu des actions",
@@ -4495,8 +4500,8 @@ L.catalogs["frFR"]={
  ["XP_RESTED_B7AF53DB"]="XP / reposé",
  ["ZONES_A53AA373"]="Zones",
  ["ZONE_E8211AA8"]="Zone: ",
-}
-L.catalogs["esES"]={
+} end
+factories["esES"]=function()return {
  ["ACTIONS_94B81C35"]="Acciones...",
  ["ACTION_64CFF131"]="Medida",
  ["ACTION_PREVIEW_42200B35"]="Avance de acción",
@@ -5619,8 +5624,8 @@ L.catalogs["esES"]={
  ["XP_RESTED_B7AF53DB"]="XP / restablecido",
  ["ZONES_A53AA373"]="Zonas",
  ["ZONE_E8211AA8"]="Zona: ",
-}
-L.catalogs["esMX"]={
+} end
+factories["esMX"]=function()return {
  ["ACTIONS_94B81C35"]="Acciones...",
  ["ACTION_64CFF131"]="Medida",
  ["ACTION_PREVIEW_42200B35"]="Avance de acción",
@@ -6743,8 +6748,8 @@ L.catalogs["esMX"]={
  ["XP_RESTED_B7AF53DB"]="XP / restablecido",
  ["ZONES_A53AA373"]="Zonas",
  ["ZONE_E8211AA8"]="Zona: ",
-}
-L.catalogs["ruRU"]={
+} end
+factories["ruRU"]=function()return {
  ["ACTIONS_94B81C35"]="Действия...",
  ["ACTION_64CFF131"]="Меры",
  ["ACTION_PREVIEW_42200B35"]="Предварительный просмотр",
@@ -7867,8 +7872,8 @@ L.catalogs["ruRU"]={
  ["XP_RESTED_B7AF53DB"]="XP / Отдохнувший",
  ["ZONES_A53AA373"]="Зоны",
  ["ZONE_E8211AA8"]="Зона: ",
-}
-L.catalogs["koKR"]={
+} end
+factories["koKR"]=function()return {
  ["ACTIONS_94B81C35"]="활동...",
  ["ACTION_64CFF131"]="...",
  ["ACTION_PREVIEW_42200B35"]="작업 미리보기",
@@ -8991,8 +8996,8 @@ L.catalogs["koKR"]={
  ["XP_RESTED_B7AF53DB"]="XP / 휴식",
  ["ZONES_A53AA373"]="지역:",
  ["ZONE_E8211AA8"]="지역: ",
-}
-L.catalogs["zhCN"]={
+} end
+factories["zhCN"]=function()return {
  ["ACTIONS_94B81C35"]="动作...",
  ["ACTION_64CFF131"]="行动",
  ["ACTION_PREVIEW_42200B35"]="动作预览",
@@ -10115,8 +10120,8 @@ L.catalogs["zhCN"]={
  ["XP_RESTED_B7AF53DB"]="XP / 休养",
  ["ZONES_A53AA373"]="区",
  ["ZONE_E8211AA8"]="区: ",
-}
-L.catalogs["zhTW"]={
+} end
+factories["zhTW"]=function()return {
  ["ACTIONS_94B81C35"]="動作...",
  ["ACTION_64CFF131"]="行動",
  ["ACTION_PREVIEW_42200B35"]="動作預覽",
@@ -11239,7 +11244,7 @@ L.catalogs["zhTW"]={
  ["XP_RESTED_B7AF53DB"]="XP / 休養",
  ["ZONES_A53AA373"]="區",
  ["ZONE_E8211AA8"]="區: ",
-}
+} end
 L.englishIndex={
  ["\n\nGuild banks:\n"]="GUILD_BANKS_5F8D3C14",
  ["\nBuild 1 GS: "]="BUILD_1_GS_47FC614C",
