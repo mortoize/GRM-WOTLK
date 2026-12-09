@@ -505,7 +505,7 @@ function U:Create(content)
  self.scope=label(frame,"",184,-39,500,"blue");S:Font(self.scope,10,"blue");self.title=label(frame,"",184,-59,500,"gold");S:Font(self.title,15,"gold")
  self.search=CreateFrame("EditBox",nil,frame,"InputBoxTemplate");self.search:SetAutoFocus(false);self.search:SetMaxLetters(160);S:Control(self.search)
  self.search:SetTextInsets(6,6,0,0)
- self.searchHint=label(self.search,T("Item, recipe or ID","Tárgy, recept vagy ID"),6,-3,180,"muted");self.searchHint:SetHeight(20)
+ self.searchHint=label(self.search,T("Item, recipe or ID","Item, recept vagy ID"),6,-3,180,"muted");self.searchHint:SetHeight(20)
  self.search:SetScript("OnEscapePressed",function(box) box:ClearFocus() end)
  self.search:SetScript("OnTextChanged",function(box) self.query=box:GetText() or "";shown(self.searchHint,self.query=="");self:RequestRefresh() end)
  local function search() self.query=self.search:GetText() or "";self.search:ClearFocus();self:BuildView() end

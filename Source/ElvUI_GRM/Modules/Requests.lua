@@ -11,13 +11,6 @@ GRM335.Requests=Q
 GRM335.Modules.Requests=true
 local fields={ id=true,sender=true,kind=true,argument=true,submittedAt=true,owner=true,status=true,decisionBy=true,
     decisionAt=true,result=true,external=true,baseHash=true }
-local specs={ blood="Blood",frost="Frost",unholy="Unholy",balance="Balance",feral="Feral",resto="Resto",bm="BM",mm="MM",
-    surv="Surv",arc="Arc",fire="Fire",holy="Holy",prot="Prot",ret="Retri",retri="Retri",disc="Disc",shadow="Shadow",
-    assa="Assa",combat="Combat",sub="Sub",ele="Ele",enh="Enh",affli="Affli",demo="Demo",destro="Destro",arms="Arms",fury="Fury" }
-local professions={alch="Alchemy",alchemy="Alchemy",bs="Blacksmithing",blacksmithing="Blacksmithing",ench="Enchanting",enchanting="Enchanting",
-    eng="Engineering",engineering="Engineering",herb="Herbalism",herbalism="Herbalism",insc="Inscription",inscription="Inscription",
-    jc="Jewelcrafting",jewelcrafting="Jewelcrafting",lw="Leatherworking",leatherworking="Leatherworking",mine="Mining",mining="Mining",
-    skin="Skinning",skinning="Skinning",tail="Tailoring",tailoring="Tailoring"}
 local terminal={approved=true,rejected=true,failed=true,review=true}
 
 -- <summary>Initialize the protected request table in the existing guild database.</summary>
@@ -77,12 +70,18 @@ function Q.ParseProfile(text,character,verifiedClass)
         local tokens=U.Split(professionText,",")
         if #tokens<1 or #tokens>2 then return nil,"One or two professions are allowed" end
         for index,token in ipairs(tokens) do
-            local value=professions[U.Trim(token):lower()]
+            local value=Profile.NormalizeProfessionInput(U.Trim(token))
             if not value or index==2 and result.profession1==value then return nil,"Unknown or duplicate profession" end
             result["profession"..index]=value
         end
     end
     if text:find("[()]") then return nil,"Invalid profession parentheses" end
+    -- A space can separate specs from GS too. Keep the complete GS suffix so
+    -- trailing/duplicate input is still rejected by the normal strict parser.
+    if not text:find(",",1,true) then
+        local specs,scores=text:match("^(.-)%s+(%d.*)$")
+        if specs and not specs:match("^%d") then text=U.Trim(specs)..", "..scores end
+    end
     local tokens=text~="" and U.Split(text,",") or {}
     if #tokens>2 then return nil,"Too many profile components" end
     for _,token in ipairs(tokens) do
@@ -98,13 +97,13 @@ function Q.ParseProfile(text,character,verifiedClass)
                 build=build:gsub("%s+[Gg][Ss]$","")
                 if not build:match("^%d+%.?%d*[kK]?$") then return nil,"Invalid GearScore" end
                 local value=Profile.ParseGearScoreInput(build)
-                if not value or value<=0 or value>10000 then return nil,"GearScore must be between 1 and 10000" end
+                if not value or value<=0 or value>10000 then return nil,"GearScore must be between 1000 and 9999" end
                 result["gs"..index]=value
             else
                 if result["spec"..index] then return nil,"Duplicate specialization component" end
                 local record=character and R.GetRecord(character)
                 local class=verifiedClass or (record and record.classFile)
-                local value=class and GRM335.SpecModel.Normalize(class,build) or specs[build:lower()]
+                local value=GRM335.SpecModel.ParseInput(build,class)
                 if class and not GRM335.SpecModel.Id(class,value) then value=nil end
                 if not value then return nil,"Unknown specialization: "..build end
                 if character or verifiedClass then
@@ -119,7 +118,11 @@ function Q.ParseProfile(text,character,verifiedClass)
     end
     if not next(result) then return nil,"Profile is empty" end
     if result.spec1 then parts[#parts+1]=result.spec1..(result.spec2 and "/"..result.spec2 or "") end
-    if result.gs1 then parts[#parts+1]=Profile.FormatGearScore(result.gs1)..(result.gs2 and "/"..Profile.FormatGearScore(result.gs2) or "") end
+    local function scoreText(value)
+        local compact=Profile.FormatGearScore(value)
+        return Profile.ParseGearScoreInput(compact)==value and compact or tostring(value)
+    end
+    if result.gs1 then parts[#parts+1]=scoreText(result.gs1)..(result.gs2 and "/"..scoreText(result.gs2) or "") end
     local canonical=table.concat(parts,", ")
     if result.profession1 then
         local prof=Profile.GetProfessionAbbreviation(result.profession1)
@@ -128,6 +131,30 @@ function Q.ParseProfile(text,character,verifiedClass)
     end
     if #canonical>31 then return nil,"Canonical Guild Note exceeds the 31-byte limit" end
     return result,canonical
+end
+
+-- Constrained field aliases still produce the existing profile request shape.
+function Q.ProfileCommand(field,text,character)
+    local allowed={spec={spec1=true,spec2=true},gs={gs1=true,gs2=true},prof={profession1=true,profession2=true}}
+    if not allowed[field] then return nil,"Unknown profile field" end
+    text=U.Trim(text)
+    if #text>100 then return nil,"Profile input exceeds 100 bytes" end
+    if field=="prof" and text:sub(1,1)~="(" then
+        local whole=Profile.NormalizeProfessionInput(text)
+        if whole then text="("..whole..")"
+        elseif text:find(",",1,true) then text="("..text..")"
+        else
+            local values={};for value in text:gmatch("%S+") do values[#values+1]=value end
+            text="("..table.concat(values,", ")..")"
+        end
+    end
+    local parsed,canonical=Q.ParseProfile(text,character)
+    if not parsed then return nil,canonical end
+    if parsed.clear then return nil,"To clear manual data, use ?grm profile clear" end
+    for key in pairs(parsed) do
+        if not allowed[field][key] then return nil,"To combine fields, use ?grm profile" end
+    end
+    return canonical
 end
 
 -- <summary>Hash the relevant current relation, profile and native note for optimistic approval.</summary>
@@ -160,7 +187,12 @@ function Q.OnWhisper(message,sender,canonical)
     local kind=command:sub(2)
     local key=R.ResolveCharacterKey(sender)
     local record=key and R.GetRecord(key)
-    local external=not P.Member(sender)
+    local member,memberReason=P.Member(sender)
+    if memberReason=="ROSTER_STALE" then
+        reply(sender,"The guild roster changed. Please retry after the roster refresh.")
+        return false,"ROSTER_PENDING"
+    end
+    local external=not member
     if external and (not P.PolicyValid() or P.Policy().allowExternalRequests~=true) then reply(sender,"External requests are disabled."); return end
     local canonical
     if kind=="main" then
@@ -434,7 +466,7 @@ function Q.AcceptSelfProfile(sender,body)
             end
         else
             if type(value)~="string" then return false,"Invalid profession" end
-            if value~="" then if not professions[value:lower()] then return false,"Unknown profession" end; patch[field]=value; patch[field.."DetectedAt"]=now end
+            if value~="" then if not Profile.NormalizeProfessionInput(value) then return false,"Unknown profession" end; patch[field]=value; patch[field.."DetectedAt"]=now end
         end
     end
     local guild=S.GetGuild(); guild.profiles[key]=guild.profiles[key] or {}

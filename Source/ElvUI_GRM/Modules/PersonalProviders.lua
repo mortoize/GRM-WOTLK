@@ -162,11 +162,11 @@ function R:CollectionState(c,spell,kind)
   if not (item.required and c.level and item.required>c.level) then levelBlocked=false end
   if not (item.known and c.key==P:SelfKey() and item.usable==false) then blocked=false end
   if item.required and c.level and item.required>c.level then
-  elseif c.key==self.collectionSelf and c.key==P:SelfKey() and item.known and item.usable then return T("Unlearned; native teaching item usable","Nem ismert; a tanító tárgy natívan használható"),false,"learnable"
+  elseif c.key==self.collectionSelf and c.key==P:SelfKey() and item.known and item.usable then return T("Unlearned; native teaching item usable","Nem ismert; a tanító item natívan használható"),false,"learnable"
   end
  end
  if levelBlocked then return T("Level requirement not met","A szintfeltétel nem teljesül"),false,"blocked" end
- if blocked then return T("Teaching item currently unusable","A tanító tárgy jelenleg nem használható"),false,"blocked" end
+ if blocked then return T("Teaching item currently unusable","A tanító item jelenleg nem használható"),false,"blocked" end
  return T("Not known; learning conditions need checking","Nem ismeri; tanulási feltételek ellenőrzendők"),false,"unknown"
 end
 function R:TeachingSpell(id)
@@ -209,7 +209,7 @@ function R:BeginComparison(c,bulk)
  end
  if not context or context.talentsUnknown then return nil,T("No matching native gear/talent context","Nincs egyező natív gear-/talentkörnyezet") end
  local profile=gl.byID and gl.byID[context.activeProfile]
- if not profile then return nil,T("Unknown item or profile","Ismeretlen tárgy vagy profil") end
+ if not profile then return nil,T("Unknown item or profile","Ismeretlen item vagy profil") end
  local inventory={};for slot,value in pairs(s.Inventory) do inventory[slot]=value end
  local job={gl=gl,context=context,profile=profile,inventory=inventory,professionRevision=inspect and inspect.professionRevision}
  if context.sourceRecord then
@@ -242,7 +242,7 @@ function R:Compare(c,slot,link,job)
  if type(baseline)=="number" then baseline="item:"..baseline end
  if not baseline then return nil,T("Unknown or empty baseline slot","Ismeretlen vagy üres eredeti slot") end
  local candidate,old=gl:Item(link),gl:Item(baseline)
- if not candidate or not old then return nil,T("Unknown item or profile","Ismeretlen tárgy vagy profil") end
+ if not candidate or not old then return nil,T("Unknown item or profile","Ismeretlen item vagy profil") end
  if job.batch and gl.CompareInBatch then
   local result,why=gl:CompareInBatch(job.batch,candidate,old,slot)
   return result,result and context.activeProfile or why

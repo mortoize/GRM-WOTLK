@@ -5,6 +5,7 @@ local Store = GRM335.Store
 local Roster = GRM335.Roster
 local Profile = {}
 GRM335.Profile = Profile
+Profile.sharedObservationApiVersion = 1
 GRM335.Modules.Profile = true
 
 -- Observations remain local until the protocol-2 allowlisted profile publisher
@@ -73,7 +74,7 @@ local PROFESSION_ALIASES = {
     alchemy = "Alchemy", alch = "Alchemy", alc = "Alchemy",
     blacksmithing = "Blacksmithing", blacksmith = "Blacksmithing", bs = "Blacksmithing",
     enchanting = "Enchanting", enchant = "Enchanting", ench = "Enchanting",
-    engineering = "Engineering", engineer = "Engineering", eng = "Engineering",
+    engineering = "Engineering", engineer = "Engineering", eng = "Engineering", engi = "Engineering",
     herbalism = "Herbalism", herbalist = "Herbalism", herb = "Herbalism",
     inscription = "Inscription", scribe = "Inscription", insc = "Inscription",
     jewelcrafting = "Jewelcrafting", jewelcraft = "Jewelcrafting", jc = "Jewelcrafting",
@@ -629,6 +630,12 @@ end
 Profile.SetBuild1Spec = Profile.SetSpecOverride
 Profile.SetBuild2Spec = Profile.SetOffSpecOverride
 
+-- Shared with the incoming request parser; never creates or changes a profile.
+function Profile.NormalizeProfessionInput(value)
+    local normalized=normalizeProfessionName(value)
+    return PROFESSION_ABBREVIATIONS[normalized] and normalized or nil
+end
+
 function Profile.GetProfessionAbbreviation(value)
     local normalized = normalizeProfessionName(value)
     return PROFESSION_ABBREVIATIONS[normalized] or normalized
@@ -650,6 +657,8 @@ end
 local function formatGearScore(score)
     local numeric = tonumber(score) or 0
     if numeric <= 0 then return "" end
+    -- Do not round a valid upper-bound GS into the unsupported 10.0k value.
+    if numeric >= 9950 and numeric <= 9999 then return tostring(math.floor(numeric + 0.5)) end
     local tenths = math.floor((numeric + 50) / 100)
     return string.format("%.1fk", tenths / 10)
 end
@@ -1288,7 +1297,7 @@ end
 function Profile.IsManagedPublicNote(note, classFile)
     local text = Util.Trim(note)
     if text == "" then return false end
-    if classFile and GRM335.NoteSemantics then return GRM335.NoteSemantics.Parse(text,classFile)~=nil end
+    if classFile and GRM335.NoteSemantics then return GRM335.NoteSemantics.IsProfileText(text,classFile) end
 
     local validSpecs = {}
     for class in pairs(SPEC_ABBREVIATIONS) do
@@ -1732,6 +1741,16 @@ function Profile.QueuePublicNote(character, force)
     return enqueueWrite("public", key, note, force)
 end
 
+-- Explicit user save replaces this one Public Note, with a native concurrency check.
+function Profile.QueueExplicitPublicNote(character)
+    local key=Roster.ResolveCharacterKey(character)or character
+    local record=Roster.GetRecord(key)
+    if not record or record.status~="member"then return false,"Only current guild characters have native notes"end
+    local note,err=Profile.BuildPublicNote(key)
+    if note==""then return false,err end
+    return enqueueWrite("public",key,note,true,{expected=tostring(record.publicNote or "")})
+end
+
 function Profile.QueueOfficerAltNote(character, force, replaceEntire)
     local key = Roster.ResolveCharacterKey(character) or character
     local note, err = Profile.BuildOfficerAltNote(key, replaceEntire == true)
@@ -1773,6 +1792,16 @@ function Profile.QueueAllMappedAltNotes(force, replaceEntire)
         end
     end
     return count, nil
+end
+
+local function observedUnitMatches(record, unit)
+    local _,realm=UnitName(unit)
+    if realm and realm~="" and Util.NormalizeRealm(realm)~=Util.NormalizeRealm(GetRealmName()) then return false end
+    if record.status=="member" then
+        local ownGuild=GetGuildInfo("player")
+        return ownGuild and GetGuildInfo(unit)==ownGuild or false
+    end
+    return true
 end
 
 local function requestInspect(unit, characterKey, manual, refresh)
@@ -1840,8 +1869,8 @@ end
 Profile.ScheduleAutomaticNote=scheduleAutoPublicNote
 
 -- <summary>Commit observations only after the talent/equipment gate accepts a fresh sample.</summary>
-function Profile.CommitObservation(key, patch, source)
-    return updateProfile(key,patch,source)
+function Profile.CommitObservation(key, patch, source, preserveObservation)
+    return updateProfile(key,patch,source,preserveObservation)
 end
 
 function Profile.CaptureUnit(unit, options)
@@ -1855,6 +1884,17 @@ function Profile.CaptureUnit(unit, options)
     local record = key and Roster.GetRecord(key) or nil
     if not key or not record or (record.status ~= "member" and record.status ~= "external") then
         return nil, "unit is not in the managed roster"
+    end
+    if not observedUnitMatches(record,unit) then return nil,"unit is outside the managed guild or realm" end
+
+    if unit~="player" and Profile.ConsumeSharedUnit then
+        local consumed,reason,sharedProfile=Profile.ConsumeSharedUnit(unit,key,options)
+        if consumed then return key,reason,sharedProfile end
+        if Profile.ConsumeSharedRecord then
+            local accepted,storedReason,storedProfile=Profile.ConsumeSharedRecord(key,unit)
+            if accepted then return key,storedReason,storedProfile end
+        end
+        if options.sharedOnly then return key,reason,Profile.GetProfile(key) end
     end
 
     Profile.metrics.captureAttempts = Profile.metrics.captureAttempts + 1
@@ -1920,6 +1960,64 @@ function Profile.CaptureUnit(unit, options)
     return key, inspectRequested and "Waiting for inspect" or "Inspect unavailable", currentProfile
 end
 
+local function observeInspectedUnit(unit,characterKey,builds,manual)
+    local record = Roster.GetRecord(characterKey)
+    if not record or not observedUnitMatches(record,unit) then return end
+    local profile = Profile.GetProfile(characterKey)
+    local classFile = profile and profile.classFile ~= "" and profile.classFile or record.classFile
+    local score, averageItemLevel, gearSource = gearScoreForUnit(record.name, unit)
+    local profession1, profession2 = resolveProfessions(characterKey, unit, record)
+    builds=builds or readTalentBuilds(true,classFile)
+    local patch = detectedBuildPatch(profile, classFile, builds,score,averageItemLevel,gearSource == "GearLens GS" and gearSource or "inspect")
+    local observedAt = Util.Now()
+    for index,value in ipairs({profession1,profession2}) do
+        local field="profession"..index
+        if value~="" then
+            patch[field]=value
+            if tostring(profile and profile[field] or "")~=value or
+                (tonumber(profile and profile[field.."DetectedAt"]) or 0)<(tonumber(profile and profile["manualProfession"..index.."SetAt"]) or 0) then
+                patch[field.."DetectedAt"]=observedAt
+            end
+        end
+    end
+    local gear=GRM335.ObservationGate.ReadGear(unit)
+    Profile.AddGearLensObservation(patch,profile,unit,classFile,builds,gear)
+    return GRM335.ObservationGate.Observe(characterKey,unit,classFile,builds,gear,score,averageItemLevel,patch,gearSource,{manual=manual==true})
+end
+
+-- <summary>Reuse a fresh GUID-bound provider observation without enqueueing an inspect.</summary>
+function Profile.ConsumeSharedUnit(unit,key,options)
+    if Profile.consumingShared then return false,"Shared observation in progress" end
+    local I=ElvUI[1].InspectData
+    local record,state
+    if I then record,state=I:GetCharacter(unit) end
+    local _,class=UnitClass(unit)
+    if not record or state~="U" or record.guid~=UnitGUID(unit) or not record.gearComplete or
+        record.class~=class or
+        not record.stamp or Util.Now()-record.stamp<0 or Util.Now()-record.stamp>30 then return false,"Waiting for fresh shared data" end
+    local profile=Profile.GetProfile(key)
+    local builds=GRM335.SpecModel.ReadSharedBuilds(record,profile)
+    if not builds then return false,"Waiting for reliable shared talents" end
+    Profile.consumingShared=true
+    local ok,result,reason=pcall(observeInspectedUnit,unit,key,builds,options and options.manual)
+    Profile.consumingShared=nil
+    if not ok then error(result) end
+    return true,reason,result
+end
+
+function Profile.OnSharedObservation(guid)
+    if not guid or Profile.consumingShared or Store.GetSettings().profileCaptureEnabled==false or not Store.IsLiveGuild() then return end
+    local I=ElvUI[1].InspectData
+    local _,unit=I:Resolve(guid)
+    if not unit then
+        for _,candidate in ipairs({"target","mouseover","focus"}) do
+            if UnitExists(candidate) and UnitGUID(candidate)==guid then unit=candidate;break end
+        end
+    end
+    if unit and unit~="player" and UnitGUID(unit)==guid then return Profile.CaptureUnit(unit,{refresh=true,sharedOnly=true}) end
+    if Profile.ConsumeSharedGUID then return Profile.ConsumeSharedGUID(guid)end
+end
+
 function Profile.OnInspectTalentReady(guid)
     local pending = Profile.pendingInspect
     local unit, characterKey
@@ -1945,39 +2043,8 @@ function Profile.OnInspectTalentReady(guid)
     end
     if not unit or not characterKey or not UnitExists(unit) then return end
 
-    local record = Roster.GetRecord(characterKey)
-    if not record then return end
-    local profile = Profile.GetProfile(characterKey)
-    local classFile = profile and profile.classFile ~= "" and profile.classFile or record.classFile
-    local score, averageItemLevel, gearSource = gearScoreForUnit(record.name, unit)
-    local profession1, profession2, professionSource = resolveProfessions(characterKey, unit, record)
-
-    local builds=readTalentBuilds(true,classFile)
-    local patch = detectedBuildPatch(profile, classFile, builds,
-        score, averageItemLevel, gearSource == "GearLens GS" and gearSource or "inspect")
-    local observedAt = Util.Now()
-    if profession1 ~= "" then
-        patch.profession1 = profession1
-        if tostring(profile and profile.profession1 or "") ~= profession1
-            or (tonumber(profile and profile.profession1DetectedAt) or 0)
-                < (tonumber(profile and profile.manualProfession1SetAt) or 0) then
-            patch.profession1DetectedAt = observedAt
-        end
-    end
-    if profession2 ~= "" then
-        patch.profession2 = profession2
-        if tostring(profile and profile.profession2 or "") ~= profession2
-            or (tonumber(profile and profile.profession2DetectedAt) or 0)
-                < (tonumber(profile and profile.manualProfession2SetAt) or 0) then
-            patch.profession2DetectedAt = observedAt
-        end
-    end
-    if not next(patch) then return end
-
-    local gear=GRM335.ObservationGate.ReadGear(unit)
-    Profile.AddGearLensObservation(patch,profile,unit,classFile,builds,gear)
-    GRM335.ObservationGate.Observe(characterKey,unit,classFile,builds,
-        gear,score,averageItemLevel,patch,gearSource,{manual=pending and pending.manual==true})
+    local consumed=Profile.ConsumeSharedUnit(unit,characterKey,{manual=pending and pending.manual==true})
+    if not consumed then return observeInspectedUnit(unit,characterKey,nil,pending and pending.manual==true) end
 end
 
 function Profile.GetIntegrationStatus()
@@ -2071,6 +2138,7 @@ function Profile.Initialize()
         if Store.GetSettings().profileCaptureEnabled and UnitExists("player") then
             Profile.CaptureUnit("player", { manual = false })
         end
+        if Profile.ScheduleSharedCacheReconcile then Profile.ScheduleSharedCacheReconcile()end
     end)
 end
 
@@ -2109,5 +2177,5 @@ function Profile.QueueExplicitNote(character, kind, note, expected, callback)
     if type(note)~="string" or #note>31 then return false,"Invalid native note length" end
     local record=Roster.GetRecord(character)
     if not record or record.status~="member" then return false,"Only current guild characters have native notes" end
-    return enqueueWrite(kind,record.key or character,note,false,{expected=expected,callback=callback})
+    return enqueueWrite(kind,record.key or character,note,kind=="public",{expected=expected,callback=callback})
 end

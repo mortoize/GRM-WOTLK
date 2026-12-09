@@ -43,7 +43,9 @@ def payloads(repo=REPO,config=None,parse_lua=True):
             if not re.search(r'^##\s*Interface:\s*30300\s*$',text,re.M):raise ValueError('Not original WotLK TOC: '+name)
             refs=[x.strip()for x in text.splitlines()if x.strip()and not x.lstrip().startswith('#')]
         elif name.endswith('.xml'):
-            refs=[x.get('file')for x in ET.fromstring(data).iter()if x.tag.rsplit('}',1)[-1]in ['Script','Include']and x.get('file')]
+            xml=ET.fromstring(data)
+            if xml.tag.rsplit('}',1)[-1]=='Bindings':raise ValueError('Bindings.xml is implicit; do not load it as UI XML: '+name)
+            refs=[x.get('file')for x in xml.iter()if x.tag.rsplit('}',1)[-1]in ['Script','Include']and x.get('file')]
         for ref in refs:
             dest=posixpath.normpath(posixpath.dirname(name)+'/'+ref.replace('\\','/'))
             if dest.casefold()not in spelling:raise ValueError('Missing TOC/XML reference: '+name+' -> '+dest)
@@ -113,9 +115,10 @@ def validate_publication(repo=REPO):
 
 def ci(repo=REPO):
     validate_publication(repo);config=load_config(repo)
-    for command in config.get('tests',[]):
-        subprocess.run([sys.executable,'-X','utf8','-B',*command],cwd=repo,check=True)
-    result=build(repo);print(json.dumps({'version':result['version'],'files':len(result['files']),'sha256':result['sha256']},indent=2))
+    from release_integration import attach_evidence
+    from regression import run
+    run(repo,config)
+    result=build(repo);attach_evidence(result,repo/'dist');print(json.dumps({'version':result['version'],'files':len(result['files']),'sha256':result['sha256']},indent=2))
 
 def dependencies(repo=REPO):
     config=load_config(repo)

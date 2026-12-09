@@ -13,7 +13,7 @@ Nem látszik privát adat: nézd meg a bejelentkezett karakter rangját, a rangl
 
 Hiányzik a main vagy a score: nézd meg, olvasható-e a note, megérkezett-e a GRM-kapcsolat, illetve van-e használható InspectData-pillanatkép és GearLensScore. Régi mentett score esetén egy elérhető karakter kézi inspectje segíthet.
 
-A kérelem nem alkalmazható: ellenőrizd a kezelőt, az ellenőrzést, a jelenlegi összehasonlítási alapot, a kaszthoz illő profilt, a guildírás kapcsolóját és a natív note-jogot. Félbeszakított /reload után a művelet felülvizsgálandó. Újrapróbálkozás előtt ellenőrizd a játékbeli note-ot és az addon kapcsolatát.
+A kérelem nem alkalmazható: ellenőrizd a kezelőt, az ellenőrzést, a jelenlegi összehasonlítási alapot, a classhoz illő profilt, a guildírás kapcsolóját és a natív note-jogot. Félbeszakított /reload után a művelet felülvizsgálandó. Újrapróbálkozás előtt ellenőrizd a játékbeli note-ot és az addon kapcsolatát.
 
 Az 1-es nyers JSON-pillanatkép importja nem érhető el. A 2-es szerkeszthető JSON és a SavedVariables frissítési út támogatott. Az olvasó exportja csak olvasható mezőket tartalmaz. A védett mező kihagyása nem jelent törlési műveletet.
 

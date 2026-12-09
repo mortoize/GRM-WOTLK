@@ -1,6 +1,6 @@
 # ElvUI_GRM — Magyar
 
-> A `2.9.0-RC5` verzió dokumentációja (RC előkiadás).
+> A `2.9.1` verzió dokumentációja (stabil kiadás).
 
 - [Telepítés és frissítés](installation.md)
 - [Első lépések](start.md)

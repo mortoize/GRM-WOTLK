@@ -66,7 +66,7 @@ function handlers.stats(page,key,q,group,f)
  v.note=T("Values captured by DataStore; not recalculated from current buffs or gear.","A DataStore által megfigyelt értékek; nem a jelenlegi buffokból vagy gearből újraszámolva.");return v
 end
 function handlers.auctions(page,key,q,group,f)
- local v=result(page,{T("Item","Tárgy"),T("Character","Karakter"),T("Count","Darab"),"Bid / buyout (g)",T("Market / observed","Piac / megfigyelve")})
+ local v=result(page,{T("Item","Item"),T("Character","Karakter"),T("Count","Darab"),"Bid / buyout (g)",T("Market / observed","Piac / megfigyelve")})
  for _,c in ipairs(P:Characters(key,group,f)) do local raw=P:Source("Auctions",c)
   for _,list in ipairs({"Auctions","Bids"}) do
    for _,value in ipairs(raw and raw[list] or {}) do local house,id,count,name,bid,buyout,remaining=tostring(value):match("^([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)$")
@@ -80,7 +80,7 @@ function handlers.auctions(page,key,q,group,f)
  v.note=T("Saved auction and bid prices; not current market offers. Local actions can clear selected cache without cancelling auctions.","Mentett aukciós és bidárak; nem aktuális piaci ajánlatok. A Helyi műveletek az aukciók lemondása nélkül üríthetik a cache-t.");return v
 end
 local function indexed(page,key,q,group,f)
- local v=result(page,{T("Item","Tárgy"),T("Character / guild","Karakter / guild"),T("Location","Hely"),T("Count","Darab"),T("Observed","Megfigyelve")})
+ local v=result(page,{T("Item","Item"),T("Character / guild","Karakter / guild"),T("Location","Hely"),T("Count","Darab"),T("Observed","Megfigyelve")})
  if not I.ready then v.note=T("Local index is updating; results appear when complete.","Frissül a helyi index; az eredmény a befejezéskor jelenik meg.");return v end
  local options=G.Util.ShallowCopy and G.Util.ShallowCopy(f or {}) or {};for k,value in pairs(f or {}) do options[k]=value end
  options.character=key;options.group=group
@@ -90,7 +90,7 @@ local function indexed(page,key,q,group,f)
    local k=r.id..":"..r.realm;local t=totals[k] or {id=r.id,realm=r.realm,count=0,incoming=0,expired=0,sources={}}
    if r.expires and r.expires<=time() then t.expired=t.expired+r.count elseif r.incoming then t.incoming=t.incoming+r.count else t.count=t.count+r.count end;t.sources[r.source]=(t.sources[r.source] or 0)+r.count;totals[k]=t
   end
-  v.columns={T("Item","Tárgy"),"Realm",T("Known owned","Ismert saját"),T("Incoming / expired","Érkező / lejárt"),T("Locations","Helyek")}
+  v.columns={T("Item","Item"),"Realm",T("Known owned","Ismert saját"),T("Incoming / expired","Érkező / lejárt"),T("Locations","Helyek")}
   for _,r in pairs(totals) do local sources={};for source,n in pairs(r.sources) do sources[#sources+1]=source.." "..n end;table.sort(sources)
    add(v,{I:Metadata(r.id).name,r.realm,r.count,r.incoming.." / "..r.expired,table.concat(sources," / ")},{link=I:Metadata(r.id).link,itemID=r.id})
   end
@@ -100,12 +100,12 @@ local function indexed(page,key,q,group,f)
    add(v,{I:DisplayName(r.id),c and c.name or r.name,(r.expires and r.expires<=time() and T("Expired snapshot: ","Lejárt mentés: ") or "")..r.source.." / "..r.location,r.count,stamp(r.stamp)},{character=r.character,guild=r.guild,itemID=r.id,link=r.link,stamp=r.stamp,source=r.source,sortValues={I:Metadata(r.id).name,c and c.name or r.name,r.location,r.count,r.stamp or 0},detail=r.realm.." / "..r.account..(r.expires and ("\nExpiry upper bound: "..stamp(r.expires)) or "")})
   end end
  end
- v.note=T("Observed stock excludes incoming mail from the owned total. Item metadata filters exclude unknown metadata.","Az érkező levélcache nem növeli a saját készletet. Tárgyszűrőnél az ismeretlen metaadat nem feltételezett találat.")
+ v.note=T("Observed stock excludes incoming mail from the owned total. Item metadata filters exclude unknown metadata.","Az érkező levélcache nem növeli a saját készletet. Itemszűrőnél az ismeretlen metaadat nem feltételezett találat.")
  return v
 end
 handlers.search=indexed;handlers.bags=indexed;handlers.stock=indexed
 function handlers.guildbank(page,key,q,group,f)
- local v=result(page,{T("Guild / realm","Guild / realm"),T("Item / money","Tárgy / pénz"),T("Count","Darab"),T("Tab / slot","Lap / slot"),T("Observed","Megfigyelve")})
+ local v=result(page,{T("Guild / realm","Guild / realm"),T("Item / money","Item / pénz"),T("Count","Darab"),T("Tab / slot","Lap / slot"),T("Observed","Megfigyelve")})
  for _,c in ipairs(P:Guilds(f)) do
   local raw=c.data
   if raw and raw.money~=nil then add(v,{c.name.." / "..c.realm,string.format("%.2fg",raw.money/10000),"Money",T("Local snapshot","Helyi mentés"),stamp(raw.lastUpdate)},{guild=c.key}) end
@@ -218,7 +218,7 @@ function handlers.recipes(page,key,q,group,f)
    end
   end
  end
- v.note=T("Skill-up colour differs from item rarity. Select a recipe, then Craft inputs for quantities and local stock.","A skill-up szín különbözik a tárgyminőségtől. Receptsor után a Craft alapanyagok mutat mennyiséget és helyi készletet.");return v
+ v.note=T("Skill-up colour differs from item rarity. Select a recipe, then Craft inputs for quantities and local stock.","A skill-up szín különbözik az item qualitytől. Receptsor után a Craft alapanyagok mutat mennyiséget és helyi készletet.");return v
 end
 function handlers.craftplan(page,key,q,group,f)
  local v=result(page,{T("Reagent","Reagens"),T("Required","Szükséges"),T("In bags","Táskában"),T("Known stock","Ismert készlet"),T("Missing in bags","Táskából hiányzik")})

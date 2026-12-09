@@ -7,6 +7,7 @@ Schließe WoW vollständig. Entpacke alle unten aufgeführten Ordner direkt nach
 Addonordner:
 
 - `ElvUI_GRM`
+- `ElvUI_GRM_Documentation`
 
 Sichern Sie SavedVariables mit dem Client, der vor einem Update geschlossen wurde. Primär gespeicherte Variablen: GRM335DB, ElvUI_GRMLanguage, GRM335PersonalDB, GRM335CharDB. Modulordner und alte Einstellungen aufbewahren; WTF nicht mit Dateien anderer überschreiben.
 

@@ -33,7 +33,7 @@ function I:Tooltip(tip)
  if P:DB().settings.tooltipSources~=false then
   local rows=R:Sources(id)
   for index=1,math.min(3,#rows) do tip:AddLine(marker..rows[index].provider..": "..rows[index].source,.46,.72,.91,true);any=true end
-  if #rows>3 then tip:AddLine("+"..(#rows-3)..T(" sources in Item sources"," forrás a Tárgyforrások nézetben"),.7,.8,.9,true) end
+  if #rows>3 then tip:AddLine("+"..(#rows-3)..T(" sources in Item sources"," forrás a Itemforrások nézetben"),.7,.8,.9,true) end
  end
  if any then tip:Show() end
 end

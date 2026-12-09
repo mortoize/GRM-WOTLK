@@ -137,7 +137,7 @@ function handlers.recipecatalog(page,key,q,group,f)
   if (not f.profession or f.profession=="" or f.profession==r[1]) and (r[3]>0 or r[4]>0) then
    for _,c in ipairs(P:Characters(key,group,f)) do
     local state=R:Knowledge(c,id,r[1],r[2]>0 and r[2] or nil)
-    if not f.knownOnly or state==T("Known","Ismeri") then add(v,{c.name,spell(id),r[1],state,r[2].." / yellow "..r[4].." / grey "..r[3]},{character=c.key,spellID=id,link="spell:"..id,detail=T("Original build 12340 skill reference. Trainer, reputation, specialization, race/class and server availability still need checking.","Eredeti build 12340 skillreferencia. Trainer, reputáció, specializáció, race/class és szerverelérhetőség továbbra is ellenőrzendő.")}) end
+    if not f.knownOnly or state==T("Known","Ismeri") then add(v,{c.name,spell(id),r[1],state,r[2].." / yellow "..r[4].." / grey "..r[3]},{character=c.key,spellID=id,link="spell:"..id,detail=T("Original build 12340 skill reference. Trainer, reputation, specialization, race/class and server availability still need checking.","Eredeti build 12340 skillreferencia. Trainer, reputáció, spec, race/class és szerverelérhetőség továbbra is ellenőrzendő.")}) end
    end
   end
  end;return v
@@ -189,7 +189,7 @@ function handlers.repguide(page,key,q,group,f)
  end;return v
 end
 function handlers.loot(page,key,q,group,f)
- local v=view(page,{T("Item","Tárgy"),T("Source","Forrás"),"ilvl / required level",T("Provider","Szolgáltató"),T("Slot","Slot")})
+ local v=view(page,{T("Item","Item"),T("Source","Forrás"),"ilvl / required level",T("Provider","Szolgáltató"),T("Slot","Slot")})
  if not R.ready then v.note=T("Load / refresh loot providers using Local actions. No bundled loot database is required.","A Helyi műveleteknél töltsd/frissítsd a lootforrásokat. Nem szükséges beépített lootadatbázis.");return v end
  for _,r in ipairs(R.sources) do
   local name,link,quality,level,required,kind,subtype,stack,slot=GetItemInfo(r.id)
@@ -202,7 +202,7 @@ function handlers.loot(page,key,q,group,f)
  end;return v
 end
 function handlers.upgrades(page,key,q,group,f)
- local v=view(page,{T("Item / slot","Tárgy / slot"),T("Character","Karakter"),"ilvl delta",T("GearLens delta / profile","GearLens delta / profil"),T("Source","Forrás")})
+ local v=view(page,{T("Item / slot","Item / slot"),T("Character","Karakter"),"ilvl delta",T("GearLens delta / profile","GearLens delta / profil"),T("Source","Forrás")})
  local chosen=key and P:Get(key);if not chosen then v.note=T("Choose one character, an equipment row and Find an upgrade. Select a slot in Filters.","Válassz karaktert, felszereléssort és Upgrade keresést. A slot a Szűrőkben is megadható.");return v end
  local slot=tonumber(f.equipmentSlot) or 1;local inventory=P:Source("Inventory",chosen);local baseline=inventory and inventory.Inventory and inventory.Inventory[slot]
  if type(baseline)=="number" then baseline="item:"..baseline end

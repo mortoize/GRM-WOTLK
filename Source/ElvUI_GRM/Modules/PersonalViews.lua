@@ -83,7 +83,7 @@ function V:Get(page,key,query,group,filters)
  local required=requirements[page]
  if required and not P:Module(required) then view.missing="DataStore_"..required;return view end
  if page=="search" or page=="bags" then
-  view.columns={T("Item","Tárgy"),T("Character","Karakter"),T("Location","Hely"),T("Count","Darab"),T("Observed","Megfigyelve")}
+  view.columns={T("Item","Item"),T("Character","Karakter"),T("Location","Hely"),T("Count","Darab"),T("Observed","Megfigyelve")}
   for _,r in ipairs(self:ItemRows(key,group,filters)) do if page=="search" or r.source=="Bag" or r.source=="Bank" or r.source=="Keyring" then view.rows[#view.rows+1]=r end end
  elseif page=="repcompare" then
   if filters and filters.compare and next(filters.compare) then local wanted={};for _,c in ipairs(chars) do if filters.compare[c.key] then wanted[#wanted+1]=c end end;chars=wanted end

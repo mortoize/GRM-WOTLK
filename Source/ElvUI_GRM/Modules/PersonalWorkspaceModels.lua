@@ -144,7 +144,7 @@ function M:Dashboard(c)
  line(progress,T("Currency","Currency"),T("Observed: ","Megfigyelve: ")..V.Stamp(currencies and currencies.lastUpdate),"currency")
  local quests=P:Source("Quests",c)
  local questCount=0;for n=1,#(quests and quests.Quests or {}) do local header,link=P:Call("GetQuestLogInfo",c.key,n);if not header and link then questCount=questCount+1 end end
- line(progress,T("Quest log: ","Questnapló: ")..value(quests and questCount).." / 25",nil,"quests")
+ line(progress,T("Quest log: ","Quest log: ")..value(quests and questCount).." / 25",nil,"quests")
  local achievements=P:Source("Achievements",c);local complete=0;for _,done in pairs(achievements and achievements.Achievements or {}) do if done==true then complete=complete+1 end end
  line(progress,"Achievements: "..(achievements and (complete..T(" completed"," kész")) or unknown()),nil,"achievements")
  local health=card(T("Data freshness","Adatfrissesség"))
@@ -161,7 +161,7 @@ function M:Professions(key,group,f)
   local all,primary,raw=self:Skills(c)
   local a,b=primary[1],primary[2];local specialization={}
   local saved=c.extra and c.extra.professionSpecializations
-  for id,spell in pairs(saved and saved.skills or {}) do local name=G.GuildProfiles.ProfessionName(id);if name then specialization[name]=tonumber(spell) and spell>0 and GetSpellInfo(spell) or spell==0 and T("No specialization","Nincs specializáció") or unknown() end end
+  for id,spell in pairs(saved and saved.skills or {}) do local name=G.GuildProfiles.ProfessionName(id);if name then specialization[name]=tonumber(spell) and spell>0 and GetSpellInfo(spell) or spell==0 and T("No specialization","Nincs spec") or unknown() end end
   local details={c.name};for name,n in pairs(all) do details[#details+1]=name.." · "..n end;table.sort(details)
   add(v,{c.name,a and (a.."\n"..value(all[a])..(specialization[a] and (" · "..specialization[a]) or "")),b and (b.."\n"..value(all[b])..(specialization[b] and (" · "..specialization[b]) or "")),all.Cooking,all["First Aid"],all.Fishing,all.Riding,V.Stamp(raw and raw.lastUpdate)},
    {character=c.key,profession=a,detail=table.concat(details,"\n"),jump="recipes"})
@@ -180,7 +180,7 @@ function M:Reputation(key,group,f)
  end;return v
 end
 function M:Stock(key,q,group,f)
- local v=view("stock",{T("Item","Tárgy"),T("Known own","Ismert saját"),T("Bag","Táska"),"Bank","Inbox","Equipped",T("Incoming / expired","Érkező / lejárt")},{270,110,90,90,90,95,145})
+ local v=view("stock",{T("Item","Item"),T("Known own","Ismert saját"),T("Bag","Táska"),"Bank","Inbox","Equipped",T("Incoming / expired","Érkező / lejárt")},{270,110,90,90,90,95,145})
  if not I.ready and not I.hasSnapshot then v.indexState=I.state;v.error=I.lastError;return v end
  local options=copy(f);options.character=key;options.group=group
  local totals={}
@@ -197,7 +197,7 @@ function M:Stock(key,q,group,f)
  for id,t in pairs(totals) do local meta=I:Metadata(id)
   add(v,{meta.name,t.total,t.sources.Bag or 0,t.sources.Bank or 0,t.sources.Mail or 0,t.sources.Equipped or 0,t.incoming.." / "..t.expired},{itemID=id,link="item:"..id,detail=meta.name.."\n"..table.concat(t.owners,"\n").."\nGuildbank: "..value(t.sources.GuildBank),jump="search"})
  end
- v.note=T("Known personal subtotal. Guild bank, incoming and expired observations are separate; unobserved storage can contain additional items.","Ismert személyes részösszeg. Guildbank, érkező és lejárt megfigyelések külön; a nem megfigyelt tárolókban további tárgyak lehetnek.")
+ v.note=T("Known personal subtotal. Guild bank, incoming and expired observations are separate; unobserved storage can contain additional items.","Ismert személyes részösszeg. Guildbank, érkező és lejárt megfigyelések külön; a nem megfigyelt tárolókban további itemek lehetnek.")
  if not I.ready or I.state~="ready" then v.indexState=I.state;v.error=I.lastError;v.stale=true end
  return v
 end
@@ -214,7 +214,7 @@ function M:Health(key,group,f)
    add(v,{c.name,T(labels[module][1],labels[module][2]),state,V.Stamp(at),step},{character=c.key,jump=jumps[module],detail="DataStore_"..module.."\n"..state.."\n"..step})
   end
  end
- if I.lastError then v.note=T("Item index failed; other categories remain usable. ","A tárgyindex hibás; a többi adatkör használható. ")..I.lastError end
+ if I.lastError then v.note=T("Item index failed; other categories remain usable. ","Az itemindex hibás; a többi adatkör használható. ")..I.lastError end
  return v
 end
 function M:CapacityTable(key,group,f)
@@ -234,7 +234,7 @@ function M:CapacityTable(key,group,f)
  return v
 end
 function M:Auctions(key,group,f)
- local v=view("auctions",{T("Item","Tárgy"),T("Character","Karakter"),T("Count","Darab"),"Bid / buyout",T("Unit price","Darabár"),T("Market / type","Piac / típus"),T("Observed","Megfigyelve")},{245,130,65,150,100,180,145})
+ local v=view("auctions",{T("Item","Item"),T("Character","Karakter"),T("Count","Darab"),"Bid / buyout",T("Unit price","Darabár"),T("Market / type","Piac / típus"),T("Observed","Megfigyelve")},{245,130,65,150,100,180,145})
  if not P:Module("Auctions") then v.missing="DataStore_Auctions" end
  for _,c in ipairs(P:Characters(key,group,f)) do local raw=P:Source("Auctions",c)
   for _,kind in ipairs({"Auctions","Bids"}) do for _,line in ipairs(raw and raw[kind] or {}) do

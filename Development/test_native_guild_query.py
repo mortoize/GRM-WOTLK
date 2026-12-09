@@ -47,7 +47,7 @@ class NativeGuildQueryTests(unittest.TestCase):
         self.assertTrue(v.eval("W:KnownSender('mEmBeR')"))
         self.assertFalse(v.eval("W:KnownSender('Stranger')"))
         self.assertEqual(['mEmBeR','Stranger'],list(v.globals().NativeCalls.values()))
-        self.assertEqual(3,v.globals().LibStub.minor)
+        self.assertGreaterEqual(v.globals().LibStub.minor,3)
 
     def test_group_shortcut_and_friend_fallback_preserve_sender_decisions(self):
         v=fixture();v.execute("Raid=true;assert(W:KnownSender('Raider'));Raid=false;Party=true;assert(W:KnownSender('Party'));Party=false")

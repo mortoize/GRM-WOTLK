@@ -1,8 +1,8 @@
 {
   "addon": "ElvUI_GRM",
   "repository": "mortoize/GRM-WOTLK",
-  "version": "2.9.0-RC12",
-  "previous_version": "2.9.0-RC11",
+  "version": "2.9.1",
+  "previous_version": "2.9.0-RC20",
   "roots": [
     "ElvUI_GRM",
     "ElvUI_GRM_Documentation"
@@ -81,6 +81,7 @@
     "ElvUI_GRM/Modules/RosterProfiles.lua": "Source/ElvUI_GRM/Modules/RosterProfiles.lua",
     "ElvUI_GRM/Modules/Rules.lua": "Source/ElvUI_GRM/Modules/Rules.lua",
     "ElvUI_GRM/Modules/RulesUI.lua": "Source/ElvUI_GRM/Modules/RulesUI.lua",
+    "ElvUI_GRM/Modules/SharedProfiles.lua": "Source/ElvUI_GRM/Modules/SharedProfiles.lua",
     "ElvUI_GRM/Modules/SpecModel.lua": "Source/ElvUI_GRM/Modules/SpecModel.lua",
     "ElvUI_GRM/Modules/UIStyle.lua": "Source/ElvUI_GRM/Modules/UIStyle.lua",
     "ElvUI_GRM/MortoizeGuide.lua": "Source/ElvUI_GRM/MortoizeGuide.lua",
@@ -112,6 +113,7 @@
     "ElvUI_GRM/WhisperProvider.lua": "Source/ElvUI_GRM/WhisperProvider.lua",
     "ElvUI_GRM/docs/README.hu.md": "docs/README.hu.md",
     "ElvUI_GRM/docs/README.md": "docs/README.md",
+    "ElvUI_GRM/docs/SHARED-PROFILES-HU.md": "docs/SHARED-PROFILES-HU.md",
     "ElvUI_GRM/docs/TRANSLATING.md": "docs/TRANSLATING.md",
     "ElvUI_GRM/docs/branding/README.md": "docs/branding/README.md",
     "ElvUI_GRM/docs/branding/emblem.svg": "docs/branding/emblem.svg",
@@ -304,6 +306,15 @@
   },
   "tests": [
     [
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "Development",
+      "-p",
+      "test_release_integration_gate.py"
+    ],
+    [
       "Development/localization.py",
       "--check"
     ],
@@ -372,10 +383,69 @@
     ],
     [
       "Development/test_adler_work.py"
+    ],
+    [
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "Development",
+      "-p",
+      "test_terminology_layout.py"
+    ],
+    [
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "Development",
+      "-p",
+      "test_design_identity.py"
+    ],
+    [
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "Development",
+      "-p",
+      "test_design_popups.py"
+    ],
+    [
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "Development",
+      "-p",
+      "test_minimap_design.py"
+    ],
+    [
+      "Development/test_shared_cache_notes.py"
+    ],
+    [
+      "Development/test_whisper_catalog.py"
+    ],
+    [
+      "Development/test_whisper_startup.py"
+    ],
+    [
+      "Development/test_whisper_usability.py"
+    ],
+    [
+      "Development/test_whisper_natural.py"
     ]
   ],
   "ci_dependencies": [],
   "dependency_addons": [],
-  "release_notes": "Group eight exact Adler32 steps to reduce native byte calls and modulo work. Preserve unsigned result, conversion, uppercase hex and generated/revision IDs. Seven portable independent-zlib regressions and identical full saved-roster Store/Permissions/Profile result. Local unpublished RC; native speed/raid/DC acceptance separate.",
-  "previous_local_candidate": "2.9.0-RC8"
+  "release_notes": "Stable release of the latest maintained original-WotLK candidate, including the reviewed functionality and interoperability repairs, complete installation folder lists and current ten-language documentation. API/capability/data schemas remain independently versioned; matching addon release numbers are not required. Offline checks and native client acceptance remain separate.",
+  "previous_local_candidate": "2.9.0-RC8",
+  "integration": {
+    "required": true,
+    "suite": "Development/release_integration.py",
+    "lock": "Development/integration-lock.json",
+    "architecture": "Development/integration-architecture.json",
+    "selection": "candidate_contracts",
+    "schema": 2
+  }
 }

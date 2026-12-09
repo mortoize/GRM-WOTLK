@@ -47,7 +47,7 @@ function U:OpenRowActions()
    local r=U.selected;local c=r and r.character and P:Get(r.character);local chat=ChatEdit_GetLastActiveWindow and ChatEdit_GetLastActiveWindow()
    if r and r.professionLink and c and c.realm==GetRealmName() and chat and chat:IsShown() then chat:Insert(r.professionLink) end
   end)
-  self.rowSourceAction=button(f,T("Sources for this item","A tárgy forrásai"),16,-283,585,function() local r=U.selected;local id=r and (r.itemID or r.link and tonumber(r.link:match("item:(%d+)")));if id then U:Jump("loot",nil,tostring(id));G.PersonalProviders:Start(true);f:Hide() end end)
+  self.rowSourceAction=button(f,T("Sources for this item","Az item forrásai"),16,-283,585,function() local r=U.selected;local id=r and (r.itemID or r.link and tonumber(r.link:match("item:(%d+)")));if id then U:Jump("loot",nil,tostring(id));G.PersonalProviders:Start(true);f:Hide() end end)
   self.rowActionClose=button(f,T("Close","Bezárás"),440,-350,160,function() f:Hide() end)
  end
  self.rowActionTitle:SetText(self.selected and table.concat(self.selected.cells," / ") or T("Select a row first","Előbb válassz sort"));self.rowActions:Show()
@@ -70,7 +70,7 @@ function U:OpenViewSettings()
   check(f,T("One attachment row under each letter","Mellékletsorok megjelenítése a levelek alatt"),16,-82,function() return U.filters.mailAttachments end,function(v) U.filters.mailAttachments=v end)
   check(f,T("Only known recipes / collections","Csak ismert receptek / gyűjteményelemek"),16,-116,function() return U.filters.knownOnly end,function(v) U.filters.knownOnly=v end)
   check(f,T("Only positive GearLens comparisons","Csak pozitív GearLens-összevetések"),16,-150,function() return U.filters.positiveOnly end,function(v) U.filters.positiveOnly=v end)
-  if not U.workspaceReady then check(f,T("Container grid instead of combined item list","Tárolórács az összevont tárgylista helyett"),16,-184,function() return U.filters.containerGrid end,function(v) U.filters.containerGrid=v end) end
+  if not U.workspaceReady then check(f,T("Container grid instead of combined item list","Tárolórács az összevont itemlista helyett"),16,-184,function() return U.filters.containerGrid end,function(v) U.filters.containerGrid=v end) end
   label(f,T("Include stock locations independently","Készlethelyek külön be-/kikapcsolása"),420,-48,355)
   for index,source in ipairs({"Bag","Keyring","Bank","Equipped","Mail","Incoming","AH","Currency","GuildBank"}) do local name=source
    check(f,name,420,-76-(index-1)*29,function() return not U.filters.sources or U.filters.sources[name]~=false end,function(v) U.filters.sources=U.filters.sources or {};U.filters.sources[name]=v end)
@@ -102,7 +102,7 @@ function U:OpenDetailFilters()
   self.eventKindLabel=label(f,T("Calendar / activity event type","Naptár / aktivitás eseménytípusa"),16,-100,600)
   self.eventKindMenu=self.Dropdown(f,16,-128,600,function() local list={{value="",label=T("All types","Minden típus")}};for _,kind in ipairs(G.PersonalWarnings.types) do list[#list+1]={value=kind,label=kind} end;return list end,function(v) U.filters.eventKind=v;U:RequestRefresh() end)
   self.collectionLabel=label(f,T("Collection knowledge / learning","Gyűjteményismeret / tanulhatóság"),16,-180,600)
-  self.collectionMenu=self.Dropdown(f,16,-208,600,function() return {{value="",label=T("All states","Minden állapot")},{value="known",label=T("Known","Ismert")},{value="learnable",label=T("Unlearned; native teaching item usable (current character)","Nem ismert; a tanító tárgy natívan használható (aktuális karakter)")},{value="blocked",label=T("Known requirement not met","Ismert feltétel nem teljesül")},{value="unknown",label=T("Unknown requirements","Ismeretlen feltételek")}} end,function(v) U.filters.collectionState=v;U:RequestRefresh() end)
+  self.collectionMenu=self.Dropdown(f,16,-208,600,function() return {{value="",label=T("All states","Minden állapot")},{value="known",label=T("Known","Ismert")},{value="learnable",label=T("Unlearned; native teaching item usable (current character)","Nem ismert; a tanító item natívan használható (aktuális karakter)")},{value="blocked",label=T("Known requirement not met","Ismert feltétel nem teljesül")},{value="unknown",label=T("Unknown requirements","Ismeretlen feltételek")}} end,function(v) U.filters.collectionState=v;U:RequestRefresh() end)
   self.detailFilterNote=label(f,T("Unknown expiry is excluded by deadline filters. Offline alt learning conditions remain unknown when no verified provider can decide.","A határidőszűrés kizárja az ismeretlen lejáratot. Az offline alt tanulási feltételei ismeretlenek maradnak, ha nincs döntésre képes igazolt szolgáltató."),16,-275,600)
   self.detailFilterClose=button(f,T("Close","Bezárás"),440,-350,180,function() f:Hide();U:BuildView() end)
  end
@@ -185,7 +185,7 @@ end
 function U:ConfigurePageMenu()
  local groups={
   {T("Overview / activity","Összesítő / aktivitás"),{"summary","health","levelguide","agenda","calendar","calendarboard","friends"}},
-  {T("Items / storage / upgrades","Tárgyak / tárolók / upgrade"),{"bags","capacity","stock","search","guildbank","gear","gearcompare","loot","upgrades"}},
+  {T("Items / storage / upgrades","Itemek / tárolók / upgrade"),{"bags","capacity","stock","search","guildbank","gear","gearcompare","loot","upgrades"}},
   {T("Professions / recipes","Szakmák / receptek"),{"skills","recipes","recipecompare","recipecatalog","craftplan","skillguide"}},
   {T("Talents / stats / spells","Talent / stat / spell"),{"talentboard","talents","stats","spells","weapons","languages"}},
   {T("Reputation / currency / quests","Reputáció / currency / quest"),{"reputation","repcompare","repguide","currency","currencycompare","quests","questcompare"}},

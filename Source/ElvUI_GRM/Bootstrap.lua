@@ -22,10 +22,10 @@ end
 
 GRM335 = GRM335 or {}
 GRM335.Enabled = true
-GRM335.Name = "Mortoize's GuildRosterManager"
+GRM335.Name = "|cff76b8e7Mortoize's|r |cffd7b56dGuildRosterManager|r"
 GRM335.DisplayName = "|cff76b8e7Mortoize's|r |cffd7b56dGuildRosterManager|r"
 GRM335.ShortName = "GRM335"
-GRM335.Version = "2.9.0-RC12"
+GRM335.Version = "2.9.1"
 GRM335.SchemaVersion = 1
 GRM335.ProtocolVersion = 2
 GRM335.AddonPrefix = "GRM335V2"

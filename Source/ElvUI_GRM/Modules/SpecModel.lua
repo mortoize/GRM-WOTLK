@@ -41,6 +41,39 @@ function M.Normalize(class, value)
     return text
 end
 
+-- Read-only canonical input/help catalog. Unknown Class does not invent an identity.
+M.ClassOrder={"DEATHKNIGHT","DRUID","HUNTER","MAGE","PALADIN","PRIEST","ROGUE","SHAMAN","WARLOCK","WARRIOR"}
+M.ClassNames={DEATHKNIGHT="Death Knight",DRUID="Druid",HUNTER="Hunter",MAGE="Mage",PALADIN="Paladin",PRIEST="Priest",ROGUE="Rogue",SHAMAN="Shaman",WARLOCK="Warlock",WARRIOR="Warrior"}
+local fullNames={BDK="Blood",FDK="Frost",UDK="Unholy",Boomy="Balance",Feral="Feral Combat",Cat="Feral Cat",Bear="Feral Bear",Resto="Restoration",BM="Beast Mastery",MM="Marksmanship",SV="Survival",Arc="Arcane",Fire="Fire",Frost="Frost",Holy="Holy",Prot="Protection",Ret="Retribution",Disc="Discipline",SH="Shadow",Assa="Assassination",Combat="Combat",Sub="Subtlety",Ele="Elemental",Enha="Enhancement",Affli="Affliction",Demo="Demonology",Destro="Destruction",Arms="Arms",Fury="Fury"}
+function M.ResolveClass(value)
+    local key=string.upper(tostring(value or "")):gsub("[%s_%-]","")
+    if key=="DK" then key="DEATHKNIGHT" end
+    return M.Trees[key] and key or nil
+end
+function M.ParseInput(value,class)
+    local text=U.Trim(value)
+    if class then
+        local key=M.ResolveClass(class)
+        return key and lookup[key][string.lower(text)] or nil
+    end
+    local found,ambiguous
+    for _,key in ipairs(M.ClassOrder) do
+        local token=lookup[key][string.lower(text)]
+        if token then if found and found~=token then ambiguous=true end;found=found or token end
+    end
+    -- Keep ambiguous tree words such as Frost for verification with the real Class.
+    return found and (ambiguous and text or found) or nil
+end
+function M.Describe(class)
+    local key=M.ResolveClass(class);local result={}
+    if not key then return result end
+    for _,token in ipairs(M.Choices(key)) do
+        local names={};for _,value in ipairs(aliases[key][token] or {}) do names[#names+1]=value end
+        result[#result+1]={value=token,name=fullNames[token] or token,aliases=names}
+    end
+    return result
+end
+
 -- <summary>Keep comparison identifiers independent from visible abbreviations.</summary>
 function M.Id(class, value)
     class=string.upper(tostring(class or ""))
@@ -118,5 +151,44 @@ function M.ReadBuilds(class, inspect)
         builds.complete=builds.complete and sample.complete
     end
     builds.complete=builds.complete and builds.samples[active].complete
+    return builds
+end
+
+-- <summary>Consume the observed active build, never another unit's global inspect talents.
+-- InspectData stores only this build; inactive profile tuples remain untouched.</summary>
+function M.ReadSharedBuilds(record, profile)
+    if type(record)~="table" or not M.Trees[record.class] or not record.talentsComplete then return end
+    local active=record.activeGroup
+    if active~=1 and active~=2 then return end
+    local sample={points={},ranks={{},{},{}},signature="shared1:"..tostring(record.ranks or ""),
+        complete=true,index=0,spec="",confidence="unknown"}
+    local sums={0,0,0};local best,most,tie=0,-1,false
+    for tab,tier,column,rank in tostring(record.ranks or ""):gmatch("(%d+):(%d+):(%d+):(%d+)") do
+        tab,tier,column,rank=tonumber(tab),tonumber(tier),tonumber(column),tonumber(rank)
+        if tab<1 or tab>3 or tier<1 or tier>11 or column<1 or column>4 or rank<1 or rank>5 then return end
+        local key=tier..":"..column
+        if sample.ranks[tab][key] then return end
+        sample.ranks[tab][key]=rank;sums[tab]=sums[tab]+rank
+    end
+    for tab=1,3 do
+        local points=tonumber(record.points and record.points[tab])
+        if not points or points<0 or points~=sums[tab] then return end
+        sample.points[tab]=points
+        if points>most then best,most,tie=tab,points,false elseif points==most then tie=true end
+    end
+    if most>0 and not tie then
+        sample.index=best;sample.spec=M.Trees[record.class][best]
+        sample.confidence=most>=31 and "high" or "low"
+        if record.class=="DRUID" and best==2 then
+            local r=sample.ranks[2];local protector,natural,predatory=r["8:1"] or 0,r["6:1"] or 0,r["8:3"] or 0
+            if protector>=2 and natural>=2 and predatory==0 then sample.spec="Bear"
+            elseif predatory>=2 and protector==0 then sample.spec="Cat"
+            else sample.spec="Feral";sample.confidence="low" end
+        end
+    end
+    local count=math.max(active,math.min(2,tonumber(profile and profile.talentGroupCount) or active))
+    local builds={count=count,active=active,groups={},samples={},complete=true,shared=true}
+    for group=1,count do builds.samples[group]={signature="",confidence="unknown",complete=false} end
+    builds.samples[active]=sample;builds.groups[active]=sample.index
     return builds
 end

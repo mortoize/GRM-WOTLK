@@ -84,6 +84,32 @@ function N.Parse(note,class)
     return {builds=builds,professions=professions}
 end
 
+-- Ownership accepts supported partial/legacy profile text without inventing
+-- a spec-to-score association. Semantic equality remains the stricter parser.
+function N.IsProfileText(note,class)
+    if N.Parse(note,class)then return true end
+    local text=U.Trim(note):gsub("(%d),(%d)","%1.%2")
+    if text==""or text:find("[^%w%.,/%s%(%)%+&]")or text:gsub("%b()",""):find("[()]")then return false end
+    local specs,scores,professions,tokens,labels=0,0,0,0,0
+    for token in text:gmatch("[%w%.]+")do
+        tokens=tokens+1
+        if M.Id(class,token)then specs=specs+1
+        elseif token:match("^%d+%.?%d*[kK]?$")then
+            local score=P.ParseGearScoreInput(token)
+            if not score and tonumber(token)and tonumber(token)>=1 and tonumber(token)<10 then score=tonumber(token)*1000 end
+            if not score or score<1000 or score>9999 then return false end
+            scores=scores+1
+        elseif token:lower()=="gs"then
+            labels=labels+1
+        else
+            local first=P.ParseProfessionsFromNote("("..token..")",class)
+            if first==""then return false end
+            professions=professions+1
+        end
+    end
+    return tokens>0 and specs<=2 and scores<=2 and professions<=2 and labels<=2 and(labels==0 or scores>0)and(specs+scores+professions)>0
+end
+
 -- <summary>Compare unordered build tuples and professions at published GearScore precision.</summary>
 function N.Equal(left,right,class)
     if tostring(left or "")==tostring(right or "") then return true end

@@ -7,6 +7,7 @@ Fermez complètement WoW. Extrayez tous les dossiers ci-dessous directement dans
 Dossiers des addons:
 
 - `ElvUI_GRM`
+- `ElvUI_GRM_Documentation`
 
 Sauvegardez SavedVariables avec le client fermé avant une mise à jour.  Variables stockées primaires: GRM335DB, ElvUI_GRMLanguage, GRM335PersonalDB, GRM335CharDB. Préserver les dossiers des modules et les anciens paramètres; ne pas écraser WTF avec les fichiers de quelqu'un d'autre.
 

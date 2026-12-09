@@ -4,6 +4,8 @@
 
 # Testing
 
+`python -X utf8 Development/test_shared_cache_notes.py` covers persisted C-state/no-unit intake, original timestamps, both build slots, separate GS/GLS/iLvl/professions, scope/freshness/PvE/write guards, startup/coalescing/recovery, explicit Public Note saves and the actual character-menu callback. The required integration gate populates its reviewed peer cache before this product regression. `GRM_SHARED_TEST_ARCHIVE` selects exact installer runtime; `GRM_SHARED_TEST_PEERS` optionally supplies a JSON map of current producer archives for a separate compatibility run.
+
 Python 3.13 and the Lupa Lua 5.1 backend are used for portable checks.
 
 ```text
@@ -28,3 +30,27 @@ Constant note-label regressions: `python -X utf8 -B Development/test_constant_no
 Settled context regressions: `python -X utf8 -B Development/test_settled_coalescing.py`; `GRM_NOTE_TEST_ARCHIVE` selects exact installer runtime. Ten actual Util/Roster methods cover burst work, earliest/final freshness, continuous progress, stop/restart, request-error fallback, asynchronous scan failure, reentrancy, optional Monitor and guild leave/join. Native clock/guild and Scan body are explicit fixtures; no user data or native speed claim.
 
 Adler regressions: `python -X utf8 -B Development/test_adler_work.py`; `GRM_NOTE_TEST_ARCHIVE` selects exact installer runtime. Seven methods compare independent zlib vectors/binary/UTF8/random/group boundaries/long unsigned values, input conversion/error identity, byte-call work and actual generated/revision IDs. Full saved-roster replay is private and not bundled. Native speed, protected behavior and raid acceptance remain separate.
+
+## Required interoperability regressions and independent releases
+
+`python Development/regression.py` runs affected installer-to-installer contracts first, then this product's declared regressions. `publication.py ci` uses the same runner before packaging. `--integration-only` runs only the affected integration baseline. Missing/failed/skipped/empty checks block; successful evidence is bound to the exact candidate addon/ZIP, selected peers and architecture. The publisher validates it before release-service access.
+
+Compatibility depends on API/capability/data contracts, never equality of addon release labels. `integration-lock.json` hashes are reproducible test inputs, not runtime version requirements. Each release tests its own affected routes against the reviewed peer installers; unrelated addons are not fetched or required to pass their separate product regressions. Producers and consumers can be developed/released independently while incompatible protocol/schema changes still fail. The candidate's own root/dependency/SavedVariables scopes must match `integration-architecture.json`; historical peer TOCs need not equal a newer architecture snapshot.
+
+`python Development/release_integration.py --all-contracts` audits the complete16-product reference cohort. `--cohort map.json` audits16 explicit local candidate ZIPs. Complete audits do not certify a single-addon release. External Cell changes are tested with the actual scoped source in their repair report; unrelated own releases do not depend on Cell release labels.
+
+All16 own products and their internal modules/storage/communication/absence decisions are documented in the maintained `D:/WotLK/Addons/_Knowledge/ADDON_ARCHITECTURE.md` and the checked-in machine architecture. Changed contracts require updates to the affected product's contract snapshot, the canonical architecture and actual producer/consumer, partner absence and recovery tests. Explicit RUIS presentation adapters and MRC private paladin hand-back remain the only documented task takeovers; no implicit foreign SavedVariables writes.
+
+Shared InspectData snapshots/metrics reach GRM without a second inspect or foreign native talent read. Fresh GUID/class/snapshot identity, complete/reliable active talents, inactive tuple preservation, stable gear, combat/native permissions/opt-in/note ACK still apply. Ready Check's response window is mandatory even with legacy settings. RaidFails packs use payload ABI1 plus full catalog validation, not matching RC numbers. Native raid/UI/font/caret/combat/taint/server ACK/FPS/Swatter acceptance remains separate from offline PASS.
+
+
+Whisper help/bridge regressions: `python -B -X utf8 Development/test_whisper_catalog.py`. `WHISPER_TEST_ARCHIVE` selects the exact candidate installer for these checks. These tests run isolated Lua5.1 and never send game/network messages.
+
+
+Command regression: `python -B -X utf8 Development/test_whisper_startup.py`. Validates the actual command/help boundary and client load entries. Native client acceptance remains separate.
+
+
+Whisper clarity/rights regression: `python -B -X utf8 Development/test_whisper_usability.py`; real Lua5.1, actual request owner, readable first pages and precise denial boundaries. Root help lists up to five modules. Structured requested topics may stream a complete labelled batch of up to sixteen messages; legacy explicit pages retain their previous paging.
+
+
+Whisper clarity/rights regression: `python -B -X utf8 Development/test_whisper_natural.py`; real Lua5.1, actual request owner, readable first pages and precise denial boundaries. Root help lists up to five modules. Structured requested topics may stream a complete labelled batch of up to sixteen messages; legacy explicit pages retain their previous paging.

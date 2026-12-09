@@ -48,7 +48,7 @@ function S:Control(frame)
   self:Font(frame)
   if self.StyleInput then self:StyleInput(frame,frame.grmInputBorder or frame.backdrop,frame.grmInputViewport) end
  end
- if frame.GetFontString then self:Font(frame:GetFontString()) end
+ if frame.GetFontString then self:Font(frame:GetFontString());local L=_G["ElvUI_GRM_DocumentationLocale"];if kind=="Button" and L then L:FitButton(frame)end end
 end
 -- Selection is persistent, unlike the native mouse-over highlight cleared by skins.
 function S:Select(frame,selected,quiet)

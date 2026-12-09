@@ -73,8 +73,8 @@ function P.Member(name)
     local item = key and P.native[key]
     if not item then return nil end
     local ok, currentName, rankName, rankIndex, _, _, _, _, _, online = pcall(GetGuildRosterInfo, item.index)
-    if not ok or U.NormalizeName(currentName) ~= key or type(rankIndex) ~= "number" then return nil end
-    if rankIndex < 0 or rankIndex > 9 or rankIndex ~= math.floor(rankIndex) then return nil end
+    if not ok or U.NormalizeName(currentName) ~= key or type(rankIndex) ~= "number" then return nil,"ROSTER_STALE" end
+    if rankIndex < 0 or rankIndex > 9 or rankIndex ~= math.floor(rankIndex) then return nil,"ROSTER_STALE" end
     return { name = U.ShortName(currentName), rank = rankIndex, rankName = tostring(rankName or ""),
         online = online == true or online == 1, index = item.index }
 end

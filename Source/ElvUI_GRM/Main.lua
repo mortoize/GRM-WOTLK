@@ -179,7 +179,7 @@ local function slashCommand(message)
     end
     if command == "writenote" then
         if arguments == "" then GRM335.Error("usage: /grm writenote <character>"); return end
-        local ok, err = Profile.QueuePublicNote(arguments, false)
+        local ok, err = Profile.QueueExplicitPublicNote(arguments)
         if ok then GRM335.Print("Guild Note update queued for " .. arguments) else GRM335.Error(err) end
         return
     end

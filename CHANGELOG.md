@@ -1,3 +1,45 @@
+## 2.9.1 - 2026-12-09
+
+Stable release of the latest maintained 2.9.0-RC21 candidate, with audited documentation and installer metadata. Original-WotLK APIs, storage ownership, protocols and optional capability contracts are preserved; addon release labels may differ. Required interoperability and product regressions are rerun for this release. Native server/raid/render acceptance is documented separately.
+
+## 2.9.0-RC21 - 2026-12-09
+
+Natural spec/gs/prof aliases create native profile requests. Space-separated spec + GS is accepted without dropping trailing input. Structured GRM help streams complete requested choices and examples; old explicit pages remain supported. Native Class, field, input length, approval and note-write checks remain authoritative.
+
+## 2.9.0-RC20 - 2026-12-09
+
+Readable one-module-per-line root help and actionable GRM examples. All own-Class specs and all professions appear on the first page. Bare commands return help before action permissions; sender eligibility is validated by native Requests, with stale roster distinguished from an outsider. Local diagnostics show actual public/officer-note API rights; native note-write guards remain unchanged.
+
+## 2.9.0-RC19 - 2026-12-09
+
+Keep Bindings.xml as the implicit key-binding file, outside normal UI XML load entries. Public GRM help is independent of request eligibility. Registration failures are reported accurately; request authorization, approval and native note checks are unchanged.
+
+# 2.9.0-RC18 - Whisper help and bridge repair, 2026-12-09
+
+Expanded read-only whisper help, canonical GRM spec/profession input and lossless GS; bounded outcome send completion and recoverable diagnostics. ABI1 minor5 optional capabilities. Local candidate; native client/server acceptance pending.
+
+# 2.9.0-RC17 - shared cache and explicit Public Note saves
+
+Consume persisted native InspectData/GearLens snapshots without another inspect or live target, preserving original timestamps, neutral build slots and guarded Public Note updates. Explicit Public Note saves carry optimistic native-note concurrency checks; supported partial profile syntax remains managed. Local candidate only; native client acceptance pending.
+
+# 2.9.0-RC15 - managed observation identity
+
+## 2.9.0-RC16 (local candidate)
+
+Unified product display colors in configuration, runtime headings and addon labels; preserve original names, locales and profile fonts. Minimap right click opens settings. Character and choice menus use native opaque surfaces above the workspace, font-aware geometry and complete scrolling lists.
+
+Validation: portable Lua 5.1 and product CI; native-client rendering remains separate.
+
+Reject foreign guild/realm units before shared/native observation and before any inspect request.
+
+# 2.9.0-RC14 — local raid integration repair, 2026-12-09
+
+Consume fresh shared talents/GS/GLS without a second inspect; preserve inactive builds and guarded note writes. Distinguish roster readiness and native request rights.
+
+## 2.9.0-RC13 — 2026-12-09 (local RC)
+
+Hungarian terminology and help corrections; preserve English WoW terms and multilingual aliases. Bound addon-owned button captions without changing the profile font. Existing gameplay/data/protocol contracts remain unchanged. Offline checks and native-client acceptance are separate.
+
 ## 2.9.0-RC12 - 2026-12-08 (local, unpublished)
 
 Compute the same unsigned Adler32 checksum in eight-byte groups, reducing byte reads and modulo operations. Input conversion, uppercase hex, generated/revision IDs and communication values stay identical. Seven portable zlib-reference/work tests; full own-data Store/Permissions/Profile scan output remains equal. Native performance/raid/DC acceptance is separate.

@@ -7,6 +7,7 @@ Zárd be teljesen a WoW-ot. Az alábbi összes mappát közvetlenül az `Interfa
 Addonmappák:
 
 - `ElvUI_GRM`
+- `ElvUI_GRM_Documentation`
 
 Frissítés előtt bezárt kliens mellett mentsd a SavedVariables-fájlokat. A fő mentett változók: GRM335DB, ElvUI_GRMLanguage, GRM335PersonalDB, GRM335CharDB. A modulmappák és beállítások megőrzendők; más játékos WTF-fájljaival ne írd felül őket.
 

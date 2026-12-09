@@ -14,16 +14,17 @@ local function baseItemLink(link)
 end
 
 -- <summary>Read a complete equipment fingerprint; cosmetic slots are excluded.</summary>
-function G.ReadGear(unit)
+function G.ReadGear(unit,record)
     local gear={complete=true,temporary=false,parts={},stats={},fingerprint="",pvpCount=0,itemCount=0,pvpKnown=true,pvp=false}
-    if type(GetInventoryItemLink)~="function" or type(GetItemInfo)~="function" then gear.complete=false; return gear end
+    if (not record and type(GetInventoryItemLink)~="function")or type(GetItemInfo)~="function" then gear.complete=false; return gear end
     local mainLocation
     for slot=1,18 do
         if slot~=4 then
-            local link=GetInventoryItemLink(unit,slot)
+            local link=record and record.equipment[slot]or(not record and GetInventoryItemLink(unit,slot))
             if link then
-                local name,_,_,_,_,_,_,_,location=GetItemInfo(link)
+                local name,_,quality,level,_,_,_,_,location=GetItemInfo(link)
                 if not name or not location then gear.complete=false end
+                if level then gear.itemLevelTotal=(gear.itemLevelTotal or 0)+(quality==7 and 0 or level);gear.itemLevelCount=(gear.itemLevelCount or 0)+1 end
                 if slot==16 then mainLocation=location end
                 local id=tonumber(string.match(link,"item:(%d+)"))
                 if id==10725 then gear.temporary=true end -- Gnomish Battle Chicken.
@@ -85,6 +86,7 @@ local function schedule(key,state,delay)
     state.handle=U.After(delay or G.stableSeconds,function()
         state.handle=nil
         if G.states[key]~=state or state.guildKey~=GRM335.State.guildKey then return end
+        if state.cached then P.ConsumeSharedRecord(key);return end
         if not UnitExists(state.unit) or tostring(UnitGUID(state.unit) or "")~=state.guid then
             state.reason="Waiting for a fresh observation"; return
         end
@@ -97,14 +99,16 @@ function G.Observe(key,unit,class,builds,gear,score,average,patch,source,options
     if not S.IsLiveGuild() then return nil,"Guild context changed" end
     local now=GetTime()
     local profile=P.GetProfile(key)
+    local cached=options and options.cached
+    local observedGUID=cached and cached.guid or tostring(UnitGUID(unit)or "")
     local state=G.states[key]
     if not state then
-        state={guildKey=GRM335.State.guildKey,unit=unit,guid=tostring(UnitGUID(unit) or ""),
+        state={guildKey=GRM335.State.guildKey,unit=unit,guid=observedGUID,
             lastActive=profile and profile.activeTalentGroup, lastGear=profile and
                 (profile.activeTalentGroup==2 and profile.offGearFingerprint or profile.gearFingerprint)}
         G.states[key]=state
     end
-    state.unit,state.guid=unit,tostring(UnitGUID(unit) or "")
+    state.unit,state.guid,state.cached=unit,observedGUID,cached
     state.manual=(options and options.manual==true) or state.manual
     state.lastSampleAt=now
     local active=builds and builds.active or 0
@@ -117,11 +121,16 @@ function G.Observe(key,unit,class,builds,gear,score,average,patch,source,options
     local specSlot=active==2 and "offSpec" or "spec"
     local talentSlot=active==2 and "offTalentFingerprint" or "talentFingerprint"
     local previousSignature=state.lastSignature or (profile and profile[talentSlot])
+    -- One-time representation upgrade: shared coordinates replace legacy native talent indices.
+    -- A real active-slot/spec transition still requires its normal equipment transition.
+    local signatureUpgrade=builds.shared and previousSignature and previousSignature:sub(1,8)~="shared1:"
+        and state.lastActive==active and profile and M.Normalize(class,profile[specSlot])==sample.spec
     local switched=state.lastActive and (state.lastActive~=active or
-        (previousSignature and previousSignature~=sample.signature))
-    if switched then state.transition=state.transition or {fromGear=state.lastGear} end
+        (previousSignature and previousSignature~=sample.signature and not signatureUpgrade))
+    if cached then state.transition=nil
+    elseif switched then state.transition=state.transition or {fromGear=state.lastGear} end
     state.lastActive,state.lastSignature=active,sample.signature
-    if not gear.complete or gear.temporary or (tonumber(score) or 0)<=0 then
+    if not gear.complete or gear.temporary or((tonumber(score)or 0)<=0 and not cached)then
         state.candidate=nil;state.reason=gear.temporary and "Temporary trinket equipped" or "Waiting for complete gear data"
         P.CancelAutomaticWrite(key)
         state.lastGear=gear.fingerprint; schedule(key,state);return profile,state.reason
@@ -165,7 +174,7 @@ function G.Observe(key,unit,class,builds,gear,score,average,patch,source,options
         state.reason=InCombatLockdown() and "Waiting for combat to end" or "Waiting for stable talents and gear"
         schedule(key,state,math.max(2,G.stableSeconds-(now-state.candidate.since)));return profile,state.reason
     end
-    local committed,changed=P.CommitObservation(key,patch,source)
+    local committed,changed=P.CommitObservation(key,patch,source,cached~=nil)
     if committed then
         committed[slot]=gear.fingerprint;committed[talentSlot]=sample.signature
         state.transition=nil;state.reason="";state.stableDigest=digest
@@ -180,6 +189,13 @@ end
 function G.ValidateForWrite(key)
     local state=G.states[key]
     if not state or not state.stableDigest or state.reason~="" or state.guildKey~=GRM335.State.guildKey then return false end
+    if state.cached then
+        state.validating=true
+        local ok,accepted=pcall(P.ConsumeSharedRecord,key)
+        state.validating=nil
+        if not ok then error(accepted)end
+        return accepted==true and G.states[key]==state and state.reason==""
+    end
     if not UnitExists(state.unit) or tostring(UnitGUID(state.unit) or "")~=state.guid then
         state.reason="Waiting for a fresh observation";return false
     end

@@ -7,6 +7,7 @@ Close WoW completely. Extract all folders below directly into `Interface/AddOns`
 Addon folders:
 
 - `ElvUI_GRM`
+- `ElvUI_GRM_Documentation`
 
 Back up SavedVariables with the client closed before an update. Primary stored variables: GRM335DB, ElvUI_GRMLanguage, GRM335PersonalDB, GRM335CharDB. Preserve module folders and old settings; do not overwrite WTF with someone else's files.
 

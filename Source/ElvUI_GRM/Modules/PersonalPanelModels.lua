@@ -33,7 +33,7 @@ function M:Enhancements(link)
 end
 function M:EquipmentList(key,q,group,f)
  local single=key~=nil
- local columns={T("Slot","Slot"),T("Item","Tárgy"),"ilvl","Enchant",T("Gems","Gemek")}
+ local columns={T("Slot","Slot"),T("Item","Item"),"ilvl","Enchant",T("Gems","Gemek")}
  local widths={116,280,55,155,65}
  if not single then table.insert(columns,1,T("Character","Karakter"));table.insert(widths,1,125) end
  local v={page="gear",title=N:Title("gear"),columns=columns,widths=widths,rows={},kind="table",fixedOrder=true,iconColumn=single and 2 or 3,numericColumns={[single and 3 or 4]=true,[single and 5 or 6]=true},rowHeight=36}
@@ -59,12 +59,12 @@ function M:EquipmentList(key,q,group,f)
    end
   end end
  end
- v.note=T("Recorded gems are not a socket-capacity check. A short item link leaves enhancements unknown.","A rögzített gemek száma nem socketellenőrzés. Rövid tárgylinknél az enchant és a gem ismeretlen.")
+ v.note=T("Recorded gems are not a socket-capacity check. A short item link leaves enhancements unknown.","A rögzített gemek száma nem socketellenőrzés. Rövid item linknél az enchant és a gem ismeretlen.")
  if single then v.summary=table.concat(dates," · ") end
  return v
 end
 function M:StockLocations(key,q,group,f)
- local v={page="search",title=N:Title("stock"),columns={T("Item","Tárgy"),T("Character","Karakter"),T("Location","Hely"),T("Count","Darab"),T("Observed","Megfigyelve")},widths={265,125,175,65,145},rows={},kind="table",iconColumn=1,numericColumns={[4]=true}}
+ local v={page="search",title=N:Title("stock"),columns={T("Item","Item"),T("Character","Karakter"),T("Location","Hely"),T("Count","Darab"),T("Observed","Megfigyelve")},widths={265,125,175,65,145},rows={},kind="table",iconColumn=1,numericColumns={[4]=true}}
  if not I.ready and not I.hasSnapshot then v.indexState=I.state;v.error=I.lastError;return v end
  local options=copy(f);options.character=key;options.group=group
  for _,r in ipairs(I:Find(q,options) or {}) do

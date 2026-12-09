@@ -279,6 +279,9 @@ function Module:Initialize()
         if (event == "METRIC" or event == "PROFESSIONS" or event == "UPDATE" or event=="REPORTED") and G.UI and G.UI.ScheduleRefresh then
             G.UI.ScheduleRefresh("ROSTER")
         end
+        if (event=="UPDATE" or event=="METRIC" or event=="PROFESSIONS") and not E.InspectData.preparingMetrics then
+            G.Profile.OnSharedObservation(guid)
+        end
         if event == "UPDATE" and guid and G.Profile.pendingInspect
             and G.Profile.pendingInspect.guid == guid then
             G.Profile.OnInspectTalentReady(guid)

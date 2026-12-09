@@ -76,38 +76,13 @@ function L:Actions()
  return actions
 end
 function L:OpenMenu()
- if self.menu and self.menu:IsShown() then self.menu:Hide();return end
- if not self.menu then
-  local menu=CreateFrame("Frame","GRM335LauncherMenu",UIParent);self.menu=menu
-  menu:Hide();menu:SetFrameStrata("DIALOG");menu:SetFrameLevel(180);menu:SetClampedToScreen(true);menu:EnableMouse(true);S:Frame(menu)
-  menu.dismiss=CreateFrame("Button",nil,UIParent);menu.dismiss:SetAllPoints(UIParent);menu.dismiss:SetFrameStrata("DIALOG");menu.dismiss:SetFrameLevel(179)
-  menu.dismiss:SetScript("OnClick",function() menu:Hide() end);menu.dismiss:Hide()
-  menu:HookScript("OnShow",function() menu.dismiss:Show() end);menu:HookScript("OnHide",function() menu.dismiss:Hide() end)
-  UISpecialFrames=UISpecialFrames or {};table.insert(UISpecialFrames,"GRM335LauncherMenu")
-  menu.title=menu:CreateFontString(nil,"OVERLAY");menu.title:SetPoint("TOPLEFT",10,-8);menu.title:SetSize(186,22);menu.title:SetJustifyH("LEFT");S:Font(menu.title,12,"gold")
-  menu.rows={}
-  for n=1,6 do
-   local row=CreateFrame("Button",nil,menu,"UIPanelButtonTemplate");menu.rows[n]=row
-   row.grmTextButton=true;row:SetSize(186,25);row:SetPoint("TOPLEFT",10,-34-(n-1)*28);S:Control(row)
-   row:SetScript("OnClick",function(b) local action=b.action;menu:Hide();if action then action() end end)
-  end
- end
- local menu=self.menu;local actions=self:Actions();menu.title:SetText(__m("GuildRosterManager"))
- local fontSize=tonumber(ElvUI[1].db and ElvUI[1].db.general and ElvUI[1].db.general.fontSize) or 11
- local rowHeight,headerHeight=math.max(25,fontSize+9),math.max(22,fontSize+9);local width=206
- for n,row in ipairs(menu.rows) do local action=actions[n];if action then row.action=action[3];row:SetText(T(action[1],action[2]));row:Show()
-  local font=row:GetFontString();if font and font.GetStringWidth then width=math.max(width,font:GetStringWidth()+40) end
- else row.action=nil;row:Hide() end end
- if menu.title.GetStringWidth then width=math.max(width,menu.title:GetStringWidth()+20) end
- menu.title:SetSize(width-20,headerHeight)
- for n,row in ipairs(menu.rows) do row:SetSize(width-20,rowHeight);row:ClearAllPoints();row:SetPoint("TOPLEFT",10,-headerHeight-12-(n-1)*(rowHeight+3)) end
- menu:SetSize(width,headerHeight+20+#actions*(rowHeight+3));menu:ClearAllPoints();menu:SetPoint("TOPRIGHT",self.button,"BOTTOMLEFT",-2,-2)
- menu:Show()
+ if self.menu then self.menu:Hide() end
+ return G.OpenOptions() -- Legacy caller compatibility; launchers never open menus.
 end
 function L:Tooltip()
  GameTooltip:SetOwner(self.button,"ANCHOR_LEFT");GameTooltip:SetText(__m("|cff76b8e7Mortoize's|r |cffd7b56dGuildRosterManager|r · v")..(G.Version or ""),unpack(S.gold))
  GameTooltip:AddLine(T("Left click: open / close","Bal kattintás: megnyitás / elrejtés"),.85,.85,.85)
- GameTooltip:AddLine(T("Right click: quick menu","Jobb kattintás: gyorsmenü"),.85,.85,.85)
+ GameTooltip:AddLine(T("Right click: settings","Jobb kattintás: beállítások"),.85,.85,.85)
  GameTooltip:AddLine(self:Docked() and T("Position is managed by the button dock.","A helyzetet a gombgyűjtő kezeli.") or T("Drag: move around the minimap","Húzás: mozgatás a minimap körül"),unpack(S.blue))
  GameTooltip:Show()
 end

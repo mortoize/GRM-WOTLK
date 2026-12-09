@@ -163,7 +163,7 @@ local BUTTON_HELP = {
     ["Capture mouseover"] = "Capture the guild member currently under the mouse. GearScore and inspected talent spec are read when available.",
     ["Capture target"] = "Capture the currently targeted guild member. GearScore and inspected talent spec are read when available.",
     ["Capture self"] = "Refresh your own class, spec, GearScore and known professions.",
-    ["Write Guild Note"] = "Queue the generated compact Guild Note for the selected character. Hold Shift while clicking to overwrite an unmanaged note.",
+    ["Write Guild Note"] = "Save the displayed generated Guild Note for this character. This explicit action replaces its current Public Note.",
     ["Write Alt Note"] = "Queue the mapped main name as this alt's Officer Note. Existing QDKP2 fields are preserved byte-for-byte; unsafe DKP notes are never overwritten.",
     ["Write all alts"] = "Queue mapped main-name Officer Notes for every alt in the selected person group while protecting GuildDKP and QDKP2 data.",
     ["Clear search"] = "Clear the roster search text and return to the first visible result.",
@@ -224,6 +224,10 @@ local function createButton(parent, text, width, height, x, y, callback, tooltip
     if callback then button:SetScript("OnClick", callback) end
     attachTooltip(button, text, tooltip)
     return button
+end
+
+local function publicNoteSaveTooltip()
+    return __m("Write Guild Note"),{__m("Save the displayed generated Guild Note for this character. This explicit action replaces its current Public Note.")}
 end
 
 local function registerSpecialFrame(frameName)
@@ -377,30 +381,78 @@ local function hideChoiceMenu()
     if menu and menu:IsShown() then menu:Hide() end
 end
 
+-- Popup surfaces are outside the main frame tree: style them explicitly and
+-- keep their opaque background above every child of the owning workspace.
+local function stylePopup(menu)
+    GRM335.Style:Frame(menu)
+    local color = ElvUI[1].media and ElvUI[1].media.backdropcolor or { 0.1, 0.1, 0.1 }
+    menu:SetBackdropColor(color[1], color[2], color[3], 1)
+end
+
+local function drawChoiceMenu(menu)
+    local rowHeight = math.max(24, (ElvUI[1].db.general.fontSize or 11) + 10)
+    local screenHeight = UIParent:GetHeight() - 24
+    local visible = math.min(#menu.rows, #menu.choices, math.max(1, math.floor((screenHeight - 8) / rowHeight)))
+    menu.visibleRows = visible
+    menu.offset = math.max(0, math.min(menu.offset or 0, #menu.choices - visible))
+    menu:SetHeight(math.max(30, visible * rowHeight + 8))
+    local scrolling = #menu.choices > visible
+    for index, row in ipairs(menu.rows) do
+        local item = index <= visible and menu.choices[index + menu.offset] or nil
+        row.item = item
+        if item then
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", menu, "TOPLEFT", 4, -4 - ((index - 1) * rowHeight))
+            row:SetPoint("TOPRIGHT", menu, "TOPRIGHT", scrolling and -24 or -4, -4 - ((index - 1) * rowHeight))
+            row:SetHeight(rowHeight)
+            GRM335.Style:Font(row.label)
+            row.label:SetText(tostring((item.hu and GRM335.Translate(item.label, item.hu)) or item.label or item.value or ""))
+            row:Show()
+        else row:Hide() end
+    end
+    menu.scrollBar:SetMinMaxValues(0, math.max(0, #menu.choices - visible))
+    menu.scrollBar:SetValue(menu.offset)
+    if scrolling then menu.scrollBar:Show() else menu.scrollBar:Hide() end
+    stylePopup(menu)
+end
+
 local function ensureChoiceMenu()
     if UI.frames.choiceMenu then return UI.frames.choiceMenu end
 
     local menu = CreateFrame("Frame", nextFrameName("ChoiceMenu"), UIParent)
     registerSpecialFrame(menu:GetName())
-    menu:SetFrameStrata("DIALOG")
+    menu:SetFrameStrata("FULLSCREEN_DIALOG")
     menu:SetFrameLevel(90)
     menu:SetToplevel(true)
     menu:SetClampedToScreen(true)
     menu:EnableMouse(true)
-    menu:SetBackdrop(THIN_BACKDROP)
-    menu:SetBackdropColor(0.025, 0.035, 0.055, 1)
-    menu:SetBackdropBorderColor(0.42, 0.58, 0.76, 1)
+    stylePopup(menu)
     menu.rows = {}
 
     local dismiss = CreateFrame("Button", nextFrameName("ChoiceDismiss"), UIParent)
     dismiss:SetAllPoints(UIParent)
-    dismiss:SetFrameStrata("DIALOG")
+    dismiss:SetFrameStrata("FULLSCREEN_DIALOG")
     dismiss:SetFrameLevel(80)
     dismiss:EnableMouse(true)
     dismiss:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     dismiss:SetScript("OnClick", function() menu:Hide() end)
     dismiss:Hide()
     menu.dismissFrame = dismiss
+    menu:EnableMouseWheel(true)
+    menu:SetScript("OnMouseWheel", function(self, delta)
+        self.offset = (self.offset or 0) - delta * 3
+        drawChoiceMenu(self)
+    end)
+    local bar = CreateFrame("Slider", nextFrameName("ChoiceScroll"), menu, "UIPanelScrollBarTemplate")
+    menu.scrollBar = bar
+    bar:SetPoint("TOPRIGHT", menu, "TOPRIGHT", -6, -18)
+    bar:SetPoint("BOTTOMRIGHT", menu, "BOTTOMRIGHT", -6, 18)
+    bar:SetValueStep(1)
+    bar:SetScript("OnValueChanged", function(_, value)
+        local offset = math.floor(value + 0.5)
+        if offset ~= menu.offset then menu.offset = offset; drawChoiceMenu(menu) end
+    end)
+    GRM335.Style:Control(bar)
 
     for index = 1, 14 do
         local row = CreateFrame("Button", nil, menu)
@@ -409,14 +461,17 @@ local function ensureChoiceMenu()
         row:SetPoint("TOPRIGHT", menu, "TOPRIGHT", -4, -4 - ((index - 1) * 22))
         row.highlight = row:CreateTexture(nil, "BACKGROUND")
         row.highlight:SetAllPoints(row)
-        row.highlight:SetTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
-        row.highlight:SetBlendMode("ADD")
+        row.highlight:SetTexture(unpack(GRM335.Style.blue))
+        row.highlight:SetBlendMode("BLEND")
         row.highlight:SetAlpha(0)
         row.label = createText(row, "", nil, "LEFT", row, "LEFT", 7, 0)
         row.label:SetPoint("RIGHT", row, "RIGHT", -7, 0)
         row.label:SetWordWrap(false)
-        row:SetScript("OnEnter", function(self) self.highlight:SetAlpha(0.28) end)
-        row:SetScript("OnLeave", function(self) self.highlight:SetAlpha(0) end)
+        row:SetScript("OnEnter", function(self)
+            self.highlight:SetAlpha(0.28)
+            showTooltip(self, self.label:GetText(), {})
+        end)
+        row:SetScript("OnLeave", function(self) self.highlight:SetAlpha(0); hideTooltip() end)
         row:SetScript("OnClick", function(self)
             local owner = menu.owner
             local callback = menu.onSelect
@@ -439,6 +494,8 @@ local function ensureChoiceMenu()
         if self.dismissFrame then self.dismissFrame:Hide() end
         self.owner = nil
         self.onSelect = nil
+        self.choices = nil
+        hideTooltip()
         for index = 1, #self.rows do self.rows[index]:Hide() end
     end)
     menu:Hide()
@@ -461,24 +518,20 @@ local function createChoiceDropdown(parent, width, height, x, y, choicesProvider
         if menu:IsShown() and menu.owner == self then menu:Hide(); return end
         if menu:IsShown() then menu:Hide() end
         local choices = type(choicesProvider) == "function" and choicesProvider() or choicesProvider or {}
-        local visible = math.min(#choices, #menu.rows)
-        menu:SetWidth(math.max(tonumber(self:GetWidth()) or 140, 180))
-        menu:SetHeight(math.max(30, visible * 22 + 8))
+        menu.choices = choices
+        menu.offset = 0
+        local width = math.max(tonumber(self:GetWidth()) or 140, 180)
+        for _, item in ipairs(choices) do
+            local label = menu.rows[1].label
+            label:SetText(tostring((item.hu and GRM335.Translate(item.label, item.hu)) or item.label or item.value or ""))
+            width = math.max(width, label:GetStringWidth() + 46)
+        end
+        menu:SetWidth(math.min(width, UIParent:GetWidth() - 24))
         menu:ClearAllPoints()
         menu:SetPoint("TOPLEFT", self, "BOTTOMLEFT", 0, -2)
         menu.owner = self
         menu.onSelect = onSelect
-        for index = 1, #menu.rows do
-            local row = menu.rows[index]
-            local item = choices[index]
-            row.item = item
-            if item then
-                row.label:SetText(tostring((item.hu and GRM335.Translate(item.label,item.hu)) or item.label or item.value or ""))
-                row:Show()
-            else
-                row:Hide()
-            end
-        end
+        drawChoiceMenu(menu)
         menu:Show()
     end)
     button:SetGRMValue("", "Unknown")
@@ -2305,8 +2358,7 @@ local function createRosterTab(content)
 
     local function queueSelectedPublicNote()
         if not UI.selectedCharacterKey then setStatus(__m("Select a character first")); return end
-        local force = IsShiftKeyDown and IsShiftKeyDown()
-        local ok, err = Profile.QueuePublicNote(UI.selectedCharacterKey, force)
+        local ok, err = Profile.QueueExplicitPublicNote(UI.selectedCharacterKey)
         setStatus(ok and (__m("Guild Note queued for ") .. characterDisplay(UI.selectedCharacterKey)) or tostring(err))
     end
     local function queueSelectedAltNote()
@@ -2321,7 +2373,7 @@ local function createRosterTab(content)
     end
 
     UI.frames.profileWritePublic = createButton(notePanel, __m("Write Guild Note"), 124, 24, 10, -304,
-        queueSelectedPublicNote)
+        queueSelectedPublicNote,publicNoteSaveTooltip)
     UI.frames.profileWriteAlt = createButton(notePanel, __m("Write Alt Note"), 104, 24, 138, -304,
         queueSelectedAltNote)
     UI.frames.profileWriteAllAlts = createButton(notePanel, __m("Write all alts"), 124, 24, 10, -336,
@@ -2784,7 +2836,7 @@ local function ensureCharacterMenu()
     local menu = CreateFrame("Frame", "GRM335CharacterMenu", UIParent)
     registerSpecialFrame("GRM335CharacterMenu")
     menu:SetSize(292, 380)
-    menu:SetFrameStrata("DIALOG")
+    menu:SetFrameStrata("FULLSCREEN_DIALOG")
     menu:SetFrameLevel(60)
     menu:SetToplevel(true)
 
@@ -2793,7 +2845,7 @@ local function ensureCharacterMenu()
     -- The layer sits below the menu, so menu rows remain clickable.
     local dismiss = CreateFrame("Button", "GRM335CharacterMenuDismiss", UIParent)
     dismiss:SetAllPoints(UIParent)
-    dismiss:SetFrameStrata("DIALOG")
+    dismiss:SetFrameStrata("FULLSCREEN_DIALOG")
     dismiss:SetFrameLevel(50)
     dismiss:EnableMouse(true)
     dismiss:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -2808,8 +2860,7 @@ local function ensureCharacterMenu()
     menu.dismissFrame = dismiss
     menu:SetClampedToScreen(true)
     menu:EnableMouse(true)
-    menu:SetBackdrop(BACKDROP)
-    menu:SetBackdropColor(0.025, 0.035, 0.055, 1)
+    stylePopup(menu)
     menu:SetScript("OnShow", function(self)
         if self.dismissFrame then
             self.dismissFrame:Show()
@@ -2826,21 +2877,36 @@ local function ensureCharacterMenu()
     end)
     menu.title = createText(menu, __m("Character actions"), 14, "TOPLEFT", menu, "TOPLEFT", 14, -14)
     menu.subtitle = createText(menu, "", nil, "TOPLEFT", menu, "TOPLEFT", 14, -36)
-    menu.subtitle:SetWidth(262)
+    menu.title:SetPoint("TOPRIGHT", menu, "TOPRIGHT", -14, -14)
+    menu.title:SetWordWrap(false)
+    menu.subtitle:SetPoint("TOPRIGHT", menu, "TOPRIGHT", -14, -36)
+    menu.subtitle:SetWordWrap(false)
     menu.subtitle:SetTextColor(0.65, 0.7, 0.78)
+    menu.scroll = CreateFrame("ScrollFrame", nil, menu)
+    menu.content = CreateFrame("Frame", nil, menu.scroll)
+    menu.scroll:SetScrollChild(menu.content)
+    menu.scroll:EnableMouseWheel(true)
+    menu.scroll:SetScript("OnMouseWheel", function(_, delta)
+        menu.scrollBar:SetValue(menu.scrollBar:GetValue() - delta * menu.rowHeight * 3)
+    end)
+    menu.scrollBar = CreateFrame("Slider", "GRM335CharacterMenuScrollBar", menu, "UIPanelScrollBarTemplate")
+    menu.scrollBar:SetValueStep(1)
+    menu.scrollBar:SetScript("OnValueChanged", function(_, value) menu.scroll:SetVerticalScroll(value) end)
+    GRM335.Style:Control(menu.scrollBar)
     menu.rows = {}
     for index = 1, 14 do
-        local row = CreateFrame("Button", nil, menu)
+        local row = CreateFrame("Button", nil, menu.content)
         row:SetHeight(22)
         row:SetPoint("TOPLEFT", menu, "TOPLEFT", 10, -58 - ((index - 1) * 22))
         row:SetPoint("TOPRIGHT", menu, "TOPRIGHT", -10, -58 - ((index - 1) * 22))
         row.highlight = row:CreateTexture(nil, "BACKGROUND")
         row.highlight:SetAllPoints(row)
-        row.highlight:SetTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
-        row.highlight:SetBlendMode("ADD")
+        row.highlight:SetTexture(unpack(GRM335.Style.blue))
+        row.highlight:SetBlendMode("BLEND")
         row.highlight:SetAlpha(0)
         row.label = createText(row, "", nil, "LEFT", row, "LEFT", 7, 0)
         row.label:SetPoint("RIGHT", row, "RIGHT", -7, 0)
+        row.label:SetWordWrap(false)
         row:SetScript("OnEnter", function(self)
             if self.enabled then self.highlight:SetAlpha(0.24) end
             local lines = {}
@@ -2866,6 +2932,45 @@ local function ensureCharacterMenu()
     return menu
 end
 
+local function layoutCharacterMenu(menu)
+    local fontSize = ElvUI[1].db.general.fontSize or 11
+    local rowHeight, headerHeight = math.max(24, fontSize + 12), math.max(58, fontSize * 2 + 28)
+    local width = 320
+    GRM335.Style:Font(menu.title, 14, "gold")
+    GRM335.Style:Font(menu.subtitle, nil, "muted")
+    for _, row in ipairs(menu.rows) do
+        GRM335.Style:Font(row.label)
+        row.label:SetTextColor(row.enabled and 0.92 or 0.48, row.enabled and 0.92 or 0.5, row.enabled and 0.92 or 0.54)
+        width = math.max(width, row.label:GetStringWidth() + 48)
+    end
+    width = math.min(width, UIParent:GetWidth() - 24)
+    local bodyHeight = #menu.rows * rowHeight
+    local height = math.min(headerHeight + bodyHeight + 12, UIParent:GetHeight() - 24)
+    local viewportHeight = math.max(1, height - headerHeight - 12)
+    local scrolling = bodyHeight > viewportHeight
+    menu.rowHeight = rowHeight
+    menu:SetSize(width, height)
+    menu.title:ClearAllPoints(); menu.title:SetPoint("TOPLEFT", menu, "TOPLEFT", 14, -10); menu.title:SetPoint("TOPRIGHT", menu, "TOPRIGHT", -14, -10)
+    menu.subtitle:ClearAllPoints(); menu.subtitle:SetPoint("TOPLEFT", menu, "TOPLEFT", 14, -fontSize-23); menu.subtitle:SetPoint("TOPRIGHT", menu, "TOPRIGHT", -14, -fontSize-23)
+    menu.scroll:ClearAllPoints()
+    menu.scroll:SetPoint("TOPLEFT", menu, "TOPLEFT", 10, -headerHeight)
+    menu.scroll:SetPoint("BOTTOMRIGHT", menu, "BOTTOMRIGHT", scrolling and -28 or -10, 12)
+    menu.content:SetSize(width - (scrolling and 38 or 20), bodyHeight)
+    menu.scrollBar:ClearAllPoints()
+    menu.scrollBar:SetPoint("TOPRIGHT", menu, "TOPRIGHT", -7, -headerHeight-16)
+    menu.scrollBar:SetPoint("BOTTOMRIGHT", menu, "BOTTOMRIGHT", -7, 28)
+    menu.scrollBar:SetMinMaxValues(0, math.max(0, bodyHeight - viewportHeight))
+    menu.scrollBar:SetValue(0)
+    if scrolling then menu.scrollBar:Show() else menu.scrollBar:Hide() end
+    for index, row in ipairs(menu.rows) do
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", menu.content, "TOPLEFT", 0, -(index-1)*rowHeight)
+        row:SetPoint("TOPRIGHT", menu.content, "TOPRIGHT", 0, -(index-1)*rowHeight)
+        row:SetHeight(rowHeight)
+    end
+    stylePopup(menu)
+end
+
 local function configureCharacterMenuRow(row, label, enabled, callback, help, disabledReason)
     row.label:SetText(label or "")
     row.enabled = enabled == true
@@ -2873,6 +2978,7 @@ local function configureCharacterMenuRow(row, label, enabled, callback, help, di
     row.help = help
     row.disabledReason = disabledReason
     row.label:SetTextColor(row.enabled and 0.92 or 0.48, row.enabled and 0.92 or 0.5, row.enabled and 0.92 or 0.54)
+    row.highlight:SetAlpha(0)
     row:Show()
 end
 
@@ -2951,9 +3057,9 @@ openCharacterMenu = function(anchor, characterKey)
     local isGuildMember = record.status == "member"
     configureCharacterMenuRow(rows[10], __m("Write generated Guild Note"),
         isGuildMember and profile ~= nil and profile.publicPreview ~= "" and integration.canEditPublicNote == true, function()
-        local ok, err = Profile.QueuePublicNote(key, IsShiftKeyDown and IsShiftKeyDown())
+        local ok, err = Profile.QueueExplicitPublicNote(key)
         setStatus(ok and (__m("Guild Note queued for ") .. record.name) or tostring(err))
-    end, "Queue this character's generated Spec, GS (Prof1, Prof2) Guild Note. Missing profile components are omitted. Hold Shift to force this one public-note write.",
+    end, __m("Save the displayed generated Guild Note for this character. This explicit action replaces its current Public Note."),
         not isGuildMember and "External characters have no row in this guild's Blizzard roster."
             or (profile and profile.publicPreview == "" and tostring(profile.publicError or "No profile component is available.")
                 or (profile and "You cannot edit Guild Notes with the current guild permissions." or "No captured/profile note data is available.")))
@@ -2977,6 +3083,7 @@ openCharacterMenu = function(anchor, characterKey)
         GRM335.GuildProfiles:OpenLinkWindow(record.name)
     end, GRM335.Translate("Request this online guild character's native profession link.","Az online guildkarakter natív szakmalinkjének kérése."))
 
+    layoutCharacterMenu(menu)
     menu:ClearAllPoints()
     if anchor then menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -3)
     else menu:SetPoint("CENTER", UIParent, "CENTER", 0, 0) end
