@@ -135,7 +135,62 @@ function M.ReadGroup(class, inspect, group)
 end
 
 -- <summary>Read neutral build slots without assigning the active build to slot one.</summary>
-function M.ReadBuilds(class, inspect)
+local function nativeSelfSample(class,active,record)
+    if type(record)~="table" or record.class~=class or record.activeGroup~=active
+        or record.talentsComplete~=true or type(record.ranks)~="string" or #record.ranks>4096 then return end
+    local witness=record.selfNativeBuild
+    if type(witness)~="table" or witness.version~=1 or witness.class~=class or witness.activeGroup~=active
+        or type(witness.ranks)~="table" or type(witness.signature)~="string" or #witness.signature>4096 then return end
+    -- Check the entire positive encoding, not only fragments accepted by gmatch.
+    local positive,encoded={{},{},{}},{}
+    for tab,tier,column,rank in record.ranks:gmatch(";(%d+):(%d+):(%d+):(%d+);") do
+        local text=tab..":"..tier..":"..column..":"..rank
+        tab,tier,column,rank=tonumber(tab),tonumber(tier),tonumber(column),tonumber(rank)
+        if tab<1 or tab>3 or tier<1 or tier>11 or column<1 or column>4 or rank<1 or rank>5 then return end
+        if text~=tab..":"..tier..":"..column..":"..rank then return end
+        local key=tier..":"..column
+        if positive[tab][key] then return end
+        positive[tab][key]=rank;encoded[#encoded+1]=text
+    end
+    if record.ranks~=";"..table.concat(encoded,";;")..";" then return end
+    local counts,histograms,owned={},{},{{},{},{}}
+    for tab=1,3 do
+        if type(witness.ranks[tab])~="table" then return end
+        local count,sum,histogram=0,0,{}
+        for coordinate,rank in pairs(witness.ranks[tab]) do
+            if type(coordinate)~="string" or type(rank)~="number" or rank~=math.floor(rank) or rank<0 or rank>5 then return end
+            local tier,column=coordinate:match("^(%d+):(%d+)$")
+            tier,column=tonumber(tier),tonumber(column)
+            if not tier or tier<1 or tier>11 or column<1 or column>4 or coordinate~=tier..":"..column then return end
+            if (positive[tab][coordinate] or 0)~=rank then return end
+            owned[tab][coordinate]=rank;count=count+1;sum=sum+rank
+            histogram[rank]=(histogram[rank] or 0)+1
+        end
+        for coordinate,rank in pairs(positive[tab]) do if owned[tab][coordinate]~=rank then return end end
+        if count<1 or count>44 or type(record.points)~="table" or record.points[tab]~=sum then return end
+        counts[tab],histograms[tab]=count,histogram
+    end
+    -- ABI1 attests ordinal-to-coordinate mapping. Check the native index sequence
+    -- and each tree's rank multiset without assuming a coordinate sort order.
+    local parts={};local tab,index=1,0
+    for tree,talent,rank in witness.signature:gmatch("(%d+):(%d+):(%d+)") do
+        local part=tree..":"..talent..":"..rank
+        tree,talent,rank=tonumber(tree),tonumber(talent),tonumber(rank)
+        if part~=tree..":"..talent..":"..rank then return end
+        if index==counts[tab] then tab,index=tab+1,0 end
+        if tree~=tab or talent~=index+1 or not histograms[tab] or not histograms[tab][rank]
+            or histograms[tab][rank]<1 then return end
+        histograms[tab][rank]=histograms[tab][rank]-1;index=index+1;parts[#parts+1]=part
+    end
+    if tab~=3 or index~=counts[3] or witness.signature~=table.concat(parts,";") then return end
+    local shared=M.ReadSharedBuilds(record)
+    local sample=shared and shared.samples[active]
+    if not sample then return end
+    sample.ranks=owned;sample.signature=witness.signature
+    return sample
+end
+
+function M.ReadBuilds(class, inspect, selfRecord)
     local countOk,count=pcall(GetNumTalentGroups,inspect==true)
     local activeOk,active=pcall(GetActiveTalentGroup,inspect==true)
     count,active=tonumber(count),tonumber(active)
@@ -144,14 +199,15 @@ function M.ReadBuilds(class, inspect)
     count=U.Clamp(math.floor(tonumber(count) or 1),1,2)
     active=U.Clamp(math.floor(tonumber(active) or 1),1,count)
     local builds={count=count,active=active,groups={},samples={},complete=valid==true}
+    local prepared=valid and not inspect and nativeSelfSample(class,active,selfRecord)
     for group=1,count do
-        local sample=M.ReadGroup(class,inspect,group)
+        local sample=group==active and prepared or M.ReadGroup(class,inspect,group)
         builds.groups[group]=sample.index
         builds.samples[group]=sample
         builds.complete=builds.complete and sample.complete
     end
     builds.complete=builds.complete and builds.samples[active].complete
-    return builds
+    return builds,prepared~=nil and prepared~=false
 end
 
 -- <summary>Consume the observed active build, never another unit's global inspect talents.

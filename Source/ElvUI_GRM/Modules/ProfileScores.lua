@@ -134,7 +134,7 @@ function P.FormatStoredGLS(metric)
 end
 
 -- Consume the shared GS; never call external GearScore globals or rescore gear here.
-function P.ReadNativeGearScore(name,unit)
+local function readNativeGearScore(name,unit)
     local I,lens=E.InspectData,E.GearLens
     if not I or not lens then return 0,0,"unavailable" end
     local record=I:GetCharacter(unit)
@@ -159,5 +159,23 @@ function P.ReadNativeGearScore(name,unit)
         if not level then return 0,0,"pending" end
         levels=levels+(quality==7 and 0 or level);count=count+1
     end end
-    return metric.value,count>0 and math.floor(levels/count) or 0,"GearLens GS"
+    return metric.value,count>0 and math.floor(levels/count) or 0,"GearLens GS",record
+end
+
+-- Preserve the public three-value contract and overrides. The automatic route
+-- retains this same preflight input without another metric/fingerprint pass.
+function P.ReadNativeGearScore(name,unit)
+    local score,level,source=readNativeGearScore(name,unit)
+    return score,level,source
+end
+local nativeReader=P.ReadNativeGearScore
+if P.InstallNativeScoreInput then
+    P.InstallNativeScoreInput(function(name,unit)
+        if P.ReadNativeGearScore==nativeReader then
+            local score,level,source,record=readNativeGearScore(name,unit)
+            if P.ReadNativeGearScore==nativeReader then return score,level,source,record end
+        end
+        local score,level,source=P.ReadNativeGearScore(name,unit)
+        return score,level,source
+    end,P.AddGearLensObservation)
 end

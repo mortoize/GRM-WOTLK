@@ -128,8 +128,8 @@ function P:ImportLocal(preview)
 end
 local function bankView(record) local view={};for k,v in pairs(record) do view[k]=v end;return view end
 local oldGuilds=P.Guilds
-function P:Guilds(filters,includeDeleted)
- local list=oldGuilds(self,filters,includeDeleted);local seen={};for index,c in ipairs(list) do
+function P:Guilds(filters,includeDeleted,scopes)
+ local list=oldGuilds(self,filters,includeDeleted,scopes);local seen={};for index,c in ipairs(list) do
   seen[c.key]=true;local imported=(self:DB().importedGuilds or {})[c.key]
   if imported and importDecision(c.data,imported.data,true) then local copy=bankView(imported);copy.key=c.key;copy.faction=copy.data.faction;list[index]=copy end
  end

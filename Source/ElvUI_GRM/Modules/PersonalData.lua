@@ -26,6 +26,7 @@ function P:Call(method,...)
  local function pack(...) return {n=select("#",...),...} end
  local result=pack(pcall(ds[method],ds,...))
  if result[1] then return unpack(result,2,result.n) end
+ self.callFailures=(self.callFailures or 0)+1
 end
 function P:Module(name)
  local modules=self:Call("GetModules")
@@ -36,8 +37,17 @@ function P:Source(name,character)
  if not m or type(m.Characters)~="table" or not character then return end
  return rawget(m.Characters,character.key)
 end
+local registryDataDomains={Containers=true,Inventory=true,Stats=true,Achievements=true,Quests=true}
 function P:Invalidate(key,metadataOnly,domain)
- self.dirty=true;self.revision=self.revision+1
+ local c=key and key~="guilds" and self.byKey and self.byKey[key]
+ local scoped=c and registryDataDomains[domain]
+ if scoped then
+  local d=db()
+  scoped=self.registryProvider==_G.DataStore and self.registryDB==d and self.registryCharacters==d.characters
+   and d.characters[key]==c and not d.deleted[key] and self:Ownership(c)~=nil
+ end
+ if not scoped then self.dirty=true end
+ self.revision=self.revision+1
  G.Emit("PERSONAL_UPDATED",self.revision,key,metadataOnly,domain or "All")
 end
 -- DataStore core keys can be auto-created by lookups of inspected/guild characters.
@@ -60,11 +70,20 @@ local function rememberOwnership(c,kind)
 end
 function P:Refresh()
  if not self.dirty then return self.records end
+ local revision,provider,failures=self.revision,_G.DataStore,self.callFailures or 0
  local d=db();local found={}
- local accounts=self:Call("GetAccounts") or {}
+ local incomplete=false
+ local function values(method,...)
+  local result=self:Call(method,...)
+  if type(result)=="table" then return result end
+  if type(provider)=="table" then incomplete=true end
+  return {}
+ end
+ if type(provider)=="table" and type(self:Call("GetModules"))~="table" then incomplete=true end
+ local accounts=values("GetAccounts")
  for account in pairs(accounts) do
-  for realm in pairs(self:Call("GetRealms",account) or {}) do
-   for name,key in pairs(self:Call("GetCharacters",realm,account) or {}) do
+  for realm in pairs(values("GetRealms",account)) do
+   for name,key in pairs(values("GetCharacters",realm,account)) do
     if type(key)=="string" and not d.deleted[key] then
      local c=d.characters[key] or d.unverifiedCharacters[key] or {key=key,name=name,realm=realm,account=account}
      c.key=key;c.name=name;c.realm=realm;c.account=account
@@ -93,7 +112,8 @@ function P:Refresh()
  self.records={};self.byKey=found
  for _,c in pairs(found) do self.records[#self.records+1]=c end
  table.sort(self.records,function(a,b) if a.realm~=b.realm then return a.realm<b.realm end return a.name<b.name end)
- self.dirty=false
+ self.registryProvider=provider;self.registryDB=d;self.registryCharacters=d.characters
+ self.dirty=incomplete or self.revision~=revision or _G.DataStore~=provider or (self.callFailures or 0)~=failures
  return self.records
 end
 function P:Get(key) self:Refresh();return self.byKey[key] end
@@ -232,6 +252,7 @@ local frame=CreateFrame("Frame")
 P.eventFrame=frame
 for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","PLAYER_ENTERING_WORLD","PLAYER_GUILD_UPDATE","PLAYER_ALIVE","PLAYER_LEVEL_UP","TIME_PLAYED_MSG","BAG_UPDATE","PLAYER_EQUIPMENT_CHANGED","PLAYER_MONEY","PLAYER_XP_UPDATE","PLAYER_TALENT_UPDATE","SPELLS_CHANGED","LEARNED_SPELL_IN_TAB","SKILL_LINES_CHANGED","UPDATE_FACTION","CHAT_MSG_COMBAT_FACTION_CHANGE","MAIL_CLOSED","TRADE_SKILL_CLOSE","CURRENCY_DISPLAY_UPDATE","ACHIEVEMENT_EARNED","COMPANION_UPDATE","UPDATE_INSTANCE_INFO","FRIENDLIST_UPDATE","CALENDAR_UPDATE_EVENT_LIST","QUEST_LOG_UPDATE","QUEST_QUERY_COMPLETE","AUCTION_OWNED_LIST_UPDATE","AUCTION_BIDDER_LIST_UPDATE","AUCTION_HOUSE_CLOSED","GUILDBANKFRAME_OPENED","GUILDBANKBAGSLOTS_CHANGED","GUILDBANK_UPDATE_MONEY"}) do pcall(frame.RegisterEvent,frame,event) end
 frame:SetScript("OnEvent",function(_,event,arg)
+ local revision=P.revision
  if event=="ADDON_LOADED" then
   if arg=="ElvUI_GRM" or arg=="ElvUI_CarboniteRevisited" or arg=="Altoholic" or tostring(arg):match("^DataStore") then P:ApplyLocalMode();P:Invalidate() end
  elseif event=="PLAYER_LOGIN" then P:Login();P:ApplyLocalMode()
@@ -243,5 +264,5 @@ frame:SetScript("OnEvent",function(_,event,arg)
   if event=="PLAYER_GUILD_UPDATE" or event=="PLAYER_ALIVE" then P:CaptureGuild(event=="PLAYER_GUILD_UPDATE") end
    P:CaptureExtra(event)
  end
- P.dirty=true
+ if P.revision==revision then P.dirty=true end
 end)

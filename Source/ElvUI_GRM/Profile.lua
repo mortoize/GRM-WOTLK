@@ -8,6 +8,46 @@ GRM335.Profile = Profile
 Profile.sharedObservationApiVersion = 1
 GRM335.Modules.Profile = true
 
+local automaticSelfContext,readNativeScoreInput,nativeLensObservation
+local playerEventSerial=0
+-- Construction-only handshake; no public prepared-input switch survives load.
+function Profile.InstallNativeScoreInput(reader,observation)
+    readNativeScoreInput=reader
+    nativeLensObservation=observation
+    Profile.InstallNativeScoreInput=nil
+end
+local function finite(value)
+    return type(value)=="number" and value==value and value>-math.huge and value<math.huge
+end
+local function pack(...)return {n=select('#',...),...}end
+local function captureInScope(marker,options)
+    local previous=automaticSelfContext
+    automaticSelfContext=marker and {marker=marker,options=options} or nil
+    local result=pack(pcall(Profile.CaptureUnit,"player",options))
+    automaticSelfContext=previous
+    if not result[1] then error(result[2],0) end
+    return unpack(result,2,result.n)
+end
+local function markerCurrent(marker,record)
+    local I=ElvUI[1].InspectData
+    if not marker or marker.serial~=playerEventSerial or I~=marker.owner
+        or I.selfNativeBuildVersion~=1 or I.GetCharacter~=marker.reader
+        or GRM335.State.guildKey~=marker.guild or GRM335.State.contextGeneration~=marker.generation
+        or UnitGUID("player")~=marker.guid or select(2,UnitClass("player"))~=marker.class then return false end
+    local now,stamp=GetTime(),Util.Now()
+    if not finite(now) or not finite(stamp) or now<marker.started or now-marker.started>30 or stamp<marker.stamp then return false end
+    local ok,current,state=pcall(I.GetCharacter,I,"player")
+    if not ok or current~=record or state~="U" or type(record)~="table" or record.guid~=marker.guid
+        or record.class~=marker.class or record.gearComplete~=true or record.talentsComplete~=true
+        or not finite(record.revision) or record.revision~=math.floor(record.revision) or record.revision<=marker.revision
+        or not finite(record.stamp) or record.stamp>stamp or record.stamp<marker.stamp or stamp-record.stamp>30 then return false end
+    return marker.serial==playerEventSerial and I==ElvUI[1].InspectData
+        and I.GetCharacter==marker.reader and I.selfNativeBuildVersion==1
+        and UnitGUID("player")==marker.guid and select(2,UnitClass("player"))==marker.class
+        and GRM335.State.guildKey==marker.guild
+        and GRM335.State.contextGeneration==marker.generation
+end
+
 -- Observations remain local until the protocol-2 allowlisted profile publisher
 -- accepts them. Raw profile tables and native Officer Notes are never serialized.
 Profile.pendingInspect = nil
@@ -341,8 +381,8 @@ local function resolveProfessions(characterKey, unit, record)
 end
 
 -- <summary>Read complete class-specific talent signatures for both neutral build slots.</summary>
-local function readTalentBuilds(inspect, classFile)
-    return GRM335.SpecModel.ReadBuilds(classFile, inspect)
+local function readTalentBuilds(inspect, classFile, selfRecord)
+    return GRM335.SpecModel.ReadBuilds(classFile, inspect, selfRecord)
 end
 
 local function mergePatch(target, source)
@@ -1909,7 +1949,13 @@ function Profile.CaptureUnit(unit, options)
     local className, classFile = UnitClass(unit)
     className = tostring(className or record.class or "")
     classFile = string.upper(tostring(classFile or record.classFile or ""))
-    local gearScore, averageItemLevel, source = gearScoreForUnit(name, unit)
+    local scope=automaticSelfContext
+    local marker=unit=="player" and not options.manual and not options.refresh and scope
+        and scope.options==options and scope.marker or nil
+    local gearScore,averageItemLevel,source,selfRecord
+    if marker and readNativeScoreInput then
+        gearScore,averageItemLevel,source,selfRecord=readNativeScoreInput(name,unit)
+    else gearScore,averageItemLevel,source=gearScoreForUnit(name,unit) end
     local profession1, profession2, professionSource = resolveProfessions(key, unit, record)
     local currentProfile = Profile.GetProfile(key)
 
@@ -1938,10 +1984,18 @@ function Profile.CaptureUnit(unit, options)
 
     local inspectRequested = false
     if unit == "player" then
-        local builds=readTalentBuilds(false,classFile)
+        local prepared=gearScore and gearScore>0 and selfRecord and Profile.AddGearLensObservation==nativeLensObservation
+            and markerCurrent(marker,selfRecord) and selfRecord or nil
+        local builds,reused=readTalentBuilds(false,classFile,prepared)
         mergePatch(patch, detectedBuildPatch(currentProfile,classFile,builds,gearScore,averageItemLevel,source))
-        local gear=GRM335.ObservationGate.ReadGear(unit)
+        local gear=GRM335.ObservationGate.ReadGear(unit,reused and selfRecord or nil)
         Profile.AddGearLensObservation(patch,currentProfile,unit,classFile,builds,gear)
+        local glsField=builds.active==2 and "offGearLensScore" or "gearLensScore"
+        if reused and (not markerCurrent(marker,selfRecord) or Profile.AddGearLensObservation~=nativeLensObservation
+            or type(patch[glsField])~="number" or patch[glsField]<=0) then
+            local fallback=Util.DeepCopy(options);fallback.refresh=true
+            return captureInScope(nil,fallback)
+        end
         local profile,reason=GRM335.ObservationGate.Observe(key,unit,classFile,builds,
             gear,gearScore,averageItemLevel,patch,source,options)
         Profile.metrics.captureSuccess=Profile.metrics.captureSuccess+1
@@ -2152,14 +2206,32 @@ function Profile.OnTargetChanged()
 end
 
 function Profile.OnPlayerProfileChanged(event)
-    if event == "PLAYER_TALENT_UPDATE" or event == "ACTIVE_TALENT_GROUP_CHANGED" or event == "PLAYER_EQUIPMENT_CHANGED" then
+    playerEventSerial=playerEventSerial+1
+    local serial=playerEventSerial
+    local relevant=event == "PLAYER_TALENT_UPDATE" or event == "ACTIVE_TALENT_GROUP_CHANGED" or event == "PLAYER_EQUIPMENT_CHANGED"
+    if relevant then
         local key=Roster.ResolveCharacterKey(UnitName("player"))
         if key then Profile.CancelAutomaticWrite(key) end
     end
     if Profile.playerCaptureHandle then Profile.playerCaptureHandle:Cancel() end
+    local marker
+    local I=ElvUI[1].InspectData
+    if relevant and I and I.selfNativeBuildVersion==1 and type(I.GetCharacter)=="function" then
+        local reader=I.GetCharacter
+        local ok,record,state=pcall(reader,I,"player")
+        local now,stamp=GetTime(),Util.Now()
+        local guid,class=UnitGUID("player"),select(2,UnitClass("player"))
+        if ok and state=="U" and type(record)=="table" and record.guid==guid and record.class==class
+            and finite(record.revision) and record.revision>0 and record.revision==math.floor(record.revision)
+            and finite(now) and finite(stamp) and I==ElvUI[1].InspectData and I.GetCharacter==reader then
+            marker={owner=I,reader=reader,revision=record.revision,guid=guid,class=class,started=now,stamp=stamp,
+                guild=GRM335.State.guildKey,generation=GRM335.State.contextGeneration,serial=serial}
+        end
+    end
+    if serial~=playerEventSerial then return end
     Profile.playerCaptureHandle = Util.After(0.45, function()
         Profile.playerCaptureHandle = nil
-        if UnitExists("player") then Profile.CaptureUnit("player", { manual = false }) end
+        if serial==playerEventSerial and UnitExists("player") then captureInScope(marker,{manual=false}) end
     end)
 end
 

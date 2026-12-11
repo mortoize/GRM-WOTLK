@@ -20,19 +20,22 @@ function P:GuildName(c)
 end
 function P:ActiveGuildKeys()
  self:Refresh()
- if self.activeGuildRevision==self.revision and self.activeGuildKeys then return self.activeGuildKeys end
- local keys={}
+ if self.activeGuildRevision==self.revision and self.activeGuildKeys and self.activeGuildScopes then return self.activeGuildKeys end
+ local keys,scopes={},{}
  for _,c in ipairs(self.records) do
-  local name,confirmed=self:GuildName(c);if name and confirmed then keys[self:Key(name,c.realm,c.account)]=true end
+  local name,confirmed=self:GuildName(c);if name and confirmed then
+   keys[self:Key(name,c.realm,c.account)]=true
+   scopes[c.account]=scopes[c.account] or {};scopes[c.account][c.realm]=true
+  end
  end
- self.activeGuildKeys=keys;self.activeGuildRevision=self.revision;return keys
+ self.activeGuildKeys=keys;self.activeGuildScopes=scopes;self.activeGuildRevision=self.revision;return keys
 end
-function P:Guilds(filters,includeDeleted)
+function P:Guilds(filters,includeDeleted,scopes)
  local out,seen={},{};local module=self:Module("Containers")
- local accounts=self:Call("GetAccounts") or {Default=true}
+ local accounts=scopes or self:Call("GetAccounts") or {Default=true}
  for account in pairs(accounts) do
-  local realms=self:Call("GetRealms",account) or {}
-  if account=="Default" then realms[GetRealmName()]=true end
+  local realms=scopes and scopes[account] or self:Call("GetRealms",account) or {}
+  if not scopes and account=="Default" then realms[GetRealmName()]=true end
   for realm in pairs(realms) do
    for name,key in pairs(self:Call("GetGuilds",realm,account) or {}) do
     if type(key)=="string" and not seen[key] then
@@ -46,6 +49,11 @@ function P:Guilds(filters,includeDeleted)
   end
  end
  table.sort(out,function(a,b) return a.key<b.key end);return out
+end
+-- The index needs only represented guilds; keep each producer bank read fresh.
+function P:IndexGuilds()
+ self:ActiveGuildKeys()
+ return self:Guilds(nil,false,self.activeGuildScopes)
 end
 function P:ExcludeGuild(key,value)
  local d=self:DB();d.excludedGuilds=d.excludedGuilds or {};d.excludedGuilds[key]=value and true or nil

@@ -1334,7 +1334,9 @@
   "runtime_contracts": {
     "InspectData": {
       "api": 3,
-      "metricPipeline": 1
+      "metricPipeline": 1,
+      "selfNativeBuild": 1,
+      "observationBundle": 1
     },
     "WhisperProvider": {
       "api": 1,

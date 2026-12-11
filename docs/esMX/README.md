@@ -1,6 +1,6 @@
 # ElvUI_GRM — Español (Latinoamérica)
 
-> Documentación de la versión `2.9.1` (versión estable).
+> Documentación de la versión `2.9.2-RC1` (versión preliminar RC).
 
 - [Instalación y actualizaciones](installation.md)
 - [Comenzar](start.md)

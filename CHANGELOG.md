@@ -1,3 +1,7 @@
+## 2.9.2-RC1 - 2026-12-11
+
+Reduces repeated personal-domain scans, cached-rejection retries, talent/profile preparation and observation projection work while retaining native storage, stability, rights and note-ACK guards. RC release of the previously installed performance candidate PerformanceS21_20261210_1. The user reports a game test without errors. Quantitative native performance and full raid/combat/server acceptance are separate; no blanket FPS or CPU improvement is claimed.
+
 ## 2.9.1 - 2026-12-09
 
 Stable release of the latest maintained 2.9.0-RC21 candidate, with audited documentation and installer metadata. Original-WotLK APIs, storage ownership, protocols and optional capability contracts are preserved; addon release labels may differ. Required interoperability and product regressions are rerun for this release. Native server/raid/render acceptance is documented separately.

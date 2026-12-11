@@ -38,22 +38,52 @@ function I:Tooltip(tip)
  if any then tip:Show() end
 end
 function X:RebuildReferences(force)
- self.nodes={}
- for name,id in pairs(G.PersonalReference.nodes) do self.nodes[name]=id;local m=I.info[id];if m and m.known then self.nodes[m.name]=id end end
  local dirty,all=self.dirty,force~=false or self.full;self.dirty={};self.full=nil
+ self.activeDirty=dirty;self.activeFull=all
  local live={};local steps=0
  local function yield() steps=steps+1;if coroutine.running() and steps%128==0 then coroutine.yield() end end
- for _,c in ipairs(P:Refresh()) do
+ local nodes={}
+ for name,id in pairs(G.PersonalReference.nodes) do nodes[name]=id;local m=I.info[id];if m and m.known then nodes[m.name]=id end;yield() end
+ local characters=P:Refresh();local changed=false;local updates={}
+ for _,c in ipairs(characters) do
   live[c.key]=true
   if all or dirty[c.key] or not self.questCache[c.key] then
-   for id in pairs(self.questCache[c.key] or {}) do if self.quests[id] then self.quests[id][c.key]=nil;if not next(self.quests[id]) then self.quests[id]=nil end end;yield() end
-   local raw=P:Source("Quests",c);local cache={};self.questCache[c.key]=cache
+   local raw=P:Source("Quests",c);local cache={}
    for id,done in pairs(raw and raw.History or {}) do if done then cache[id]="Completed" end;yield() end
    for index=1,#(raw and raw.Quests or {}) do local _,link=P:Call("GetQuestLogInfo",c.key,index);local id=link and tonumber(link:match("quest:(%d+)"));if id then cache[id]="Active" end;yield() end
-   for id,state in pairs(cache) do self.quests[id]=self.quests[id] or {};self.quests[id][c.key]=state;yield() end
-  end
+   local old=self.questCache[c.key];local equal=old~=nil
+   for id,state in pairs(cache) do if not old or old[id]~=state then equal=false end;yield() end
+   if equal then for id in pairs(old) do if cache[id]==nil then equal=false end;yield() end end
+   if not equal then updates[c.key]=cache;changed=true end
+  end;yield()
  end
- for key,cache in pairs(self.questCache) do if not live[key] then for id in pairs(cache) do if self.quests[id] then self.quests[id][key]=nil;if not next(self.quests[id]) then self.quests[id]=nil end end;yield() end;self.questCache[key]=nil end end
+ for key in pairs(self.questCache) do if not live[key] then changed=true end;yield() end
+ local quests,questCache=self.quests,self.questCache
+ if changed then
+  quests={};questCache={}
+  for id,characters in pairs(self.quests) do quests[id]=characters;yield() end
+  for key,cache in pairs(self.questCache) do questCache[key]=cache;yield() end
+  -- Clone only touched reverse rows; published tables stay intact across yields/errors.
+  local touched={}
+  local function set(id,key,state)
+   local row=quests[id]
+   if not touched[id] then
+    local copy={};for character,value in pairs(row or {}) do copy[character]=value;yield() end
+    row=copy;touched[id]=true
+   end
+   row=row or {};row[key]=state;quests[id]=next(row) and row or nil
+  end
+  for key,cache in pairs(updates) do
+   for id in pairs(questCache[key] or {}) do set(id,key,nil);yield() end
+   questCache[key]=cache
+   for id,state in pairs(cache) do set(id,key,state);yield() end
+  end
+  for key,cache in pairs(questCache) do if not live[key] then
+   for id in pairs(cache) do set(id,key,nil);yield() end;questCache[key]=nil
+  end end
+ end
+ self.nodes=nodes;self.quests=quests;self.questCache=questCache
+ self.activeDirty=nil;self.activeFull=nil
 end
 function X:NodeTooltip(tip)
  if P:DB().settings.nodeTooltips==false or P:DB().settings.itemTooltips==false or not I.ready or has(tip,marker) then return end
@@ -78,17 +108,28 @@ function X:Install()
  end,OnTooltipShow=function(tip) tip:AddLine("GRM");tip:AddLine(T("Left: own characters · right: options","Bal: saját karakterek · jobb: beállítások")) end}) end
 end
 local frame=CreateFrame("Frame");frame:Hide();X.frame=frame
-function X:Schedule(key,all) if key then self.dirty[key]=true end;if all then self.full=true end;self.pending=GetTime()+.5;frame:Show() end
+function X:Schedule(key,all)
+ if key then self.dirty[key]=true end;if all then self.full=true end
+ local clock=GetTime();self.pendingSince=self.pendingSince or clock
+ self.pending=math.min(clock+.5,self.pendingSince+1);frame:Show()
+end
 for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","QUEST_LOG_UPDATE","QUEST_QUERY_COMPLETE"}) do frame:RegisterEvent(event) end
 frame:SetScript("OnEvent",function(_,event)
  if event=="ADDON_LOADED" or event=="PLAYER_LOGIN" then X:Install();X:Schedule(nil,true) else X:Schedule(P:SelfKey()) end
 end)
 frame:SetScript("OnUpdate",function()
- if not X.job and X.pending and GetTime()>=X.pending then X.pending=nil;X.job=coroutine.create(function() X:RebuildReferences(false) end) end
+ if not X.job and X.pending and GetTime()>=X.pending then
+  X.pending=nil;X.pendingSince=nil;X.job=coroutine.create(function() X:RebuildReferences(false) end)
+ end
  if X.job then
   local started=debugprofilestop and debugprofilestop() or 0
   for n=1,2 do local ok,err=coroutine.resume(X.job)
-   if not ok then X.lastError=tostring(err);X.job=nil;break end
+   if not ok then
+    X.lastError=tostring(err)
+    for key in pairs(X.activeDirty or {}) do X.dirty[key]=true end
+    X.full=X.full or X.activeFull;X.activeDirty=nil;X.activeFull=nil
+    X.job=nil;break
+   end
    if coroutine.status(X.job)=="dead" then X.job=nil;break end
    if debugprofilestop and debugprofilestop()-started>=2 then break end
   end
@@ -97,10 +138,11 @@ frame:SetScript("OnUpdate",function()
 end)
 G.On("PERSONAL_INDEX_READY",function() X:Schedule() end)
 local unrelatedXDomains={Stats=true,Achievements=true}
+local cachedXDomains={Containers=true,Inventory=true}
 G.On("PERSONAL_UPDATED",function(_,key,metadataOnly,domain)
  if metadataOnly then return end
  -- Full/guild scope and unknown domains retain the original refresh path.
- if key and key~="guilds" and unrelatedXDomains[domain] then return end
+ if key and key~="guilds" and (unrelatedXDomains[domain] or (cachedXDomains[domain] and X.questCache[key])) then return end
  X:Schedule(key~="guilds" and key or nil,not key)
 end)
 if GameTooltip and GameTooltip.HookScript then GameTooltip:HookScript("OnShow",function(self) X:NodeTooltip(self) end) end

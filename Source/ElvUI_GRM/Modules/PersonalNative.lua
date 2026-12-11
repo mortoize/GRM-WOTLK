@@ -32,15 +32,18 @@ function N:ReadMail()
   end
  end
  x.mailSnapshot={at=time(),total=total or n,loaded=n,mails=mails}
- local pending={};local used={}
+ local pending={};local used={};local signatures={}
  local function signature(m)
   local parts={tostring(m.sender or ""),tostring(m.subject or ""),tostring(m.money or 0),tostring(m.cod or 0)}
   for _,a in ipairs(m.attachments or {}) do parts[#parts+1]=tostring(a.link and a.link:match("item:(%d+)")).."x"..tostring(a.count or 1) end
   return table.concat(parts,"|")
  end
  for _,incoming in ipairs(x.incoming or {}) do
-  local matched=false
-  for index,m in ipairs(mails) do if not used[index] and signature(incoming)==signature(m) then used[index]=true;matched=true;break end end
+  local matched,wanted=false,nil
+  for index,m in ipairs(mails) do if not used[index] then
+   wanted=wanted or signature(incoming);signatures[index]=signatures[index] or signature(m)
+   if wanted==signatures[index] then used[index]=true;matched=true;break end
+  end end
   if not matched and (not incoming.expires or incoming.expires>time()) then pending[#pending+1]=incoming end
  end
  x.incoming=pending

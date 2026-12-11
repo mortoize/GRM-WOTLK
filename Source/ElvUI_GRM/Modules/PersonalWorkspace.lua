@@ -351,11 +351,20 @@ end
 function U:SortRows(view)
  if view.preserveOrder or view.fixedOrder then return end
  local col,desc=self.sortColumn or 1,self.sortDescending
+ -- Keys live only for this sort; rows and later column changes stay independent.
+ local keys={}
+ local function key(row)
+  local k=keys[row]
+  if not k then local value=(row.sortValues or row.cells)[col] or "";k={value=value,numeric=tonumber(value)};keys[row]=k end
+  return k
+ end
  table.sort(view.rows,function(a,b)
   if a.pinned~=b.pinned then return not a.pinned end
-  local x=(a.sortValues or a.cells)[col] or "";local y=(b.sortValues or b.cells)[col] or ""
-  if tonumber(x) and tonumber(y) then x,y=tonumber(x),tonumber(y) else x,y=tostring(x):lower(),tostring(y):lower() end
-  if x==y then return table.concat(a.cells," ")<table.concat(b.cells," ") end
+  local ka,kb=key(a),key(b);local x,y=ka.numeric,kb.numeric
+  if not x or not y then
+   ka.text=ka.text or tostring(ka.value):lower();kb.text=kb.text or tostring(kb.value):lower();x,y=ka.text,kb.text
+  end
+  if x==y then ka.tie=ka.tie or table.concat(a.cells," ");kb.tie=kb.tie or table.concat(b.cells," ");return ka.tie<kb.tie end
   if desc then return x>y end;return x<y
  end)
 end

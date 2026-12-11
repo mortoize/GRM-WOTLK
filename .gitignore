@@ -427,3 +427,21 @@
 !/Development/test_whisper_usability.py
 
 !/Development/test_whisper_natural.py
+!/Development/test_personal_work_keys.py
+!/Development/test_shared_score_work.py
+!/Development/test_reference_worker.py
+!/Development/test_registry_invalidation.py
+!/Development/test_item_index_work.py
+
+!Development/test_cached_rejection_work.py
+
+!Development/player_chain_fixture.py
+!Development/test_player_talent_transition_work.py
+
+!Development/automatic_self_fixture.py
+!Development/test_automatic_self_reuse.py
+
+!Development/test_native_candidate_handoff.py
+
+!Development/test_observation_bundle.py
+!Development/observation_bundle_fixture.py

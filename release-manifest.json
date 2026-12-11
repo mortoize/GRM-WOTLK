@@ -1,8 +1,8 @@
 {
   "addon": "ElvUI_GRM",
   "repository": "mortoize/GRM-WOTLK",
-  "version": "2.9.1",
-  "previous_version": "2.9.0-RC20",
+  "version": "2.9.2-RC1",
+  "previous_version": "2.9.1",
   "roots": [
     "ElvUI_GRM",
     "ElvUI_GRM_Documentation"
@@ -434,11 +434,41 @@
     ],
     [
       "Development/test_whisper_natural.py"
+    ],
+    [
+      "Development/test_personal_work_keys.py"
+    ],
+    [
+      "Development/test_shared_score_work.py"
+    ],
+    [
+      "Development/test_reference_worker.py"
+    ],
+    [
+      "Development/test_registry_invalidation.py"
+    ],
+    [
+      "Development/test_item_index_work.py"
+    ],
+    [
+      "Development/test_cached_rejection_work.py"
+    ],
+    [
+      "Development/test_player_talent_transition_work.py"
+    ],
+    [
+      "Development/test_automatic_self_reuse.py"
+    ],
+    [
+      "Development/test_native_candidate_handoff.py"
+    ],
+    [
+      "Development/test_observation_bundle.py"
     ]
   ],
   "ci_dependencies": [],
   "dependency_addons": [],
-  "release_notes": "Stable release of the latest maintained original-WotLK candidate, including the reviewed functionality and interoperability repairs, complete installation folder lists and current ten-language documentation. API/capability/data schemas remain independently versioned; matching addon release numbers are not required. Offline checks and native client acceptance remain separate.",
+  "release_notes": "Reduces repeated personal-domain scans, cached-rejection retries, talent/profile preparation and observation projection work while retaining native storage, stability, rights and note-ACK guards. RC release of the previously installed performance candidate PerformanceS21_20261210_1. The user reports a game test without errors. Quantitative native performance and full raid/combat/server acceptance are separate; no blanket FPS or CPU improvement is claimed.",
   "previous_local_candidate": "2.9.0-RC8",
   "integration": {
     "required": true,
