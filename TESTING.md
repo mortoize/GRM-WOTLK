@@ -90,3 +90,14 @@ InspectData API3/metricPipeline1 adds optional observationBundleVersion1 / GetOb
 GRM tests exercise actual named intake, GUID callback/private one-use scope/public ConsumeSharedRecord, native stability/note guards, malformed/absent/legacy capability and metric/identity/context/error/reentry/GC cases. A portable locked legacy provider models only the additive ABI using its actual GetCharacter/ReadMetric. Explicit actual new provider peers disable this model; OBSERVATION_PROVIDER_TEST_SOURCE selects actual Core.lua during source tests, GRM_SHARED_TEST_PEERS selects provider ZIPs, GRM_SHARED_TEST_ARCHIVE selects consumer ZIP. Producer tests use INSPECTDATA_TEST_ARCHIVE / INSPECTDATA_WITNESS_TEST_SOURCE through the existing actual-core fixture. Native item/talent/time/metric values are controlled hosts; native CPU/heap/latency/raid/combat/ACK remain separate.
 
 Wrapping GetScores preserves that public hook and can restore the extra acquisition; wrapping ConsumeSharedRecord disables GUID request reuse while still using the named API. Measure StabilityMonitor at GetObservation / OnSharedObservation / ConsumeSharedGUID when observing the optimized path; compare profiler-free control and include predicate/context/pcall allocations.
+
+## Raid repair regression (2026-12-12)
+
+`python -X utf8 -B Development/test_capture_quality.py`
+
+Deployment acceptance additionally requires actual candidate producer ZIPs via GRM_SHARED_TEST_PEERS and GRM_SHARED_TEST_ARCHIVE, then Development/test_capture_cohort.py and Development/test_capture_quality.py. No native raid/UI acceptance is implied.
+
+## Tooltip repair (2026-12-12)
+
+Reject transient foreign native observations as automatic Guild Note input, including a later guild join.
+

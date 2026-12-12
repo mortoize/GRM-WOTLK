@@ -316,6 +316,10 @@ function G.Observe(key,unit,class,builds,gear,score,average,patch,source,options
         schedule(key,state,math.max(2,G.stableSeconds-(now-state.candidate.since)));return profile,state.reason
     end
     state.candidate.nativeSelf=nil
+    local scoreField=active==2 and "offGearScore" or "gearScore"
+    patch[scoreField.."Evidence"]=P.MakeScoreEvidence(class,sample.spec,gear.fingerprint,sample.signature,
+        patch[scoreField] or (profile and profile[scoreField]),
+        patch[scoreField.."DetectedAt"] or (profile and profile[scoreField.."DetectedAt"]))
     local committed,changed=P.CommitObservation(key,patch,source,cached~=nil)
     if committed then
         committed[slot]=gear.fingerprint;committed[talentSlot]=sample.signature
@@ -344,6 +348,10 @@ function G.ValidateForWrite(key)
     if state.unit=="player" then
         state.validating=true;local captured=P.CaptureUnit("player",{refresh=true});state.validating=nil
         return captured~=nil and G.states[key]==state and state.reason==""
+    end
+    local I=ElvUI[1].InspectData
+    if I and I.captureEvidenceVersion==1 and not P.IsNativeCaptureVerified(I:GetCharacter(state.unit)) then
+        state.reason="Waiting for a fresh observation";return false
     end
     local gear=G.ReadGear(state.unit)
     if not gear.complete or gear.temporary or gear.pvp or gear.fingerprint~=state.lastGear or GetTime()-(state.lastSampleAt or 0)>8 then

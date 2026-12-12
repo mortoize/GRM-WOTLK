@@ -11,7 +11,7 @@ local function eligible()
 end
 local function validRecord(r,state,row)
     local guild=S.GetGuild()
-    return type(r)=="table" and (state=="C" or state=="U") and row and row.status=="member" and guild
+    return type(r)=="table" and P.IsNativeCaptureVerified(r) and (state=="C" or state=="U") and row and row.status=="member" and guild
         and U.NormalizeRealm(row.realm)==U.NormalizeRealm(guild.realm)
         and type(r.guid)=="string" and r.guid~="" and r.class==row.classFile
         and type(r.name)=="string" and U.NormalizeName(r.name)==U.NormalizeName(row.name) and r.gearComplete==true

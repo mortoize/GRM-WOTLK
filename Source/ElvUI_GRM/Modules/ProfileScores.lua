@@ -1,5 +1,33 @@
 if not GRM335 or not GRM335.Enabled then return end
 local P, E = GRM335.Profile, ElvUI[1]
+function P.IsNativeCaptureVerified(record)
+    local I=E.InspectData
+    return record and record.captureVerified~=false and not record.transientForeign and
+        (not I or I.captureEvidenceVersion~=1 or
+            (type(I.IsCaptureVerified)=="function" and I:IsCaptureVerified(record)))
+end
+
+-- Local-only evidence: deliberately excluded from synchronized profile fields.
+-- Bind the entire observed tuple so a later peer/manual merge cannot reuse it.
+function P.MakeScoreEvidence(class,spec,gear,talents,score,stamp)
+    local text=table.concat({class or "",spec or "",gear or "",talents or "",score or 0,stamp or 0},"\t")
+    local hash=0
+    for i=1,#text do hash=(hash*131+text:byte(i))%2147483647 end
+    return "1:"..hash
+end
+function P.IsAutoScoreVerified(profile,group)
+    local I=E.InspectData
+    if not I or I.captureEvidenceVersion~=1 then return true end
+    if not profile then return false end
+    local off=group==2
+    local score=off and "offGearScore" or "gearScore"
+    local manual=off and "manualOffGearScore" or "manualGearScore"
+    if (tonumber(profile[manual])or 0)>0 and
+        (tonumber(profile[manual.."SetAt"])or 0)>=(tonumber(profile[score.."DetectedAt"])or 0) then return true end
+    return (tonumber(profile[score])or 0)>0 and profile[score.."Evidence"]==P.MakeScoreEvidence(profile.classFile,
+        profile[off and "offSpec" or "spec"],profile[off and "offGearFingerprint" or "gearFingerprint"],
+        profile[off and "offTalentFingerprint" or "talentFingerprint"],profile[score],profile[score.."DetectedAt"])
+end
 -- Two scalar values and two compact metadata strings avoid expanding every
 -- character's profile with a second set of loadout or inspect tables.
 P.GearLensFieldPairs = {
@@ -40,7 +68,7 @@ local function observedMetric(unit,class,builds,gear)
     if not I or not builds or not builds.complete or not gear.complete then return end
     local record,state=I:GetCharacter(unit)
     local sample=builds.samples[builds.active]
-    if not record or state~="U" or record.guid~=UnitGUID(unit) or record.class~=class
+    if not P.IsNativeCaptureVerified(record) or state~="U" or record.guid~=UnitGUID(unit) or record.class~=class
         or record.activeGroup~=builds.active or not sample then return end
     for slot=1,18 do if slot~=4 then
         local native=GetInventoryItemLink(unit,slot)
@@ -138,7 +166,7 @@ local function readNativeGearScore(name,unit)
     local I,lens=E.InspectData,E.GearLens
     if not I or not lens then return 0,0,"unavailable" end
     local record=I:GetCharacter(unit)
-    if not record or record.guid~=UnitGUID(unit) or not record.gearComplete then return 0,0,"pending" end
+    if not P.IsNativeCaptureVerified(record) or record.guid~=UnitGUID(unit) or not record.gearComplete then return 0,0,"pending" end
     for slot=1,18 do if slot~=4 then
         local native=GetInventoryItemLink(unit,slot)
         local stored=record.equipment[slot]

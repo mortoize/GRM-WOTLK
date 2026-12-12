@@ -33,6 +33,8 @@
     "Development/test_adler_work.py",
     "Development/test_automatic_self_reuse.py",
     "Development/test_cached_rejection_work.py",
+    "Development/test_capture_cohort.py",
+    "Development/test_capture_quality.py",
     "Development/test_constant_note_labels.py",
     "Development/test_design_identity.py",
     "Development/test_design_popups.py",

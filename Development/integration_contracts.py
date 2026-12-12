@@ -120,7 +120,9 @@ def cached_profile_vm(files):
     GRM335DB.settings.guildWritesEnabled=true
     function I:Request()NativeInspectRequests=NativeInspectRequests+1;return false end
     I.preparingMetrics=true
-    Shared=assert(I:Read('target',true));I:Commit('target',Shared)
+    Shared=assert(I:Read('target',true))
+    -- This consumer fixture starts after the native capture confirmation boundary.
+    Shared.captureVerified=true;Shared.captureKind='native-api';I:Commit('target',Shared)
     local signature,snapshot=Lens:CharacterScoreSignature(Shared)
     assert(I:SetMetric('target','GearScore',{version=1,value=5800,profile='HUNTER',signature='GearScoreLite-3x04',snapshot=snapshot}))
     assert(I:SetMetric('target','GearLensScore',{version=Lens.characterFormulaVersion,value=4900,profile='MM',signature=signature,snapshot=snapshot,partial=false}))

@@ -29,10 +29,21 @@ def inputs():
                     if name.startswith(addon+'/'):files[name]=z.read(name)
     return files
 
-def fixture(archive=True):
-    files=inputs();v=cached_profile_vm(files)
+def fixture(archive=True, files=None):
+    files=files or inputs();v=cached_profile_vm(files)
     v.execute(files['ElvUI_GRM/Modules/SharedProfiles.lua'].decode('utf-8-sig'))
     v.execute("P=GRM335.Profile;S=GRM335.Store;K='icecrown:hunter';NativeGearReads=0;function FinishJobs()for i=1,20 do Advance(.2)end end")
+    v.execute('''
+      -- Identity/slot fixtures represent already accepted native observations.
+      -- Unconfirmed native acquisition is tested separately by capture_cohort.
+      function SaveShared()
+        I:GuildStore().HunterGUID=I:Encode(Shared)
+        if I.captureEvidenceVersion==1 then
+          ElvUI_InspectDataDB.captureEvidence=ElvUI_InspectDataDB.captureEvidence or {}
+          ElvUI_InspectDataDB.captureEvidence.HunterGUID=table.concat({1,I:CaptureKey(Shared),Shared.stamp,'native-api'},'\t')
+        end
+      end
+    ''')
     if archive:
         v.execute('''
           I.last=nil;I.group={members={}};I.player=nil
@@ -74,7 +85,7 @@ class SharedCacheNotesTests(unittest.TestCase):
     def test_snapshot_identity_class_future_and_newer_profile_guards_reject_bad_intake(self):
         for mutation in ["I:GuildStore().HunterGUID=I:GuildStore().HunterGUID:gsub('Hunter','Other',1)",
                          "S.GetGuild().roster[K].classFile='MAGE'",
-                         "Shared.stamp=time()+100;I:GuildStore().HunterGUID=I:Encode(Shared);local snapshot=I:Fingerprint(Shared);assert(I:SetMetric('HunterGUID','GearScore',{version=1,value=5800,profile='HUNTER',signature='GearScoreLite-3x04',snapshot=snapshot}));assert(I:SetMetric('HunterGUID','GearLensScore',{version=Lens.characterFormulaVersion,value=4900,profile='MM',signature='saved metric',snapshot=snapshot}))"]:
+                         "Shared.stamp=time()+100;SaveShared();local snapshot=I:Fingerprint(Shared);assert(I:SetMetric('HunterGUID','GearScore',{version=1,value=5800,profile='HUNTER',signature='GearScoreLite-3x04',snapshot=snapshot}));assert(I:SetMetric('HunterGUID','GearLensScore',{version=Lens.characterFormulaVersion,value=4900,profile='MM',signature='saved metric',snapshot=snapshot}))"]:
             with self.subTest(mutation=mutation):
                 v=fixture();v.execute(mutation);self.assertTrue(v.eval('P.ConsumeSharedRecord(K)==false'))
                 self.assertIsNone(v.eval('P.GetProfile(K)'));self.assertEqual(0,v.eval('NoteWrites'))
@@ -131,7 +142,7 @@ class SharedCacheNotesTests(unittest.TestCase):
 
     def test_second_active_cached_build_and_partial_gls_keep_their_own_slots(self):
         v=fixture();v.execute('''
-          Shared.activeGroup=2;I:GuildStore().HunterGUID=I:Encode(Shared)
+          Shared.activeGroup=2;SaveShared()
           local snapshot=I:Fingerprint(Shared)
           assert(I:SetMetric('HunterGUID','GearScore',{version=1,value=5800,profile='HUNTER',signature='GearScoreLite-3x04',snapshot=snapshot}))
           assert(I:SetMetric('HunterGUID','GearLensScore',{version=Lens.characterFormulaVersion,value=4900,profile='MM',signature='saved metric',snapshot=snapshot,partial=true}))

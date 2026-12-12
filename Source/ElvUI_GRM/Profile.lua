@@ -439,7 +439,7 @@ local function detectedBuildPatch(profile, classFile, builds, score, averageItem
                     and GRM335.SpecModel.Normalize(classFile,profile[otherSpec])==sample.spec then
                     for _,fields in ipairs({{"gearScore","offGearScore"},{"averageItemLevel","offAverageItemLevel"},
                         {"gearFingerprint","offGearFingerprint"},{"talentFingerprint","offTalentFingerprint"},
-                        {"gearScoreDetectedAt","offGearScoreDetectedAt"}}) do
+                        {"gearScoreDetectedAt","offGearScoreDetectedAt"},{"gearScoreEvidence","offGearScoreEvidence"}}) do
                         patch[fields[group]]=profile[fields[group==1 and 2 or 1]]
                     end
                     Profile.CopyGearLensBuild(patch,profile,group,group==1 and 2 or 1)
@@ -1135,7 +1135,7 @@ function Profile.SetProfessionHints(character, text)
     return Profile.SetProfessionFields(character, profession1, profession2)
 end
 
-function Profile.BuildPublicNote(character)
+function Profile.BuildPublicNote(character, requireVerified)
     local key = Roster.ResolveCharacterKey(character) or character
     local storedProfile = key and Profile.GetProfile(key) or nil
     local record = key and Roster.GetRecord(key) or nil
@@ -1160,6 +1160,10 @@ function Profile.BuildPublicNote(character)
 
     local score1 = formatGearScore(Profile.GetRosterGearScore(key,spec1))
     local score2 = formatGearScore(Profile.GetOffGearScore(key,spec2))
+    if requireVerified and Profile.IsAutoScoreVerified then
+        if score1~="" and not Profile.IsAutoScoreVerified(profile,1) then spec1,score1="","" end
+        if score2~="" and not Profile.IsAutoScoreVerified(profile,2) then spec2,score2="","" end
+    end
 
     local profileProfession1, profileProfession2 = getEffectiveProfessions(profile, record)
     local professionTokens = {}
@@ -1644,7 +1648,7 @@ local function performWrite(job)
         if Store.GetGuild().localAutoPublicPaused then return true,"unchanged",false end
         local gate = GRM335.ObservationGate
         if not gate or not gate.ValidateForWrite(job.characterKey) then return true,"unchanged",false end
-        local latest, buildError = Profile.BuildPublicNote(job.characterKey)
+        local latest, buildError = Profile.BuildPublicNote(job.characterKey,true)
         if latest == "" then return false, buildError, false end
         job.note = latest
     end
@@ -1890,7 +1894,7 @@ scheduleAutoPublicNote = function(characterKey, delay)
     local record=key and Roster.GetRecord(key)
     if not record or not Store.IsLiveGuild() then return end
     if Store.GetGuild().localAutoPublicPaused then return end
-    local note=Profile.BuildPublicNote(key)
+    local note=Profile.BuildPublicNote(key,true)
     if note=="" or GRM335.NoteSemantics.Equal(record.publicNote,note,record.classFile) then
         Profile.CancelAutomaticWrite(key);return
     end
@@ -1902,7 +1906,7 @@ scheduleAutoPublicNote = function(characterKey, delay)
         if not Store.GetSettings().profileAutoUpdatePublicNote then return end
         local state=GRM335.ObservationGate.states[key]
         if not state or not state.stableDigest or state.reason~="" then return end
-        local latest=Profile.BuildPublicNote(key)
+        local latest=Profile.BuildPublicNote(key,true)
         if latest~="" then enqueueWrite("public",key,latest,false,{automatic=true}) end
     end)
 end

@@ -1,8 +1,8 @@
 {
   "addon": "ElvUI_GRM",
   "repository": "mortoize/GRM-WOTLK",
-  "version": "2.9.2-RC1",
-  "previous_version": "2.9.1",
+  "version": "2.9.4-RC2",
+  "previous_version": "2.9.2-RC1",
   "roots": [
     "ElvUI_GRM",
     "ElvUI_GRM_Documentation"
@@ -464,12 +464,15 @@
     ],
     [
       "Development/test_observation_bundle.py"
+    ],
+    [
+      "Development/test_capture_quality.py"
     ]
   ],
   "ci_dependencies": [],
   "dependency_addons": [],
-  "release_notes": "Reduces repeated personal-domain scans, cached-rejection retries, talent/profile preparation and observation projection work while retaining native storage, stability, rights and note-ACK guards. RC release of the previously installed performance candidate PerformanceS21_20261210_1. The user reports a game test without errors. Quantitative native performance and full raid/combat/server acceptance are separate; no blanket FPS or CPU improvement is claimed.",
-  "previous_local_candidate": "2.9.0-RC8",
+  "release_notes": "Requires verified native equipment and local per-build GS evidence for automatic native notes. Rejects uncertain historical scores and RAM-only outsider observations, including after guild join, until a fresh eligible native observation arrives. Preserves inactive history, native write opt-in, rights, combat/stability, concurrency and acknowledgement guards. RC of the installed 2026-12-12 repairs. Portable Lua 5.1 product and actual-installer integration checks are required; native mouseover/server/FPS/raid/combat/taint acceptance remains pending. No new native performance claim.",
+  "previous_local_candidate": "2.9.4-RC1",
   "integration": {
     "required": true,
     "suite": "Development/release_integration.py",

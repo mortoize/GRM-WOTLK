@@ -445,3 +445,7 @@
 
 !Development/test_observation_bundle.py
 !Development/observation_bundle_fixture.py
+
+!Development/test_capture_quality.py
+
+!Development/test_capture_cohort.py

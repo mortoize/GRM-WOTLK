@@ -99,7 +99,8 @@
       "responsibility": "Egyetlen saját GS/GLS számoló és item/karakter értékelő.",
       "module_responsibilities": "LegacyScore: GS; CharacterScore: GLS/signature; ObservedProfile és inspect watcher: közös megfigyelés; Talent/Plans/Upgrade/Tooltip: olvasó UI és tervek.",
       "storage_semantics": "GS/GLS közös eredménye az InspectData SetMetric API-jába kerül; talenttár/nyelv account, tervek és összehasonlítás karakterhelyi. ElvUI profilbeállítások az ElvUI saját DB-jében is lehetnek.",
-      "absence_and_takeover": "Hiányában GRM és GuildDKP hard dependency miatt nem töltődik be. Más opcionális fogyasztó nem számol saját helyettesítő GLS-t. Merfin/Talented nélkül csak a hozzájuk kötött katalógus/import képesség hiányzik."
+      "absence_and_takeover": "Hiányában GRM és GuildDKP hard dependency miatt nem töltődik be. Más opcionális fogyasztó nem számol saját helyettesítő GLS-t. Merfin/Talented nélkül csak a hozzájuk kötött katalógus/import képesség hiányzik.",
+      "partial_display_cache": "Private scalar result cache may reuse incomplete enhancement/profession labels for <2s, keyed by native computation input/model/profile; never SetMetric for displayOnly. Readiness/profession changes or retry expiry recompute; revocation blocks reads before cache."
     },
     "ElvUI_GRM": {
       "repository": "mortoize/GRM-WOTLK",
@@ -193,7 +194,8 @@
       "responsibility": "Raid/loot megfigyelés, licit/foglalás, pénzügyi döntés, visszaigazolt DKP-könyvelés és annak naplója.",
       "module_responsibilities": "Runtime/Raid/Loot/History: helyi megfigyelés; BankResolver/Finance/OfficerNote: friss pénzügyi jogosultság és ACK; Bids/Reservations/Queries: saját folyamatok; BoundedComm/ConfigTransfer: szinkron; WhisperProvider: dkp parancs.",
       "storage_semantics": "ElvUI_MortoizeGuildDKPDB: guild/bank, journal, loot/raid history, policy és outbox. Szerver Officer Note pénzügyi mezője az aktuális natív igazság; GRM-main és pénzügyi bank külön fogalom.",
-      "absence_and_takeover": "Opcionális GRM nélkül a natív roster/note és saját bankfeloldás működik korlátai szerint. RaidFails incidens nem indít automatikus DKP-büntetést. DBM hiányában megfigyelési fallback nem minősíthet bizonytalan végét biztos WIPE-nak. Pénzügyet más addon nem vesz át."
+      "absence_and_takeover": "Opcionális GRM nélkül a natív roster/note és saját bankfeloldás működik korlátai szerint. RaidFails incidens nem indít automatikus DKP-büntetést. DBM hiányában megfigyelési fallback nem minősíthet bizonytalan végét biztos WIPE-nak. Pénzügyet más addon nem vesz át.",
+      "comm_decoder_contract": "GuildDKPCommDecoder"
     },
     "ElvUI_InspectData": {
       "repository": "mortoize/InspectData-WOTLK",
@@ -451,7 +453,37 @@
       "responsibility": "Boss/pull bizonyíték, szabálydetektálás, incidens, korrekció és kézi felülvizsgálat.",
       "module_responsibilities": "Engine/Rules/Review: pull és incidensmodell; Catalog/9 Raid.lua csomag: boss-regisztráció; StorageCodec: saját history tömörítés; Runtime: események; externalIncidents API2: MRC eredmény revízióval.",
       "storage_semantics": "MortoizesRaidFailsDB account runs/history/current/serial; MortoizesRaidFailsCharDB karakterbeállítás. Megfigyelés, UNKNOWN és igazolt MISSED elkülönül.",
-      "absence_and_takeover": "Hiányzó vagy inkompatibilis raid packnál nincs érvényes detektálás; látható hiba, nem üres siker. MRC hiányában saját boss-szabályok működhetnek, cooldown-incidens nincs. GuildDKP hiánya nem akadályozhat bizonyítékrögzítést; pénzügyi settlement nincs."
+      "absence_and_takeover": "Hiányzó vagy inkompatibilis raid packnál nincs érvényes detektálás; látható hiba, nem üres siker. MRC hiányában saját boss-szabályok működhetnek, cooldown-incidens nincs. GuildDKP hiánya nem akadályozhat bizonyítékrögzítést; pénzügyi settlement nincs.",
+      "internal_archive_read_contract": {
+        "producer": "Same native owned cold MRFArchive1 roots and explicit/UI/after requests.",
+        "consumer": "Owned archive reader; current export/UI/after interest before explicit expand. ExportWork supplies the export interest.",
+        "storage_owner": "Same RaidFails SV root/payload; request/header/coroutine/diagnostics in RAM only; no foreign persistence.",
+        "limits": "200explicit descriptors +1urgent reserve; only1partial graph retained; same8MiB/checksum/2millionobject/depth64 codec guards.",
+        "freshness": "Captured DB/history membership/root/all raw header fields/field-mask identity, checked before each resume and publish. Stop/root replacement/prune cancel.",
+        "codec": "Own NewStorageCodecInstance factory scope only; existing codec body/license/wire unchanged, per-instance closure-local refs; old default StorageCodec API remains.",
+        "absence": "Missing/corrupt/mutated source retains original root; no implicit producer takeover. Explicit command survives UIHide/open, pauses during native combat/current pull.",
+        "remaining": "Full synchronous Export(noWindow) preserved; cooperative export/final text/layout supplied by internal_export_contract. Native CPU/heap/latency acceptance remains pending."
+      },
+      "internal_export_contract": {
+        "producer": "Same native owned encounter/review/external incident data; one shared WriteExportLines formatter and unchanged synchronous Export(p,true) string API.",
+        "consumer": "New own ExportWork UI coroutine -> complete final string -> current ShowExport owner/prepared metrics -> native SetText/read-back/layout/copy-ready.",
+        "storage_owner": "Same RaidFails SV; private rows/chunks/source bindings/intent/diagnostics in RAM only. Private async legacy projection does not migrate native reviews; old sync API still does.",
+        "freshness": "Captured native data epoch (default Notify), current roots/DB/history/demo/owner/top-level fields and geometry across resumes/publication. Pure NotifyView preserves original dirty/archive notification. Published own result invalidates on native changes/scope/Hide/prune/operational250ms tick.",
+        "limits": "Existing source/evidence/audit/retention budgets and complete text.32KiB builder batches/balanced merges with2ms best-effort checkpoints; no truncation/hard-ms guarantee. Same S30 archive owner/201descriptor/1partial-graph guards.",
+        "capability": "Internal ShowPreparedExport uses a private marker only for the current original ShowExport function. Changed hook gets original one-value fallback. Metrics retain scalar wrapped-line counts, invalidated on text edit, bounded16widths.",
+        "failure": "No partial textbox. Scope/source/Hide/Stop/current pull/correction/error/native truncation cancels or fails with original data retained; final native publication is protected and reentry guarded.",
+        "absence": "Cold roots use explicit export read interest; corrupt/missing source prevents partial mixed-scope output. No ownership takeover, foreign SavedVariables, new network or financial action.",
+        "remaining": "Native StabilityMonitor callback max+total, heap/GC/native SetText/read-back/render/latency/raid/combat/clipboard acceptance; final string operations/native calls remain indivisible."
+      },
+      "internal_presentation_contract": {
+        "producer": "Actual current ElvUI general fontSize/fontStyle and media.normFont plus bordercolor/backdropcolor RGBA read on every existing operational250ms poll.",
+        "consumer": "Own RefreshPresentationState -> unchanged exact legacy signature/restyle, dirty UI, native authority/combat/after/resize/configuration behavior.",
+        "storage_owner": "Private own RAM scalar tuple only; no SV, profile table or unsupported-value retention; uiFontSignature remains exact previous string.",
+        "freshness": "All eleven current scalar values read each poll. In-place color/profile mutations observed. Equivalent replaced containers reuse values; external uiFontSignature reset still forces the original outer restyle comparison/application. Unknown mutable tostring values/NaN take original per-poll path.",
+        "absence": "No ElvUI/general/media/color uses same original defaults; returning native profile observed next existing poll. No foreign writes or task takeover.",
+        "failure": "Original conversion/error behavior retained for unsupported values, no global hooks. Full style/locale/resize/operational controls unchanged.",
+        "remaining": "Native StabilityMonitor per-poll max+total CPU/heap/GC, visible/render/raid/combat/latency acceptance; host allocation/count/clock evidence is separate."
+      }
     },
     "Mortoizes_RaidCooldowns": {
       "repository": "mortoize/RaidCooldowns-WOTLK",
@@ -812,7 +844,16 @@
       "responsibility": "Raid/Party cooldown-feladatok, koordinátor, Premade, Ready Check válaszablak, native pull/break és Visual Plan.",
       "module_responsibilities": "Runtime/AssignmentSync/Comm: aktív feladat és revision/epoch; encounter adatmodulok: boss-szabályok; ReadyBuffs/RaidTools: Ready Check és DBM timer; FailsBridge: bizonyíték-export; PaladinProtocol: natív vagy privát PLPWR adapter; Visual: régi visual-adatok gazdája.",
       "storage_semantics": "MortoizesRaidCooldownsAccountDB account Premade; MortoizesRaidCooldownsDB karakterbeállítás/policy/history; Visual modul saját TOC-SV táblái. Aktív koordináció és visszajelzések RAM-ban is élnek.",
-      "absence_and_takeover": "ElvUI vagy DBM-Core hiányában hard dependency miatt nem töltődik be. RaidFails hiányában saját encounter/feladat marad, nincs incidensexport. PallyPower hiányában meglévő privát PLPWR adapter; visszatérő natív PallyPower elsőbbséget kap, globálját nem gyártjuk. GRM nélkül nincs kitalált main-kapcsolat."
+      "absence_and_takeover": "ElvUI vagy DBM-Core hiányában hard dependency miatt nem töltődik be. RaidFails hiányában saját encounter/feladat marad, nincs incidensexport. PallyPower hiányában meglévő privát PLPWR adapter; visszatérő natív PallyPower elsőbbséget kap, globálját nem gyártjuk. GRM nélkül nincs kitalált main-kapcsolat.",
+      "internal_task_panel_work_contract": {
+        "producer": "Actual native manual/automatic tasks, existing cast/aura spell-family maps and32task admission; current native ElvUI profile fonts and real panel widgets.",
+        "consumer": "Owned Observe task traversal and StyleFont called by same existing six-panel StyleActivePanels/cadence/combat path.",
+        "storage_owner": "Same MRC native task/result/evidence/capability/book/wire ownership. Private RAM font string memo holds one scalar font/style context and up to16size strings, no widget/profile/unknown owner retention.",
+        "freshness": "Current effective font/size/style read each call; exact original mrcFont string compared before native apply, external reset works. Colors still restored every call; hidden/visible full traversal and native font/skin cache retained. Current profile changes replace bounded memo; unsupported mutable tostring/NaN uses original path.",
+        "limits": "Existing32task limit and original family maps stay; only unnecessary empty cast/aura iterator tables removed. No index/lifecycle/retention/wire/ABI change. Full six-panel output, fonts, colors, callback behavior retained.",
+        "absence": "No new dependencies, ownership takeover or foreign SV writes. ElvUI/profile absence and return use previous defaults. Task completion remains FINAL/idempotent; all MRC/RaidFails snapshot/revision/native guards retained.",
+        "remaining": "Native StabilityMonitor per-relevant-CLEU/frame max+total, heap/GC/taskCount/panelCount normalized costs, actual hidden/visible/profile-change burst/raid/combat/ACK/render acceptance."
+      }
     },
     "Mortoizes_Auctions": {
       "repository": "mortoize/Auctions-WOTLK",
@@ -845,7 +886,63 @@
       "responsibility": "Natív AH, shopping/posting, piaci megfigyelés és korlátos saját ledger.",
       "module_responsibilities": "Natív AH query/scan/posting; shopping és piaci history; mail/ledger és saját UI; opcionális bag/craft/Carbonite adapterek.",
       "storage_semantics": "MortoizesAuctionsDB account piaci rekordok/ledger/settings. A személyes AH-ledger nem DKP, nem más addon bankkönyve.",
-      "absence_and_takeover": "Hiányzó opcionális tároló/craft provider mezője ismeretlen, nincs kitalált készlet. Natív AH-hozzáférés feltétel; hiányában nincs háttérből aukciózás. Más addon nem veszi át a kereskedést."
+      "absence_and_takeover": "Hiányzó opcionális tároló/craft provider mezője ismeretlen, nincs kitalált készlet. Natív AH-hozzáférés feltétel; hiányában nincs háttérből aukciózás. Más addon nem veszi át a kereskedést.",
+      "internal_job_progress_contract": {
+        "producer": "Native BAG_UPDATE -> existing bags callback (initial yield, current native bags/bank visibility, profession progress/list pricing); independent keyed jobs from browser/maintenance/scan/ledger/planner consumers.",
+        "consumer": "Owned Core.Tick existing prework -> snapshot of ready keys -> cyclic service under unchanged soft jobs budget -> same native render/driver lifecycle.",
+        "storage_owner": "Same native Auctions jobs[key] coroutine API and native stock/SV/procurement/ledger owners. RAM key queue/queued flags; bags retain active coroutine plus at most one latest pending function. No new persisted queue or foreign writes.",
+        "freshness": "Bags finish-then-rerun, current bags/bank visibility and native source read at execution. Other keys keep latest-selection semantics. Exact coroutine owner checked on completion/error; reentrant replacement survives. New keys wait next tick; an existing ready key still uses its latest replacement at service, direct cancellations recognized; cancelled pending bags and empty queue references released.",
+        "limits": "Only ready keys at tick admission serviced at most once that tick; serviced live key moves to tail across soft-budget breaks. Single resume/native calls not preemptible; prework remains outside jobs budget, total Tick measured separately. No hard2ms guarantee.",
+        "absence": "No tasks taken over from other addons; native callbacks/errors/logging/default arity retained. No recipe/index/session/financial/ACK schema changes. Missing/closed native bank still protected by original checks.",
+        "remaining": "B17 native recipecapture/freshness slicing and GRM/DataStore overlap analysis remain separate open parts; native StabilityMonitor full Tick/prework/single resume/job queue age/CPU/heap/latency and actual auction/mail/bank/profession/cancellation acceptance pending."
+      },
+      "internal_profession_progress_contract": {
+        "producer": "Existing native BAG_UPDATE finish-then-rerun bags coroutine; native complete bag/bank snapshot and ProfessionProgressChanged.",
+        "consumer": "Existing professionProgress job -> same native RefreshProfessionProgress/current panel/skill/material data; explicit transaction-time stock/quote revalidation remains.",
+        "storage_owner": "Private captured coroutine reference for one dependency lifetime only, same native jobs map and Auctions stock/profession/list/procurement owners. No revision/schema/wire/foreign SV changes.",
+        "freshness": "At first service capture the current bags coroutine; wait while that exact owner remains. Completion/error/cancellation releases the barrier; a future dirty batch cannot extend it forever. A bags job added after queueing but before first service is included. Current native complete snapshot consumed; later dirty snapshots trigger next updates.",
+        "failure": "Original native job error/logging and cancellation policies remain; current committed cache stays available. A transaction still synchronously rechecks stock if bags is pending, preserving the original native purchase/quote/freshness guards.",
+        "limits": "No extra native read or periodic poll. Existing deduplication/cadence/round-robin unchanged, one bounded coroutine reference; no future-stream wait.",
+        "remaining": "B17 native recipecapture/session/filter/header/id/link/reagent slicing and GRM/DataStore collector closure remain open, plus native StabilityMonitor/render/auction/mail/profession/CPU/heap/latency/ACK acceptance."
+      },
+      "internal_native_recipe_capture_contract": {
+        "producer": "Own native recipe SHOW/UPDATE/SKILL_LINES_CHANGED events; existing native profession, row id/link/reagents/output/yield/metadata getters.",
+        "consumer": "Native event route builds a private recipe book in Core nativeRecipes job; same RecipeCatalog/picker/materials/native CraftQueue consumers. Existing bag/profession producer-consumer contracts remain.",
+        "storage_owner": "Auctions nativeRecipes own character book and unchanged persistent fields/caps. Private shallow character-map/record/recipe-map copies, aliases and work tokens are RAM only. Both native synchronous CaptureKnownRecipes and Skillet adapter invalidate drafts before own in-place updates.",
+        "freshness": "One native session epoch covers SHOW/UPDATE/CLOSE/skill/filter/header setters. Read-only secure hooks; native function pointer owners/raw profession/link/count/rank/search text, own db/map/record/recipes/current character and same-row name/kind/spell link validated. Native getters may reenter; final cheap owner validation after getter validation and atomic publication only while current.",
+        "failure": "Source changes cancel private draft and debounce/restart; close cancels without reopening. Core owns errors; existing frame releases failed/external-cancelled private graph with bounded retries. Missing native hook/setter capabilities or unknown current CaptureKnownRecipes/setter owner uses original synchronous public entry with zero extra arguments. Default synchronous boolean return stays compatible.",
+        "limits": "Between complete native rows, soft 2ms or 64 row steps; cheap private-map/alias/count loops checkpoint at 512 steps or soft2ms. Single native call/row, catalog sort, native widget publication remain indivisible. No native filter mutation held across yields, no shared collector indices, no foreign book writes. Existing/native controls stay available; existing translated READING status while draft builds.",
+        "remaining": "Other explicit guide/picker/rescan refresh callers remain synchronous pending separate lifetime/consumer closure; GRM/DataStore actual collector overlap remains. Native StabilityMonitor CPU/heap/latency/raid/combat/auction/mail/render/ACK remains pending."
+      },
+      "internal_manual_recipe_request_contract": {
+        "producer": "Five own recipe picker open/workspace reopen/rescan, profession-guide Refresh and AH professions-panel Refresh callbacks request the existing own native snapshot worker.",
+        "consumer": "Existing visible recipe catalog refresh plus ProfessionProgressChanged current-guide dirty notification/current AH panel job. UI immediately consumes previous committed book and then atomically completed native book; no callback captures initiating route/frame/selection.",
+        "storage_owner": "Same S36 private COW map/record/recipe-map/current character owners and nativeRecipes persistent schema/caps. No new persisted request/revision or financial/foreign owner.",
+        "freshness": "RequestKnownRecipes reuses valid current native work, otherwise shares exact existing beginCapture with native source/session/filter/header/search/getter/row/book guards. Completion refreshes current view without restoring obsolete user selection or reopening hidden manual views. Native-event immediate host opening remains separate.",
+        "failure": "Current/unknown synchronous CaptureKnownRecipes wrapper still receives zero arguments; missing native capabilities or closed-session manual request retains original synchronous fallback. Native close/source changes/error/cancel have same S36 private lifetime and no halfpublication. Default public CaptureKnownRecipes stays synchronous.",
+        "limits": "No extra native polling or UI-frame continuation closure. Same soft2ms/64row/512cheap-step budget and indivisible native row/final sort/render. Synchronous Skillet adapter read before applicable UI refresh remains and needs separate cost evidence when provider present.",
+        "remaining": "B17 actual GRM/DataStore overlap, optional own Skillet adapter cost and visible initial/final catalog/render cost remain. All native StabilityMonitor/heap/latency/raid/combat/auction/mail/ACK/render acceptance pending."
+      },
+      "internal_skillet_alias_lookup_contract": {
+        "producer": "Optional Skillet capability reader: server recipes/current player, DecodeRecipe protected call; existing own native recipe book.",
+        "consumer": "Same own CaptureSkilletRecipes -> nativeRecipes alias/difficulty/group/yield fields, then current native request/material/queue consumers. External Skillet queue/cache is read-only.",
+        "storage_owner": "Same own character nativeRecipes record/fields/caps. A lazy callback-local profession/name/output index plus ambiguity sentinel, updated after valid insertion, is RAM only and released after capture.",
+        "freshness": "Direct numeric/string recipe ID wins first. Unique profession/name/item-token-or-nil identity resolves current own row; ambiguous aliases always use original live pairs scan, including after table resize. Unsupported/metatable records use original lookup; in-place difficulty changes and native draft invalidation unchanged.",
+        "failure": "Decode pcall/error/invalid rows/unknown profession/caps and existing native/Skillet fields preserve frozen own S37 behavior. No foreign writer/task takeover or shared native index. Synchronous public return unchanged.",
+        "limits": "Native book max3000, visited provider entries5000, one ephemeral bounded index only on direct-ID miss. Fewer O(N*M) scans; extra temporary index memory, row/native call and adapter callback remain synchronous. No native timing/CPU/heap improvement claimed.",
+        "collector_evidence": "Actual own GRM PersonalNative and DataStore_Crafts bodies reproduced in S38 COLLECTOR_RUNTIME.json with mocked native view/dispatcher: DS fullShow restores filters/headers/selection, invalidates private Auctions snapshot which restarts on restored view; separate GRM minmax .3s coalescing, actual DS DoTradeSkill native handback and unregister-before-cooldown-only update, linked skip. No collector source changes; not whole-product startup/native acceptance.",
+        "remaining": "Visible initial/final catalog/render and actual native StabilityMonitor/session/filter/header/Skillet/provider/heap/latency/raid/combat/auction/mail/ACK acceptance remain."
+      },
+      "internal_sorted_book_contract": {
+        "producer": "Same public RecipeCatalog/default book-desc ordering and current RenderRecipePicker -> current SortWorkshopRows. Public catalog/getter/extension input traversal remains unchanged.",
+        "consumer": "Same public SortWorkshopRows arguments, in-place rows and one boolean missing-item-info result; current public wrapper receives original UI arguments/return.",
+        "storage_owner": "No saved field/schema/protocol/task/financial owner change. Per-call values/comparator and one module-load table.sort reference only; no row/book cache retained.",
+        "freshness": "After unchanged values/native GetItemInfo/extension pass, only known book/true-desc dense plain finite-scalar/index rows in strict existing comparator order can skip native sort. Equal keys, sparse/metatable/protectedfalse/unsupported/nonfinite inputs, other modes/ascending and replaced module-load sort reference retain original table.sort behavior.",
+        "failure": "Original comparator/value/return and native callback order retained. Unsupported data retains original result/error/partial order; hidden/current view/native source lifetimes remain unchanged. Public RecipeCatalog is untouched; first-sort removal was rejected after VM callback-order evidence.",
+        "secondary_fix": "Skillet private index metatable guard now uses ~=nil, so protected __metatable=false records retain legacy dynamic alias reads. Exact frozen S37 callback reproduces old S38 regression and verifies fix; normal unique-index path unchanged.",
+        "native_status": "Existing WoW process observed read-only in-world. Both matching persisted character profiles disable StabilityMonitor/ElvUI/Auctions and installed adapter hash differs; no app input/deploy/WTF write/native candidate measurement. S38 narrative corrected with originals preserved.",
+        "remaining": "Native CPU/heap/latency/raid/combat/auction/mail/provider/render acceptance and bounded indivisible catalog/call/widget/synchronous adapter costs remain explicit. User requested pause after S39; do not begin next task."
+      }
     },
     "Mortoizes_RaidHelper": {
       "repository": "mortoize/RaidHelper-WOTLK",
@@ -882,7 +979,8 @@
       "responsibility": "Guild Calendar, raidjelentkezések, main-first tervezés és explicit comp publikálás.",
       "module_responsibilities": "Calendar/event/signup/planner: saját workflow; Protocol/Transport: MRH2; GRM/score/Quest olvasók; MRC bridge: jóváhagyott összetétel átadása.",
       "storage_semantics": "MortoizesRaidHelperDB account guildesemény/terv/állapot; MortoizesRaidHelperCharDB karakterhelyi beállítás. Natív Calendar szerveradat és helyi draft elkülönül.",
-      "absence_and_takeover": "GRM hiányában tényleges karakterrel tervez, nem feltételezett mainnel. MRC hiányában nincs comp-átadás, a saját terv megmarad. Publikálás vagy későbbi rosterzaj nem indíthat önkényes invite/rearrange hurkot."
+      "absence_and_takeover": "GRM hiányában tényleges karakterrel tervez, nem feltételezett mainnel. MRC hiányában nincs comp-átadás, a saját terv megmarad. Publikálás vagy későbbi rosterzaj nem indíthat önkényes invite/rearrange hurkot.",
+      "transport_contract": "RaidHelperTransport"
     },
     "Mortoizes_AutoFlood": {
       "repository": "mortoize/AutoFlood-WOTLK",
@@ -1325,7 +1423,7 @@
     }
   ],
   "external_boundaries": {
-    "ElvUI": "Natív fork UI/profil/font/skin; hard dependencyt tiszteletben tartjuk. A plugin mező az ElvDB-ben is lakhat, TOC-SV hiánya nem jelent RAM-only működést.",
+    "ElvUI": "Natív fork UI/profil/font/skin; hard dependencyt tiszteletben tartjuk. A plugin mező az ElvDB-ben is lakhat, TOC-SV hiánya nem jelent RAM-only működést. Opcionális AceSerializer iteratorDeserializeVersion1: a library a wire-parser gazdája, GuildDKP a korlátos RAM staging és végső pénzügyi alkalmazás gazdája; hiánykor eredeti protected fallback.",
     "DBM-Core/Cell/Merfin": "DBM encounter/pull/break; Cell frame/ready UI; Merfin lootkatalógus/media/WA API. Saját MRC és külső Cell ablak külön felület; az egyik nem bizonyítja a másikat.",
     "WeakAuras/LibGetFrame": "WA trigger/aura a WA-é; RUIS csak engedélyezett geometria. Védett embedded LGF fájlt/worker-t nem cserélünk vakon; kiválasztott LibStub minor és életciklus számít.",
     "PallyPower": "Jelenleg nincs külön telepített mappája; MRC privát PLPWR adapter megengedett. Ha elérhető, natív PallyPower elsőbbséget kap.",
@@ -1336,7 +1434,25 @@
       "api": 3,
       "metricPipeline": 1,
       "selfNativeBuild": 1,
-      "observationBundle": 1
+      "observationBundle": 1,
+      "capture_evidence_v1": {
+        "provider": "InspectData native queue/Read/Commit; explicit trusted native Commit input contract retained",
+        "consumer": "GearLens GS/GLS/compatibility/ranking and GRM native shared intake/write validation",
+        "storage_owner": "InspectDataDB.captureEvidence GUID -> packed proof bound to original encoded observation; runtime request serial/scope/generation. No foreign SV writes.",
+        "capability": "captureEvidenceVersion=1; IsCaptureVerified(record); raw captureVerified/captureKind/captureGeneration",
+        "freshness": "GUID/request token/current guild scope. Preserve request inventory evidence before or after talent-ready; repeated stable post-reply input plus native gems or matching inventory response. Changed equipment revokes proof across reload; identical notices retain it. Answered background work can yield after the native gap; superseding request requires its own inventory response.",
+        "failure_and_absence": "Unconfirmed/legacy packed rows remain history; scores unknown until confirmed. Existing provider without optional capability retains legacy API behavior; matching addon release labels not required.",
+        "native_owner_return": "Only native confirmed observations restore score publication; no second inspect queue or peer-report promotion."
+      },
+      "recent_foreign_v1": {
+        "capability": "recentForeignVersion=1; transientForeign on native non-guild records",
+        "storage_owner": "InspectData RAM only, max32 recent non-group foreign records, 300s from original confirmed capture; associated metrics/professions remain temporary.",
+        "producer": "Confirmed native Commit. Explicit trusted native input constructor contract retained.",
+        "consumer": "GearLens native/cached tooltip/GS/GLS; returning state C on retained lookup. GRM excludes transientForeign from automatic native note intake.",
+        "freshness": "GUID and guild/realm scope, fixed TTL not extended by reads. Actual gear change revokes quality; scope/expiry/capacity release input/temporary data.",
+        "failure_and_absence": "Expired or unverified input cannot score. No foreign SavedVariables, no new inspect queue and no native Guild Note promotion. Legacy provider without capability keeps its existing lifecycle.",
+        "native_owner_return": "Fresh current native observations restore quality; a later guild join needs a fresh guild observation."
+      }
     },
     "WhisperProvider": {
       "api": 1,
@@ -1406,7 +1522,78 @@
       "archive_keeps_observation_time": true,
       "archive_never_overrides_newer_observations": true,
       "peer_reports_to_native_notes": false,
-      "explicit_public_save_requires_expected_native_note": true
+      "explicit_public_save_requires_expected_native_note": true,
+      "automatic_score_evidence": {
+        "storage_owner": "GRM own character profile: gearScoreEvidence/offGearScoreEvidence local only, excluded from peer projection",
+        "binding": "class/spec/gear fingerprint/talent fingerprint/raw GS/original detectedAt per neutral build slot",
+        "consumer": "Automatic BuildPublicNote projection and queued native write revalidation",
+        "failure": "Exclude unverified positive score plus associated spec from automatic projection; retain stored history and explicit manual saves. Fresh verified lower native values remain valid."
+      },
+      "transient_foreign": "IsNativeCaptureVerified rejects transientForeign independently of roster status. Retained outsider data never becomes automatic guild-note evidence through a later roster change."
+    },
+    "GuildDKPRaidLoot": {
+      "api": 1,
+      "global": "MortoizeGuildDKPRaidLootAPI",
+      "capabilities": {
+        "api": 1,
+        "context": 1,
+        "nativeRollOwner": 1,
+        "manualRollNotice": 1
+      },
+      "producer": "ElvUI_GuildDKP/RaidLootAPI.lua",
+      "consumers": [
+        "Mortoizes_RaidCooldowns/DKPLootBridge.lua (optional read-only adapter)",
+        "ElvUI/Modules/Misc/LootRoll.lua (nativeRollOwnerBridge=1)"
+      ],
+      "storage_owner": "GuildDKP owns policy/session/history; context and callbacks are RAM snapshots. Premade owns saved roster plans; no foreign SavedVariables writes.",
+      "context": "GetContext returns a copy: source PLANNED/ACTIVE/SIMULATION, status, guild/realm/raid size, selection key, policy revision, LM identity, native writer identity, desired/actual loot method and threshold, distribution, collection/settlement state, session and roles epoch.",
+      "freshness": "Consumer revalidates current guild, realm, raid size and plan/session identity; native writes revalidate current RL rights, roster GUID and native state. Roll intents bind exact roll ID/kind and expire or cancel on manual choice and terminal events.",
+      "ownership": "GetNativeRollHandling returns NONE/DKP/MANUAL without native side effects. ElvUI yields to DKP/MANUAL and notifies NotifyManualRoll before its native RollOnLoot. Only current authorized native owner writes; one Main Tank requires a validated secure user click.",
+      "absence": "Missing, old or failing optional provider preserves manual/native choice and saved Premade flags; absence never enables task takeover. Context does not overwrite the saved LM.",
+      "recovery": "Re-read optional capabilities and current context on refresh; callback tokens can unregister. Native owner resumes when compatible policy explicitly returns NONE; late/duplicate events cannot recreate cancelled intents.",
+      "versions": "API/capability values are independent of product versions; no matching release label requirement."
+    },
+    "RaidHelperTransport": {
+      "protocol": 2,
+      "prefix": "MRH2",
+      "wire_fragment_bytes": 128,
+      "maximum_body_bytes": 65536,
+      "maximum_queue_packets": 1024,
+      "packet_rate_per_second": 2,
+      "byte_rate_per_second": 360,
+      "packet_token_cap": 4,
+      "byte_token_cap": 720,
+      "local_storage": "Send descriptors, lanes, lifecycle/expiry tokens and partial transfers are RAM only; business SavedVariables/native Calendar owners unchanged.",
+      "scheduling": "Finish the active wire message. Up to four bounded transport-control messages; alternate ready business/page FIFO with ordinary sync bulk. Ready state-changing messages and page responses share FIFO order.",
+      "control_body_limit_bytes": 1024,
+      "queue_deadline_seconds": 120,
+      "response_idle_seconds": 120,
+      "export_idle_seconds": 120,
+      "response_wait_owner": "Final successful TARGETGET native API return; exact import token/page/scope. Native API return is local transport progress, not business or server ACK.",
+      "large_reply_kinds": [
+        "OWN_ACK",
+        "OWN_REJECT"
+      ],
+      "large_reply_admission": "WHISPER from the current public-event signup coordinator; actual reply still validates epoch, operationID, playerKey and digest.",
+      "freshness_and_failure": "Current scope/membership/private ACL, exact import/export owners and hard expiry before send/apply; bounded cancellation, failed admission rollback, error/absence retain unsent packet and exact native error, no duplicate acceptance.",
+      "compatibility": "Existing protocol2 framing and message payloads retained. Legacy receivers still lack large reply paging (previously these replies failed sender admission); existing working mixed peers remain valid. No matching product version requirement."
+    },
+    "GuildDKPCommDecoder": {
+      "api_version": 1,
+      "provider": "Managed mortoize/ElvUI fork, AceSerializer-3.0 optional iterator API; default protected Deserialize remains the grammar owner.",
+      "capability": [
+        "iteratorDeserializeVersion=1",
+        "iteratorDeserializeOwner==Deserialize",
+        "DeserializeIterator(iter,decodeString)"
+      ],
+      "consumer": "GuildDKP own CommDecode/BoundedComm/Runtime; only queued large native messages opt in. Current parser/default pointer identity is bound and rechecked.",
+      "storage_owner": "Only own queued RAM payload/coroutine/partial graph and numeric diagnostics until final original callback. Existing guild/account financial and native Officer Note owners unchanged.",
+      "wire": "Unchanged Ace revision1 and MORTGDKP2; library minor4, optional ABI1 and product release labels are distinct.",
+      "limits": "512KiB/raw24000token/32depth/16streams/2MiB buffered/32queue/2MiB queued; active worker counts until release.2048step/8192text-byte/2ms best-effort resume checkpoints, no hard native wall-time guarantee.",
+      "freshness": "Current book/simulation/registration/serializer/limits/source checked during progress and before final dispatch; Runtime keeps original native role/session/epoch/sequence/full-row guards. Private marker prevents untrusted prepared tuples.",
+      "failure_and_absence": "Missing/unknown/replaced/hooked optional provider uses original protected path; custom/config/small immediate route unchanged. Extra top values/hidden logical depth use compatibility fallback. Reset/cancel releases graph/thread; malformed recovery projection cannot partially publish drops/held state.",
+      "native_owner_return": "A compatible current provider enables own queued staging again; no foreign SV/note writes, peer data promotion or task takeover. No matching release version required.",
+      "acceptance": "Actual original/fork API parity, installer candidate+missing/returning reference provider, actual isolated fork and actual dependency ZIP peer, producer/consumer/source/ZIP/queue/reentry/GC/financial/recovery controls; native StabilityMonitor and raid/combat/ACK remain separate."
     }
   }
 }

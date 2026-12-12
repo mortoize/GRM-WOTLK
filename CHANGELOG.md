@@ -1,3 +1,15 @@
+## 2.9.4-RC2 - 2026-12-12
+
+Requires verified native equipment and local per-build GS evidence for automatic native notes. Rejects uncertain historical scores and RAM-only outsider observations, including after guild join, until a fresh eligible native observation arrives. Preserves inactive history, native write opt-in, rights, combat/stability, concurrency and acknowledgement guards. RC of the installed 2026-12-12 repairs. Portable Lua 5.1 product and actual-installer integration checks are required; native mouseover/server/FPS/raid/combat/taint acceptance remains pending. No new native performance claim.
+
+## 2.9.4-RC1 (2026-12-12, local candidate)
+
+Reject transient foreign native observations as automatic Guild Note input, including a later guild join.
+
+## 2.9.3-RC1 (2026-12-12, local candidate)
+
+Native capture revalidation and local tuple-bound evidence prevent automatic Guild Note reuse of unverified historical scores.
+
 ## 2.9.2-RC1 - 2026-12-11
 
 Reduces repeated personal-domain scans, cached-rejection retries, talent/profile preparation and observation projection work while retaining native storage, stability, rights and note-ACK guards. RC release of the previously installed performance candidate PerformanceS21_20261210_1. The user reports a game test without errors. Quantitative native performance and full raid/combat/server acceptance are separate; no blanket FPS or CPU improvement is claimed.

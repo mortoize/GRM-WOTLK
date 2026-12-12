@@ -1,6 +1,6 @@
 # ElvUI_GRM — Français
 
-> Documentation de la version `2.9.2-RC1` (préversion RC).
+> Documentation de la version `2.9.4-RC2` (préversion RC).
 
 - [Installation et mises à jour](installation.md)
 - [Commencer](start.md)
