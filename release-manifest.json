@@ -1,8 +1,8 @@
 {
   "addon": "ElvUI_GRM",
   "repository": "mortoize/GRM-WOTLK",
-  "version": "2.9.4-RC2",
-  "previous_version": "2.9.2-RC1",
+  "version": "2.9.4-RC3",
+  "previous_version": "2.9.4-RC2",
   "roots": [
     "ElvUI_GRM",
     "ElvUI_GRM_Documentation"
@@ -480,7 +480,7 @@
   ],
   "ci_dependencies": [],
   "dependency_addons": [],
-  "release_notes": "Requires verified native equipment and local per-build GS evidence for automatic native notes. Rejects uncertain historical scores and RAM-only outsider observations, including after guild join, until a fresh eligible native observation arrives. Preserves inactive history, native write opt-in, rights, combat/stability, concurrency and acknowledgement guards. RC of the installed 2026-12-12 repairs. Portable Lua 5.1 product and actual-installer integration checks are required; native mouseover/server/FPS/raid/combat/taint acceptance remains pending. No new native performance claim.",
+  "release_notes": "Adds mandatory Lua 5.1 and LuaJIT 2.1 compiler checks for installer Lua and inline XML scripts, with separate per-function constant budgets and required compiler backends. Existing gameplay behavior, data ownership and runtime compatibility contracts are preserved. This release carries the accepted compatibility task's build safeguards; no new native raid/server or quantitative performance acceptance is claimed.",
   "previous_local_candidate": "2.9.4-RC1",
   "integration": {
     "required": true,
