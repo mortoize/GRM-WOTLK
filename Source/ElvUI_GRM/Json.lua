@@ -61,8 +61,44 @@ local function encodeValue(value, stack)
     return "{" .. table.concat(result, ",") .. "}"
 end
 
+-- Optional built-in LuaJIT buffer; original data format and Lua 5.1 path.
+local newTextBuffer
+do
+    if type(jit)=="table" and type(require)=="function" then
+        local ok,module=pcall(require,"string.buffer")
+        if ok and type(module)=="table" and type(module.new)=="function" then newTextBuffer=module.new end
+    end
+end
+-- Native buffer writes a single stream instead of child JSON strings.
+local function writeBuffered(value,stack,out)
+    local kind=type(value)
+    if value==Json.Null or kind=="nil"then out:put("null");return end
+    if kind=="boolean"then out:put(value and "true"or "false");return end
+    if kind=="number"then out:put((value~=value or value==math.huge or value==-math.huge)and "null"or tostring(value));return end
+    if kind=="string"then out:put(encodeString(value));return end
+    if kind~="table"then error("cannot JSON encode "..kind,2)end
+    if stack[value]then error("cannot JSON encode cyclic table",2)end
+    stack[value]=true
+    local array,length=isArray(value)
+    if array then
+        out:put("[")
+        for i=1,length do if i>1 then out:put(",")end;writeBuffered(value[i],stack,out)end
+        out:put("]")
+    else
+        out:put("{");local keys=Util.SortedKeys(value);local first=true
+        for i=1,#keys do local key=keys[i]
+            if type(key)=="string"or type(key)=="number"then
+                if not first then out:put(",")end;first=false
+                out:put(encodeString(tostring(key)),":");writeBuffered(value[key],stack,out)
+            end
+        end
+        out:put("}")
+    end
+    stack[value]=nil
+end
 function Json.Encode(value)
-    return encodeValue(value, {})
+    if not newTextBuffer then return encodeValue(value,{})end
+    local buffer=newTextBuffer();writeBuffered(value,{},buffer);return buffer:get()
 end
 
 local function decodeError(text, index, message)

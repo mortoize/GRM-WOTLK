@@ -453,3 +453,7 @@
 # Mandatory shared Lua 5.1/LuaJIT compatibility checks.
 !/Development/lua_compat.py
 !/Development/test_lua_compat.py
+
+!/Development/test_luajit_runtime.py
+!/Development/luajit_reference/
+!/Development/luajit_reference/Json.lua

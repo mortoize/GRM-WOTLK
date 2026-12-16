@@ -23,6 +23,8 @@
     "Development/integration_contracts.py",
     "Development/lazy_localization.py",
     "Development/localization.py",
+    "Development/lua_compat.py",
+    "Development/luajit_reference/Json.lua",
     "Development/observation_bundle_fixture.py",
     "Development/package_policy.py",
     "Development/player_chain_fixture.py",
@@ -42,6 +44,8 @@
     "Development/test_item_index_work.py",
     "Development/test_lazy_documentation.py",
     "Development/test_localization.py",
+    "Development/test_lua_compat.py",
+    "Development/test_luajit_runtime.py",
     "Development/test_minimap_design.py",
     "Development/test_native_candidate_handoff.py",
     "Development/test_native_guild_query.py",
@@ -394,8 +398,6 @@
     "docs/zhTW/whisper.md",
     "publication-manifest.json",
     "release-manifest.json",
-    "requirements-ci.txt",
-    "Development/lua_compat.py",
-    "Development/test_lua_compat.py"
+    "requirements-ci.txt"
   ]
 }
