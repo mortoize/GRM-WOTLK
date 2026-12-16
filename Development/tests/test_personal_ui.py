@@ -54,7 +54,7 @@ return count
 ''')
 # Validate against ElvUI's actual AceConfig schema if its installed fork is present.
 client=Path('E:/world of warcraft 3.3.5a hd/Interface/AddOns/ElvUI')
-registries=list((client.parent/'ElvUI_OptionsUI').rglob('*Registry*.lua'))
+registries=list((client.parent/'ElvUI_Options').rglob('*Registry*.lua'))
 native_checked=False
 for path in registries:
     if 'AceConfigRegistry' in path.name:

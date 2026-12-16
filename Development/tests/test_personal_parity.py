@@ -162,7 +162,7 @@ result={'checks':checks,'native_ui_checks':ui_checks,'passed':True,'live_client_
 client=Path('E:/world of warcraft 3.3.5a hd/Interface/AddOns/ElvUI/Libraries/Ace3')
 u.execute('strmatch=string.match;strfind=string.find;strsub=string.sub;tinsert=table.insert;wipe=function(t) for k in pairs(t) do t[k]=nil end return t end;LibStub=nil;function GetLocale() return "enUS" end;function geterrorhandler() return error end')
 read(client/'LibStub/LibStub.lua');read(client/'CallbackHandler-1.0/CallbackHandler-1.0.lua')
-registry=next((client.parents[2]/'ElvUI_OptionsUI').rglob('*Registry*.lua'));read(registry)
+registry=next((client.parents[2]/'ElvUI_Options').rglob('*Registry*.lua'));read(registry)
 u.execute('''local R=LibStub("AceConfigRegistry-3.0-ElvUI");R:RegisterOptionsTable("GRM-parity",{type="group",name="Root",args={personal=GRM335.BuildPersonalOptions(),help=GRM335.BuildHelpOptions()}});assert(R:GetOptionsTable("GRM-parity")("dialog","GRM-parity-1"))''')
 result['native_elvui_extended_schema']=True
 (HERE/'PERSONAL_PARITY_RESULTS.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')

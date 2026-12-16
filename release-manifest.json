@@ -1,8 +1,8 @@
 {
   "addon": "ElvUI_GRM",
   "repository": "mortoize/GRM-WOTLK",
-  "version": "2.9.6-RC1",
-  "previous_version": "2.9.5-RC2",
+  "version": "2.9.7-RC1",
+  "previous_version": "2.9.6-RC1",
   "roots": [
     "ElvUI_GRM",
     "ElvUI_GRM_Documentation"
@@ -302,7 +302,8 @@
     "ElvUI_GRM/docs/zhTW/upgrade.md": "docs/zhTW/upgrade.md",
     "ElvUI_GRM/docs/zhTW/whisper.md": "docs/zhTW/whisper.md",
     "ElvUI_GRM_Documentation/ElvUI_GRM_Documentation.toc": "Source/ElvUI_GRM_Documentation/ElvUI_GRM_Documentation.toc",
-    "ElvUI_GRM_Documentation/GuideData.lua": "Source/ElvUI_GRM_Documentation/GuideData.lua"
+    "ElvUI_GRM_Documentation/GuideData.lua": "Source/ElvUI_GRM_Documentation/GuideData.lua",
+    "ElvUI_GRM/COMPATIBILITY.md": "COMPATIBILITY.md"
   },
   "tests": [
     [
@@ -485,11 +486,20 @@
     ],
     [
       "Development/test_observation_class.py"
+    ],
+    [
+      "Development/elvui7_gate.py"
     ]
   ],
-  "ci_dependencies": [],
+  "ci_dependencies": [
+    {
+      "repository": "mortoize/ElvUI",
+      "commit": "52afcbcd0429596157ebaeb90d04e7b1916e48c0",
+      "directory": "_ElvUI7"
+    }
+  ],
   "dependency_addons": [],
-  "release_notes": "write JSON string quotes directly into the owned LuaJIT buffer instead of assembling quoted child strings. Original bytes, escaping, order, errors and Lua5.1 path retained. No store/note/revision/protocol change;  Also preserves the observed class in a first native unit profile so its existing score proof stays bound to the same class. Native permission, opt-in and capture guards retained. RC publication retains the tested Lua5.1/LuaJIT runtime. Offline/native performance and durability limits remain explicit.",
+  "release_notes": "ElvUI7 cohort compatibility: idempotent native options entry and native widget adapters; reviewed owner boundaries retained. See COMPATIBILITY.md. Native acceptance pending.",
   "previous_local_candidate": "2.9.4-RC1",
   "integration": {
     "required": true,
@@ -498,5 +508,11 @@
     "architecture": "Development/integration-architecture.json",
     "selection": "candidate_contracts",
     "schema": 2
+  },
+  "compatibility": {
+    "cohort": "2026.12.16-Mortoize-ElvUI7-RC1",
+    "elvui_api": 1,
+    "elvui_native_version": "7.01",
+    "source_commit": "4f7e28a5a26c5f462e64d339c493cc5fa8229e87"
   }
 }

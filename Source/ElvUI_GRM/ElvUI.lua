@@ -269,7 +269,7 @@ function G.OpenOptions(page)
         local nodes={"grm"};for node in tostring(page or ""):gmatch("[^,]+") do nodes[#nodes+1]=node end
         dialog:SelectGroup("ElvUI",unpack(nodes));return
     end
-    E:ToggleOptionsUI(page and ("grm,"..page) or "grm")
+    E:MortoizeOpenOptions(page and ("grm,"..page) or "grm")
 end
 
 function Module:Initialize()

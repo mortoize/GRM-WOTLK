@@ -10,6 +10,7 @@
     ".github/workflows/release.yml",
     ".gitignore",
     "CHANGELOG.md",
+    "COMPATIBILITY.md",
     "CONTRIBUTING.md",
     "Development/IntegrationFixtures/integration_libstub.lua",
     "Development/IntegrationFixtures/integration_mrc335.lua",
@@ -52,6 +53,7 @@
     "Development/test_native_candidate_handoff.py",
     "Development/test_native_guild_query.py",
     "Development/test_observation_bundle.py",
+    "Development/test_observation_class.py",
     "Development/test_personal_domains.py",
     "Development/test_personal_work_keys.py",
     "Development/test_player_talent_transition_work.py",
@@ -401,6 +403,6 @@
     "publication-manifest.json",
     "release-manifest.json",
     "requirements-ci.txt",
-    "Development/test_observation_class.py"
+    "Development/elvui7_gate.py"
   ]
 }

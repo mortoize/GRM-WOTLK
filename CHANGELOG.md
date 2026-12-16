@@ -1,3 +1,7 @@
+## 2.9.7-RC1
+
+ElvUI7 cohort adapters and compatibility documentation. Ingame acceptance pending.
+
 ## 2026-12-16: RC publication closure
 
 Direct LuaJIT JSON string writing and reliable class binding for a first native observation. Current installer links and RC publication metadata now identify 2.9.6-RC1. Tested Lua/XML/TOC bytes are unchanged.

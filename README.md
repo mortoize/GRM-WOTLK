@@ -1,6 +1,6 @@
 <div align="center">
 
-**2.9.6-RC1**: Direct LuaJIT JSON string writing and reliable class binding for a first native observation. Lua 5.1/LuaJIT compatibility is preserved.
+**2.9.7-RC1**: Direct LuaJIT JSON string writing and reliable class binding for a first native observation. Lua 5.1/LuaJIT compatibility is preserved.
 
 # Mortoize's GuildRosterManager
 
@@ -89,3 +89,5 @@ CI checks original Lua 5.1, the explicit TOC/XML/asset manifest and selected beh
 ## Credits and licenses
 
 Original Mortoize code, publication tooling and new artwork use MIT. Inherited code, data, fonts, media and bundled libraries retain their own terms. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+ElvUI7 feature candidate: see [required versions and upgrade/downgrade instructions](COMPATIBILITY.md). Native acceptance is pending.
