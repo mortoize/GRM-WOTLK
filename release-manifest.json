@@ -1,7 +1,7 @@
 {
   "addon": "ElvUI_GRM",
   "repository": "mortoize/GRM-WOTLK",
-  "version": "2.9.5-RC1",
+  "version": "2.9.5-RC2",
   "previous_version": "2.9.4-RC3",
   "roots": [
     "ElvUI_GRM",
@@ -483,7 +483,7 @@
   ],
   "ci_dependencies": [],
   "dependency_addons": [],
-  "release_notes": "Optional single-stream JSON encoder, byte-identical formatting/null/key order and cycle rejection; no store/note/revision changes. Both Lua5.1 and LuaJIT supported; candidate native acceptance pending.",
+  "release_notes": "Optional single-stream JSON encoder, byte-identical formatting/null/key order and cycle rejection; no store/note/revision changes. Both Lua5.1 and LuaJIT supported; User accepted normal operation; no quantified FPS/full classical-client acceptance claimed. Installer links and accepted-state documentation refreshed.",
   "previous_local_candidate": "2.9.4-RC1",
   "integration": {
     "required": true,
