@@ -109,3 +109,9 @@ Required compiler compatibility: the exact installer payload and inline XML scri
 Optional single-stream JSON encoder, byte-identical formatting/null/key order and cycle rejection; no store/note/revision changes.
 
 `python -X utf8 -B Development/test_luajit_runtime.py` checks actual runtime code against frozen previous behavior in real Lua5.1/LuaJIT, including optional module absence. `LUAJIT_KERNEL_ARCHIVE` selects actual installer bytes. Full publication CI remains required; no native WoW/FPS acceptance claimed.
+
+## 2.9.6-RC1: direct LuaJIT JSON string writer candidate
+
+The private LuaJIT stream writes the quote delimiters and escaped content directly into its own buffer, removing separately concatenated quoted child strings. The original Lua5.1 encoder remains unchanged. This introduces no memo/cache of personal strings, note/store/revision writes, protocol/schema changes or new dependency. Sorted keys, control-byte escaping, NUL/UTF-8, numeric/null values, shared subtrees, cycle errors and invalid-value errors retain the previous behavior. Native game acceptance is pending; host encoder measurements do not establish whole-addon/FPS/raid/RSS improvements.
+
+`python -X utf8 -B Development/test_json_string_writer.py` compares the actual encoder with the frozen 2.9.5 version on both engines, with the builtin buffer present, missing or denied. `LUAJIT_KERNEL_ARCHIVE` selects actual installer bytes; full CI repeats the focused regressions on the built ZIP. Required interoperability and full product checks remain mandatory.

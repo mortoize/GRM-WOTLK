@@ -114,7 +114,9 @@ def ci(repo=REPO):
     from release_integration import attach_evidence
     from regression import run
     run(repo,config)
-    result=build(repo);attach_evidence(result,repo/'dist');print(json.dumps({'version':result['version'],'files':len(result['files']),'sha256':result['sha256']},indent=2))
+    result=build(repo);attach_evidence(result,repo/'dist')
+    subprocess.run([sys.executable,'-X','utf8','-B',str(repo/'Development/test_json_string_writer.py')],cwd=repo,env=dict(os.environ,LUAJIT_KERNEL_ARCHIVE=str(repo/'dist'/result['asset'])),check=True)
+    print(json.dumps({'version':result['version'],'files':len(result['files']),'sha256':result['sha256']},indent=2))
 
 def dependencies(repo=REPO):
     config=load_config(repo)

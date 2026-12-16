@@ -457,3 +457,7 @@
 !/Development/test_luajit_runtime.py
 !/Development/luajit_reference/
 !/Development/luajit_reference/Json.lua
+
+# Direct owned JSON string writer regression/oracle.
+!/Development/test_json_string_writer.py
+!/Development/luajit_reference/Json_v295.lua

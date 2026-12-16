@@ -89,3 +89,5 @@ CI checks original Lua 5.1, the explicit TOC/XML/asset manifest and selected beh
 ## Credits and licenses
 
 Original Mortoize code, publication tooling and new artwork use MIT. Inherited code, data, fonts, media and bundled libraries retain their own terms. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Development candidate **2.9.6-RC1** removes quoted intermediate strings from the private LuaJIT JSON writer. Native game review is pending. Published links still identify accepted 2.9.5-RC2; original Lua5.1 behavior and storage ownership remain.

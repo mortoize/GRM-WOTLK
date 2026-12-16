@@ -70,12 +70,17 @@ do
     end
 end
 -- Native buffer writes a single stream instead of child JSON strings.
+local function writeString(out,value)
+    out:put('"', (string.gsub(value, '[%z\1-\31\\"]', function(character)
+        return escapes[character] or string.format('\\u%04x', string.byte(character))
+    end)), '"')
+end
 local function writeBuffered(value,stack,out)
     local kind=type(value)
     if value==Json.Null or kind=="nil"then out:put("null");return end
     if kind=="boolean"then out:put(value and "true"or "false");return end
     if kind=="number"then out:put((value~=value or value==math.huge or value==-math.huge)and "null"or tostring(value));return end
-    if kind=="string"then out:put(encodeString(value));return end
+    if kind=="string"then writeString(out,value);return end
     if kind~="table"then error("cannot JSON encode "..kind,2)end
     if stack[value]then error("cannot JSON encode cyclic table",2)end
     stack[value]=true
@@ -89,7 +94,7 @@ local function writeBuffered(value,stack,out)
         for i=1,#keys do local key=keys[i]
             if type(key)=="string"or type(key)=="number"then
                 if not first then out:put(",")end;first=false
-                out:put(encodeString(tostring(key)),":");writeBuffered(value[key],stack,out)
+                writeString(out,tostring(key));out:put(":");writeBuffered(value[key],stack,out)
             end
         end
         out:put("}")

@@ -1,8 +1,8 @@
 {
   "addon": "ElvUI_GRM",
   "repository": "mortoize/GRM-WOTLK",
-  "version": "2.9.5-RC2",
-  "previous_version": "2.9.4-RC3",
+  "version": "2.9.6-RC1",
+  "previous_version": "2.9.5-RC2",
   "roots": [
     "ElvUI_GRM",
     "ElvUI_GRM_Documentation"
@@ -479,11 +479,14 @@
     ],
     [
       "Development/test_luajit_runtime.py"
+    ],
+    [
+      "Development/test_json_string_writer.py"
     ]
   ],
   "ci_dependencies": [],
   "dependency_addons": [],
-  "release_notes": "Optional single-stream JSON encoder, byte-identical formatting/null/key order and cycle rejection; no store/note/revision changes. Both Lua5.1 and LuaJIT supported; User accepted normal operation; no quantified FPS/full classical-client acceptance claimed. Installer links and accepted-state documentation refreshed.",
+  "release_notes": "Development candidate: write JSON string quotes directly into the owned LuaJIT buffer instead of assembling quoted child strings. Original bytes, escaping, order, errors and Lua5.1 path retained. No store/note/revision/protocol change; native game review pending.",
   "previous_local_candidate": "2.9.4-RC1",
   "integration": {
     "required": true,
