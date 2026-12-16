@@ -2027,6 +2027,8 @@ local function observeInspectedUnit(unit,characterKey,builds,manual)
     local profession1, profession2 = resolveProfessions(characterKey, unit, record)
     builds=builds or readTalentBuilds(true,classFile)
     local patch = detectedBuildPatch(profile, classFile, builds,score,averageItemLevel,gearSource == "GearLens GS" and gearSource or "inspect")
+    -- Bind persisted score evidence to the same observed class as its digest.
+    patch.classFile = classFile
     local observedAt = Util.Now()
     for index,value in ipairs({profession1,profession2}) do
         local field="profession"..index

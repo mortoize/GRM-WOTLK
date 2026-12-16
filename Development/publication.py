@@ -116,6 +116,7 @@ def ci(repo=REPO):
     run(repo,config)
     result=build(repo);attach_evidence(result,repo/'dist')
     subprocess.run([sys.executable,'-X','utf8','-B',str(repo/'Development/test_json_string_writer.py')],cwd=repo,env=dict(os.environ,LUAJIT_KERNEL_ARCHIVE=str(repo/'dist'/result['asset'])),check=True)
+    subprocess.run([sys.executable,'-X','utf8','-B',str(repo/'Development/test_observation_class.py')],cwd=repo,env=dict(os.environ,GRM_SHARED_TEST_ARCHIVE=str(repo/'dist'/result['asset'])),check=True)
     print(json.dumps({'version':result['version'],'files':len(result['files']),'sha256':result['sha256']},indent=2))
 
 def dependencies(repo=REPO):

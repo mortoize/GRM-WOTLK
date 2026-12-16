@@ -482,11 +482,14 @@
     ],
     [
       "Development/test_json_string_writer.py"
+    ],
+    [
+      "Development/test_observation_class.py"
     ]
   ],
   "ci_dependencies": [],
   "dependency_addons": [],
-  "release_notes": "Development candidate: write JSON string quotes directly into the owned LuaJIT buffer instead of assembling quoted child strings. Original bytes, escaping, order, errors and Lua5.1 path retained. No store/note/revision/protocol change; native game review pending.",
+  "release_notes": "Development candidate: write JSON string quotes directly into the owned LuaJIT buffer instead of assembling quoted child strings. Original bytes, escaping, order, errors and Lua5.1 path retained. No store/note/revision/protocol change; native game review pending. Also preserves the observed class in a first native unit profile so its existing score proof stays bound to the same class. Native permission, opt-in and capture guards retained.",
   "previous_local_candidate": "2.9.4-RC1",
   "integration": {
     "required": true,

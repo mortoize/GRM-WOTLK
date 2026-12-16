@@ -400,6 +400,7 @@
     "docs/zhTW/whisper.md",
     "publication-manifest.json",
     "release-manifest.json",
-    "requirements-ci.txt"
+    "requirements-ci.txt",
+    "Development/test_observation_class.py"
   ]
 }
