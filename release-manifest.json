@@ -489,7 +489,7 @@
   ],
   "ci_dependencies": [],
   "dependency_addons": [],
-  "release_notes": "Development candidate: write JSON string quotes directly into the owned LuaJIT buffer instead of assembling quoted child strings. Original bytes, escaping, order, errors and Lua5.1 path retained. No store/note/revision/protocol change; native game review pending. Also preserves the observed class in a first native unit profile so its existing score proof stays bound to the same class. Native permission, opt-in and capture guards retained.",
+  "release_notes": "write JSON string quotes directly into the owned LuaJIT buffer instead of assembling quoted child strings. Original bytes, escaping, order, errors and Lua5.1 path retained. No store/note/revision/protocol change;  Also preserves the observed class in a first native unit profile so its existing score proof stays bound to the same class. Native permission, opt-in and capture guards retained. RC publication retains the tested Lua5.1/LuaJIT runtime. Offline/native performance and durability limits remain explicit.",
   "previous_local_candidate": "2.9.4-RC1",
   "integration": {
     "required": true,

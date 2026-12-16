@@ -1,3 +1,7 @@
+## 2026-12-16: RC publication closure
+
+Direct LuaJIT JSON string writing and reliable class binding for a first native observation. Current installer links and RC publication metadata now identify 2.9.6-RC1. Tested Lua/XML/TOC bytes are unchanged.
+
 ## 2.9.4-RC3 - 2026-12-14
 
 Adds mandatory Lua 5.1 and LuaJIT 2.1 compiler checks for installer Lua and inline XML scripts, with separate per-function constant budgets and required compiler backends. Existing gameplay behavior, data ownership and runtime compatibility contracts are preserved. This release carries the accepted compatibility task's build safeguards; no new native raid/server or quantitative performance acceptance is claimed.

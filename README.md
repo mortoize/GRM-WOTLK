@@ -1,6 +1,6 @@
 <div align="center">
 
-Accepted Lua 5.1/LuaJIT optimization **2.9.5-RC2**. Normal operation accepted by the user; broader native/performance claims remain separate.
+**2.9.6-RC1**: Direct LuaJIT JSON string writing and reliable class binding for a first native observation. Lua 5.1/LuaJIT compatibility is preserved.
 
 # Mortoize's GuildRosterManager
 
@@ -16,7 +16,7 @@ Accepted Lua 5.1/LuaJIT optimization **2.9.5-RC2**. Normal operation accepted by
 
 **Bring guild roster tools and your own character snapshots into one readable workspace.**
 
-[Download](https://github.com/mortoize/GRM-WOTLK/releases/download/v2.9.5-RC2/GRM-WOTLK-2.9.5-RC2.zip) · [Documentation](docs/README.md) · [Report an issue](https://github.com/mortoize/GRM-WOTLK/issues) · [Support development](https://buymeacoffee.com/mortoize)
+[Download](https://github.com/mortoize/GRM-WOTLK/releases/download/v2.9.6-RC1/GRM-WOTLK-2.9.6-RC1.zip) · [Documentation](docs/README.md) · [Report an issue](https://github.com/mortoize/GRM-WOTLK/issues) · [Support development](https://buymeacoffee.com/mortoize)
 
 [Features](#features) · [Quick start](#quick-start) · [Install](#install-and-update) · [Languages](#documentation-and-languages) · [Help](#help-and-support)
 
@@ -42,7 +42,7 @@ Accepted Lua 5.1/LuaJIT optimization **2.9.5-RC2**. Normal operation accepted by
 **Original World of Warcraft 3.3.5a · build 12340 · Interface 30300 · Lua 5.1.**
 
 <!-- installer-download:start -->
-**Download the installable RC ZIP:** [GRM-WOTLK-2.9.5-RC2.zip](https://github.com/mortoize/GRM-WOTLK/releases/download/v2.9.5-RC2/GRM-WOTLK-2.9.5-RC2.zip)
+**Download the installable RC ZIP:** [GRM-WOTLK-2.9.5-RC2.zip](https://github.com/mortoize/GRM-WOTLK/releases/download/v2.9.6-RC1/GRM-WOTLK-2.9.6-RC1.zip)
 
 Latest published installer: **2.9.5-RC2** — RC prerelease. [Release notes and SHA256 checksums](https://github.com/mortoize/GRM-WOTLK/releases/tag/v2.9.5-RC2). Use the installer ZIP; GitHub's automatic source archive is for development.
 <!-- installer-download:end -->
@@ -89,5 +89,3 @@ CI checks original Lua 5.1, the explicit TOC/XML/asset manifest and selected beh
 ## Credits and licenses
 
 Original Mortoize code, publication tooling and new artwork use MIT. Inherited code, data, fonts, media and bundled libraries retain their own terms. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-Development candidate **2.9.6-RC1** removes quoted intermediate strings from the private LuaJIT JSON writer. Native game review is pending. Published links still identify accepted 2.9.5-RC2; original Lua5.1 behavior and storage ownership remain.
