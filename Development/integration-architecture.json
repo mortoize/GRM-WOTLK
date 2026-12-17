@@ -1594,6 +1594,38 @@
       "failure_and_absence": "Missing/unknown/replaced/hooked optional provider uses original protected path; custom/config/small immediate route unchanged. Extra top values/hidden logical depth use compatibility fallback. Reset/cancel releases graph/thread; malformed recovery projection cannot partially publish drops/held state.",
       "native_owner_return": "A compatible current provider enables own queued staging again; no foreign SV/note writes, peer data promotion or task takeover. No matching release version required.",
       "acceptance": "Actual original/fork API parity, installer candidate+missing/returning reference provider, actual isolated fork and actual dependency ZIP peer, producer/consumer/source/ZIP/queue/reentry/GC/financial/recovery controls; native StabilityMonitor and raid/combat/ACK remain separate."
+    },
+    "ElvUI_Presentation": {
+      "api": 1,
+      "provider": "Mortoize ElvUI core; native AceConfigDialog and GameTooltip remain owners",
+      "consumers": [
+        "ElvUI_InspectData",
+        "ElvUI_GearLens",
+        "ElvUI_GRM",
+        "ElvUI_GuildDKP",
+        "RoleUISync",
+        "ElvUI_CarboniteRevisited",
+        "Mortoizes_RaidCooldowns",
+        "Mortoizes_Auctions",
+        "Mortoizes_RaidFails",
+        "Mortoizes_RaidHelper",
+        "DeathRollMate",
+        "ElvUI_PlayerAlias",
+        "Mortoizes_AutoFlood",
+        "Mortoizes_WhisperHelper",
+        "MortoizeStabilityMonitor",
+        "DataStore-WOTLK",
+        "Mortoizes_RealmTools"
+      ],
+      "capabilities": {
+        "optionsNavigation": 1,
+        "tooltipLayout": 1
+      },
+      "route": "E:MortoizeOpenOptions(string-or-array path); M:SelectOptionsPath preserves product tree/tab/select state; M:QueueTooltipLayout coalesces one geometry-only tail refresh",
+      "storage_owner": "Existing addon setting owners remain. Core compatibility presentation.language is profile-local. GRM335PersonalDB.settings.itemTooltipDetail and MortoizesAuctionsDB.settings.itemTooltipDetail are local presentation preferences. Existing profiles verbose, fresh profiles compact. No protocol/schema/foreign SavedVariables change.",
+      "freshness": "Options combat deferral copies route. Tooltip generation clear/hide cancels pending geometry work. Diagnostics RAM-only bounded30s/24samples, disabled by default; geometry reads affect native layout.",
+      "failure_and_absence": "Missing/partial optional core adapter uses native options route; no takeover of business state. Core metric getters tolerate unavailable values; native reader/rendering remains owner. Native visual acceptance pending.",
+      "native_owner_return": "Late native/provider Show and queued generation revalidate current tooltip. Independent release labels are not runtime gates."
     }
   }
 }

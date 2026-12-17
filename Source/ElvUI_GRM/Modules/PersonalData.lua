@@ -10,6 +10,9 @@ local function now() return time and time() or 0 end
 local function db()
  if type(GRM335PersonalDB)~="table" then GRM335PersonalDB={} end
  local d=GRM335PersonalDB
+ local existing=next(d)~=nil
+ d.settings=d.settings or {}
+ if d.settings.itemTooltipDetail==nil then d.settings.itemTooltipDetail=existing and "verbose" or "compact" end
  d.version=2;d.characters=d.characters or {};d.deleted=d.deleted or {};d.settings=d.settings or {}
  d.unverifiedCharacters=d.unverifiedCharacters or {}
  -- This GRM mode deliberately never enables the providers' old full guild exchange.

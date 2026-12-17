@@ -1,3 +1,8 @@
+## 2.9.8-RC1 - 2026-12-17
+
+- Adapt EC navigation and topic pages to ElvUI 7; retain setting owners and operational controls.
+- Reviewed core: 2026.12.17-Mortoize-RC4; capability-based fallback. Native acceptance pending.
+
 ## 2.9.7-RC1
 
 ElvUI7 cohort adapters and compatibility documentation. Ingame acceptance pending.

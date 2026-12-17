@@ -17,17 +17,20 @@ function I:Tooltip(tip)
  oldTooltip(self,tip)
  if P:DB().settings.itemTooltips==false or not self.ready or has(tip,marker) then return end
  local _,link=tip:GetItem();local id=link and tonumber(link:match("item:(%d+)"));if not id then return end
+ local verbose=P:DB().settings.itemTooltipDetail~="compact"
  local f=X:TooltipScope();local spell,kind=R:TeachingSpell(id);local any=false
  if spell then
   local records={};for _,c in ipairs(P:Characters(nil,nil,f)) do local state=R:CollectionState(c,spell,kind);records[#records+1]=c.name..": "..state end
   tip:AddLine(marker..kind.." · "..(GetSpellInfo(spell) or (__m("spell:")..spell)),.46,.72,.91,true)
-  for index=1,math.min(#records,8) do tip:AddLine(records[index],.7,.8,.9,true) end;any=true
+  if verbose then for index=1,math.min(#records,8) do tip:AddLine(records[index],.7,.8,.9,true) end
+  else tip:AddLine(#records..T(" observed characters; details in GRM"," megfigyelt karakter; részletek a GRM-ben"),.7,.8,.9,true)end;any=true
  end
  for _,spell in ipairs(G.PersonalRecipeItems[id] or {}) do
   local ref=G.PersonalReference.skills[spell]
   if ref then
    tip:AddLine(marker..ref[1].." · "..T("Reference skill: ","Referencia skill: ")..ref[2],.46,.72,.91,true)
-   local n=0;for _,c in ipairs(P:Characters(nil,nil,f)) do n=n+1;if n<=8 then tip:AddLine(c.name..": "..R:Knowledge(c,spell,ref[1],ref[2]),.7,.8,.9,true) end end;any=true
+   local n=0;for _,c in ipairs(P:Characters(nil,nil,f)) do n=n+1;if verbose and n<=8 then tip:AddLine(c.name..": "..R:Knowledge(c,spell,ref[1],ref[2]),.7,.8,.9,true) end end
+   if not verbose then tip:AddLine(n..T(" observed characters; details in GRM"," megfigyelt karakter; részletek a GRM-ben"),.7,.8,.9,true)end;any=true
   end
  end
  if P:DB().settings.tooltipSources~=false then

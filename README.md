@@ -1,3 +1,5 @@
+> Current development candidate: `2.9.8-RC1`, reviewed with ElvUI `2026.12.17-Mortoize-RC4`. See [compatibility](COMPATIBILITY.md). Native acceptance is pending.
+
 <div align="center">
 
 **2.9.7-RC1**: Direct LuaJIT JSON string writing and reliable class binding for a first native observation. Lua 5.1/LuaJIT compatibility is preserved.

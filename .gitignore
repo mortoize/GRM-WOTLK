@@ -463,3 +463,6 @@
 !/Development/luajit_reference/Json_v295.lua
 
 !/Development/test_observation_class.py
+
+!/Development/test_ec_navigation.py
+!/Development/test_tooltip_detail.py

@@ -1,3 +1,12 @@
+-- Route only this addon's ElvUI pages through the optional owned adapter.
+local function MortoizeSelectGroup(dialog, app, ...)
+ local engine = ElvUI and ElvUI[1]
+ if app == 'ElvUI' and engine and engine.Mortoize and type(engine.Mortoize.SelectOptionsPath) == 'function' and type(engine.MortoizeOpenOptions) == 'function' then
+  return engine:MortoizeOpenOptions({...})
+ end
+ return dialog:SelectGroup(app, ...)
+end
+-- End owned options route adapter.
 local function __m(value) local L=_G["ElvUI_GRM_DocumentationLocale"];return L and L:Source(value)or value end
 if not GRM335 or not GRM335.Enabled then return end
 
@@ -250,12 +259,15 @@ local function insertOptions()
         }},
     }}
     args.grm.args.help = G.BuildHelpOptions()
+    args.grm.childGroups="tree"
+    args.grm.args.overview={type="group",name=function()return __m("Overview")end,order=0,args={open=args.grm.args.open}}
+    args.grm.args.open=nil
     args.grm.args.personal = G.BuildPersonalOptions()
     G.Style:StyleInputOptions(args.grm)
     G.LocalizeOptions(E.Options.args.grm)
     E.InspectData:InsertOptions()
     args.inspectData.args.grmProfiles = {type="group", name=function() return __m("GRM profilok rögzítése") end,
-        order=20, inline=true, args={
+        order=20, inline=false, childGroups="tree", args={
             capture=captureOption("profileCaptureEnabled",__m("Profilok rögzítése"),1),
             target=captureOption("profileCaptureTarget",__m("Célpont profiljának rögzítése"),2),
             mouseover=captureOption("profileCaptureMouseover",__m("Egér alatti karakter profiljának rögzítése"),3),
@@ -267,7 +279,7 @@ function G.OpenOptions(page)
     local dialog=E.Libs and E.Libs.AceConfigDialog
     if dialog and dialog.OpenFrames and dialog.OpenFrames.ElvUI then
         local nodes={"grm"};for node in tostring(page or ""):gmatch("[^,]+") do nodes[#nodes+1]=node end
-        dialog:SelectGroup("ElvUI",unpack(nodes));return
+        MortoizeSelectGroup(dialog, "ElvUI",unpack(nodes));return
     end
     E:MortoizeOpenOptions(page and ("grm,"..page) or "grm")
 end

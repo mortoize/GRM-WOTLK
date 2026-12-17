@@ -19,20 +19,22 @@ function I:Tooltip(tooltip)
   tooltip:AddLine(marker..(self.state=="error" and T("Local stock unavailable; open Data freshness.","Helyi készlet nem érhető el; részletek az Adatfrissességnél.") or T("Local stock index updating...","Helyi készletindex frissül...")),.7,.8,1);return
  end
  if self.state~="ready" then tooltip:AddLine(marker..T("Previous successful local snapshot","Korábbi sikeres helyi mentés"),.7,.8,1) end
- local settings=P:DB().settings;local f=G.PersonalIntegrations and G.PersonalIntegrations:TooltipScope() or {realm=not settings.tooltipAllRealms and GetRealmName() or nil}
+ local settings=P:DB().settings;local verbose=settings.itemTooltipDetail~="compact";local f=G.PersonalIntegrations and G.PersonalIntegrations:TooltipScope() or {realm=not settings.tooltipAllRealms and GetRealmName() or nil}
  local count=self:Counts(id,f)
  if count and (count.total>0 or count.incoming>0 or count.expired>0) then
   tooltip:AddLine(marker..T("Known saved stock: ","Ismert mentett készlet: ")..count.total,.84,.71,.43)
   local parts={};for _,source in ipairs({"Bag","Keyring","Bank","Equipped","Mail","AH","Currency","GuildBank","Incoming"}) do local n=count.bySource[source];if n and n>0 then parts[#parts+1]=source.." "..n end end
   tooltip:AddLine(table.concat(parts," · "),.75,.8,.85,true)
   if count.expired>0 then tooltip:AddLine(T("Expired saved mail/AH snapshot: ","Lejárt mentett levél-/AH-adat: ")..count.expired,.8,.6,.4,true) end
+  if verbose then
   local chars={};for key,n in pairs(count.byCharacter) do local c=P:Get(key);chars[#chars+1]=(c and (c.name.." / "..c.realm) or key)..": "..n end;table.sort(chars)
   for n=1,math.min(#chars,8) do tooltip:AddLine(chars[n],.7,.8,.9,true) end
   if #chars>8 then tooltip:AddLine("+"..(#chars-8),.7,.8,.9) end
+  end
  end
  for _,spell in ipairs(G.PersonalRecipeItems and G.PersonalRecipeItems[id] or {}) do
   local known=self:RecipeOwners(spell,f)
-  tooltip:AddLine(marker..T("Recipe known by: ","A receptet ismeri: ")..(#known>0 and owners(known) or T("No observed owner","Nincs megfigyelt tulajdonos")),.84,.71,.43,true)
+  tooltip:AddLine(marker..T("Recipe known by: ","A receptet ismeri: ")..(#known>0 and (verbose and owners(known) or (#known..T(" observed characters"," megfigyelt karakter"))) or T("No observed owner","Nincs megfigyelt tulajdonos")),.84,.71,.43,true)
  end
  local meta=self:Metadata(id)
  if settings.tooltipItemInfo then tooltip:AddLine(__m("GRM itemID ")..id..__m(" · ilvl ")..tostring(meta.level or "?"),.6,.7,.8) end
