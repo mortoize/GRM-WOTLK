@@ -117,3 +117,7 @@ The private LuaJIT stream writes the quote delimiters and escaped content direct
 `python -X utf8 -B Development/test_json_string_writer.py` compares the actual encoder with the frozen 2.9.5 version on both engines, with the builtin buffer present, missing or denied. `LUAJIT_KERNEL_ARCHIVE` selects actual installer bytes; full CI repeats the focused regressions on the built ZIP. Required interoperability and full product checks remain mandatory.
 
 The combined 2.9.6 candidate also fixes a pre-existing first-unit observation: persist `classFile` alongside its class-bound score evidence. Both-engine first-profile and opt-in/combat/permission/revoked-capture regressions run on source and actual ZIP. The failure reproduces on accepted 2.9.5 bytes with the current provider; no authorization/evidence guard is relaxed.
+
+## Hungarian localization review — 2026-12-26
+
+Run `python -X utf8 -B -m unittest discover -s Development -p test_hungarian_review.py`. Both Lua 5.1 and LuaJIT backends are mandatory. The tests execute actual locale selection and presentation functions; native rendering/raid acceptance remains separate. Set `HU_LOCALIZATION_ARCHIVE` to the actual installer ZIP to verify its locale code against the reviewed source oracle. The compiler validates `docs/hungarian-review.json` before generating output; stale cache values and excluded data/native-alias bindings fail closed. Update reviewed values only after source, meaning and call-site review, never by copying a failing catalog into the oracle.

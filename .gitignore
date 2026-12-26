@@ -466,3 +466,8 @@
 
 !/Development/test_ec_navigation.py
 !/Development/test_tooltip_detail.py
+
+# Reviewed Hungarian localization regression inputs.
+!/Development/hungarian_review.py
+!/Development/test_hungarian_review.py
+!/docs/hungarian-review.json

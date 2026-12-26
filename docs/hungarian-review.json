@@ -1,0 +1,446 @@
+{
+  "schema": 1,
+  "policy": "wotlk-hungarian-localization/2026-12-26",
+  "reviewed_messages": {
+    "ACTIVE_9F0420B2": {
+      "enUS": "   |   Active: ",
+      "huHU": "   |   Aktív: ",
+      "audit_id": "HU-001",
+      "category": "unrelated_content"
+    },
+    "CURRENT_GROUP_811F54E0": {
+      "enUS": "   |   Current group: ",
+      "huHU": "   |   Aktuális csoport: ",
+      "audit_id": "HU-002",
+      "category": "unrelated_content"
+    },
+    "DIGEST_2C6AEDDD": {
+      "enUS": "  |  digest ",
+      "huHU": "  |  összesítő ",
+      "audit_id": "HU-003",
+      "category": "unrelated_content"
+    },
+    "LOCAL_DACD26E7": {
+      "enUS": "  |  local ",
+      "huHU": "  |  helyi ",
+      "audit_id": "HU-004",
+      "category": "unrelated_content"
+    },
+    "PROTECTED_READERS_CB60C015": {
+      "enUS": "  |  protected readers ",
+      "huHU": "  |  védett olvasók ",
+      "audit_id": "HU-005",
+      "category": "unrelated_content"
+    },
+    "ACTIVE_WARNINGS_150CAE09": {
+      "enUS": " active warnings | ",
+      "huHU": " aktív figyelmeztetés | ",
+      "audit_id": "HU-006",
+      "category": "unrelated_content"
+    },
+    "PENDING_07E1335B": {
+      "enUS": " pending | ",
+      "huHU": " függőben | ",
+      "audit_id": "HU-007",
+      "category": "unrelated_content"
+    },
+    "CURRENT_79F1E945": {
+      "enUS": " | Current: ",
+      "huHU": " | Jelenlegi: ",
+      "audit_id": "HU-008",
+      "category": "unrelated_content"
+    },
+    "SYNC_PAUSED_43AFE4B6": {
+      "enUS": " | Sync paused",
+      "huHU": " | Szinkron szünetel",
+      "audit_id": "HU-009",
+      "category": "unrelated_content"
+    },
+    "FILTERED_4F924477": {
+      "enUS": " | filtered",
+      "huHU": " | szűrve",
+      "audit_id": "HU-010",
+      "category": "unrelated_content"
+    },
+    "ACTIVE_5512AF22": {
+      "enUS": "ACTIVE | ",
+      "huHU": "AKTÍV | ",
+      "audit_id": "HU-011",
+      "category": "unrelated_content"
+    },
+    "ENGINEERING_729BB48D": {
+      "enUS": "Engineering",
+      "huHU": "Engineering",
+      "audit_id": "HU-135",
+      "category": "protected_name_or_term"
+    },
+    "GUILDS_PURGE_F1E4CE77": {
+      "enUS": "Guilds / Purge",
+      "huHU": "Guildök / törlés",
+      "audit_id": "HU-136",
+      "category": "protected_name_or_term"
+    },
+    "DATASTORE_CRAFTS_2BBDE90C": {
+      "enUS": "   |   DataStore_Crafts: ",
+      "huHU": "   |   DataStore_Crafts: ",
+      "audit_id": "HU-147",
+      "category": "meaning_or_operation"
+    },
+    "WRITTEN_D_SKIPPED_D_FAILED_D_83DBA0A4": {
+      "enUS": "  Written: %d, skipped: %d, failed: %d.",
+      "huHU": "  Írva: %d, kihagyva: %d, sikertelen: %d.",
+      "audit_id": "HU-148",
+      "category": "meaning_or_operation"
+    },
+    "ASCENDING_FB4BA988": {
+      "enUS": " ascending",
+      "huHU": "növekvő",
+      "audit_id": "HU-149",
+      "category": "meaning_or_operation"
+    },
+    "CHARACTERS_PAGE_5A81508C": {
+      "enUS": " characters | Page ",
+      "huHU": " karakter | Oldal: ",
+      "audit_id": "HU-150",
+      "category": "meaning_or_operation"
+    },
+    "DESCENDING_A5010405": {
+      "enUS": " descending",
+      "huHU": "csökkenő",
+      "audit_id": "HU-151",
+      "category": "meaning_or_operation"
+    },
+    "HIDDEN_IN_COLLAPSED_GROUPS_C0B43B55": {
+      "enUS": " hidden in collapsed groups",
+      "huHU": "összecsukott csoportokban rejtve",
+      "audit_id": "HU-152",
+      "category": "meaning_or_operation"
+    },
+    "OF_A4282E4B": {
+      "enUS": " of ",
+      "huHU": " / ",
+      "audit_id": "HU-153",
+      "category": "meaning_or_operation"
+    },
+    "ACTOR_449995C4": {
+      "enUS": "Actor",
+      "huHU": "Végrehajtó",
+      "audit_id": "HU-154",
+      "category": "meaning_or_operation"
+    },
+    "ADD_DISABLED_EXAMPLES_354B11BD": {
+      "enUS": "Add disabled examples",
+      "huHU": "Kikapcsolt példák hozzáadása",
+      "audit_id": "HU-155",
+      "category": "meaning_or_operation"
+    },
+    "APPLY_DETECTED_15B1392F": {
+      "enUS": "Apply detected",
+      "huHU": "Felismert értékek alkalmazása",
+      "audit_id": "HU-156",
+      "category": "meaning_or_operation"
+    },
+    "CAPTURE_SELF_C02742DB": {
+      "enUS": "Capture self",
+      "huHU": "Saját adatok rögzítése",
+      "audit_id": "HU-157",
+      "category": "meaning_or_operation"
+    },
+    "CLEAR_CONFLICTS_A2A3DD62": {
+      "enUS": "Clear conflicts",
+      "huHU": "Ütközések törlése",
+      "audit_id": "HU-158",
+      "category": "meaning_or_operation"
+    },
+    "CLEAR_PART_AF4626CB": {
+      "enUS": "Clear part",
+      "huHU": "Rész törlése",
+      "audit_id": "HU-159",
+      "category": "meaning_or_operation"
+    },
+    "CREATE_SNAPSHOT_86FBA2D2": {
+      "enUS": "Create snapshot",
+      "huHU": "Pillanatkép létrehozása",
+      "audit_id": "HU-160",
+      "category": "meaning_or_operation"
+    },
+    "ENTER_ADDS_ESC_CANCELS_3845C7CF": {
+      "enUS": "Enter adds; ESC cancels",
+      "huHU": "Enter: hozzáadás; Escape: mégse",
+      "audit_id": "HU-161",
+      "category": "meaning_or_operation"
+    },
+    "EXECUTE_AFDE196A": {
+      "enUS": "Execute...",
+      "huHU": "Végrehajtás...",
+      "audit_id": "HU-162",
+      "category": "meaning_or_operation"
+    },
+    "GENERATING_COMPACT_SAFE_SIZED_EDITABLE_JSON_PARTS_45DFA580": {
+      "enUS": "Generating compact, safe-sized editable JSON parts...",
+      "huHU": "Tömör, biztonságos méretű szerkeszthető JSON-részek készítése...",
+      "audit_id": "HU-163",
+      "category": "meaning_or_operation"
+    },
+    "INCOMING_SESSIONS_37AFB81C": {
+      "enUS": "Incoming sessions: ",
+      "huHU": "Bejövő munkamenetek: ",
+      "audit_id": "HU-164",
+      "category": "meaning_or_operation"
+    },
+    "INITIALIZING_6F191FF7": {
+      "enUS": "Initializing...",
+      "huHU": "Inicializálás...",
+      "audit_id": "HU-165",
+      "category": "meaning_or_operation"
+    },
+    "INTERNAL_REJECTION_REASON_NOT_AUTOMATICALLY_WHISPERE_DB795115": {
+      "enUS": "Internal rejection reason (not automatically whispered back)",
+      "huHU": "Belső elutasítási ok (nem küldi automatikusan whisperben)",
+      "audit_id": "HU-166",
+      "category": "meaning_or_operation"
+    },
+    "KNOWN_PEERS_51EECC9C": {
+      "enUS": "Known peers",
+      "huHU": "Ismert szinkronpartnerek",
+      "audit_id": "HU-167",
+      "category": "meaning_or_operation"
+    },
+    "MANUAL_PROFESSION_FALLBACKS_CLEARED_FB41FCDF": {
+      "enUS": "Manual profession fallbacks cleared",
+      "huHU": "Kézi szakma-tartalékértékek törölve",
+      "audit_id": "HU-168",
+      "category": "meaning_or_operation"
+    },
+    "NEWEST_D15EFA17": {
+      "enUS": "Newest",
+      "huHU": "Legújabb",
+      "audit_id": "HU-169",
+      "category": "meaning_or_operation"
+    },
+    "NO_ARMORY_URL_IS_AVAILABLE_FOR_THE_SELECTED_CHARACTE_721F4AC8": {
+      "enUS": "No Armory URL is available for the selected character",
+      "huHU": "A kijelölt karakterhez nincs Armory URL.",
+      "audit_id": "HU-170",
+      "category": "meaning_or_operation"
+    },
+    "NO_NOTE_SNAPSHOT_SELECTED_1381E9B3": {
+      "enUS": "No note snapshot selected.",
+      "huHU": "Nincs kijelölt note-pillanatkép.",
+      "audit_id": "HU-171",
+      "category": "meaning_or_operation"
+    },
+    "NOTE_CONTAINS_LITERAL_TEXT_CASE_INSENSITIVE_A925A7BF": {
+      "enUS": "Note contains (literal text, case insensitive)",
+      "huHU": "Note tartalma (szó szerinti, kis-/nagybetűtől független keresés)",
+      "audit_id": "HU-172",
+      "category": "meaning_or_operation"
+    },
+    "NOTE_EDITOR_IS_EXACT_FOR_CHANGES_MADE_ON_A_GRM335_CL_BD948D03": {
+      "enUS": "Note editor is exact for changes made on a GRM335 client; otherwise it is shown as Unknown.",
+      "huHU": "A note módosítójának neve GRM335-kliensen történt módosításnál pontos; egyébként Ismeretlen.",
+      "audit_id": "HU-173",
+      "category": "meaning_or_operation"
+    },
+    "ONLY_A_REAL_CHARACTER_VERIFIED_FROM_TARGET_MOUSEOVER_6EFC6D2B": {
+      "enUS": "Only a real character verified from target, mouseover, or an exact online /who result can be added. ",
+      "huHU": "Csak target, mouseover vagy pontos online /who-találat alapján igazolt valódi karakter adható hozzá.",
+      "audit_id": "HU-174",
+      "category": "meaning_or_operation"
+    },
+    "OPEN_GEAR_NOTES_654B6D55": {
+      "enUS": "Open Gear & notes",
+      "huHU": "Felszerelés és Note-ok megnyitása",
+      "audit_id": "HU-175",
+      "category": "meaning_or_operation"
+    },
+    "OUTGOING_SESSIONS_9C9BEB52": {
+      "enUS": "Outgoing sessions: ",
+      "huHU": "Kimenő munkamenetek: ",
+      "audit_id": "HU-176",
+      "category": "meaning_or_operation"
+    },
+    "PROFESSION_1_8B3EC53F": {
+      "enUS": "Profession 1",
+      "huHU": "1. szakma",
+      "audit_id": "HU-177",
+      "category": "meaning_or_operation"
+    },
+    "PROFESSION_2_55AE24B1": {
+      "enUS": "Profession 2",
+      "huHU": "2. szakma",
+      "audit_id": "HU-178",
+      "category": "meaning_or_operation"
+    },
+    "PROFESSION_FALLBACKS_SAVED_522C9670": {
+      "enUS": "Profession fallbacks saved",
+      "huHU": "Szakmák kézi tartalékértékei mentve",
+      "audit_id": "HU-179",
+      "category": "meaning_or_operation"
+    },
+    "QUEUE_865617FF": {
+      "enUS": "Queue: ",
+      "huHU": "Várósor: ",
+      "audit_id": "HU-180",
+      "category": "meaning_or_operation"
+    },
+    "RESOLUTION_NOTE_E3B72456": {
+      "enUS": "Resolution note",
+      "huHU": "Lezárási megjegyzés",
+      "audit_id": "HU-181",
+      "category": "meaning_or_operation"
+    },
+    "ROSTER_SORTED_BY_68D74971": {
+      "enUS": "Roster sorted by ",
+      "huHU": "Névsor rendezése: ",
+      "audit_id": "HU-182",
+      "category": "meaning_or_operation"
+    },
+    "SAFETY_SNAPSHOT_SAVED_APPLYING_D_NOTE_CHANGES_QUEUE_F5E6BA33": {
+      "enUS": "Safety snapshot saved. Applying %d note changes; queue is throttled.",
+      "huHU": "Biztonsági pillanatkép mentve. %d Note-módosítás alkalmazása; a sor ütemezve fut.",
+      "audit_id": "HU-183",
+      "category": "meaning_or_operation"
+    },
+    "SAVEDVARIABLES_PATH_52906772": {
+      "enUS": "SavedVariables path",
+      "huHU": "SavedVariables elérési útja",
+      "audit_id": "HU-184",
+      "category": "meaning_or_operation"
+    },
+    "SEVERITY_1_A31CB56F": {
+      "enUS": "Severity 1",
+      "huHU": "Súlyosság 1",
+      "audit_id": "HU-185",
+      "category": "meaning_or_operation"
+    },
+    "TAG_ADDED_862F063C": {
+      "enUS": "Tag added",
+      "huHU": "Címke hozzáadva",
+      "audit_id": "HU-186",
+      "category": "meaning_or_operation"
+    },
+    "TAG_REMOVED_5415BFA6": {
+      "enUS": "Tag removed",
+      "huHU": "Címke eltávolítva",
+      "audit_id": "HU-187",
+      "category": "meaning_or_operation"
+    },
+    "TARGET_PEER_5C41750B": {
+      "enUS": "Target peer",
+      "huHU": "Cél szinkronpartner",
+      "audit_id": "HU-188",
+      "category": "meaning_or_operation"
+    },
+    "TARGET_RANK_9BB3A32B": {
+      "enUS": "Target rank",
+      "huHU": "Célrang",
+      "audit_id": "HU-189",
+      "category": "meaning_or_operation"
+    },
+    "THE_CURRENT_JSON_PART_REACHED_THE_SAFE_EDITBOX_LIMIT_E260EE5B": {
+      "enUS": "The current JSON part reached the safe EditBox limit; validation will fail if the paste was truncated",
+      "huHU": "A JSON-rész elérte az EditBox biztonságos határát; csonkolt beillesztésnél az ellenőrzés sikertelen.",
+      "audit_id": "HU-190",
+      "category": "meaning_or_operation"
+    },
+    "TRANSPORT_AAEAD4AB": {
+      "enUS": "Transport",
+      "huHU": "Adatátvitel",
+      "audit_id": "HU-191",
+      "category": "meaning_or_operation"
+    },
+    "USE_MOUSEOVER_E5EF5A37": {
+      "enUS": "Use mouseover",
+      "huHU": "Mouseover használata",
+      "audit_id": "HU-192",
+      "category": "meaning_or_operation"
+    },
+    "USE_TARGET_7C8CFB7C": {
+      "enUS": "Use target",
+      "huHU": "Target használata",
+      "audit_id": "HU-193",
+      "category": "meaning_or_operation"
+    },
+    "USE_TARGET_MOUSEOVER_OR_ENTER_AN_EXACT_ONLINE_CHARAC_095603C6": {
+      "enUS": "Use target/mouseover, or enter an exact online character name and run /who verification.",
+      "huHU": "Használd a targetet/mouseovert, vagy adj meg pontos online karakternevet, és futtasd a /who-ellenőrzést.",
+      "audit_id": "HU-194",
+      "category": "meaning_or_operation"
+    },
+    "VALIDATE_40611ABB": {
+      "enUS": "Validate",
+      "huHU": "Ellenőrzés",
+      "audit_id": "HU-195",
+      "category": "meaning_or_operation"
+    },
+    "VERIFICATION_NEVER_APPLIES_A_REQUEST_REVIEW_AND_EXPL_0BA0671F": {
+      "enUS": "Verification never applies a request. Review and explicitly approve afterwards.",
+      "huHU": "Az ellenőrzés nem alkalmazza a kérelmet. Utána külön át kell tekinteni és jóváhagyni.",
+      "audit_id": "HU-196",
+      "category": "meaning_or_operation"
+    },
+    "VERIFIED_DATES_FOR_CURRENT_MEMBERSHIP_YYYY_MM_DD_C22542AF": {
+      "enUS": "Verified dates for current membership (YYYY-MM-DD)",
+      "huHU": "Jelenlegi tagság igazolt dátumai (YYYY-MM-DD)",
+      "audit_id": "HU-197",
+      "category": "meaning_or_operation",
+      "verbatim_tokens": [
+        "YYYY-MM-DD"
+      ]
+    },
+    "VERIFIED_FROM_THE_CURRENT_MOUSEOVER_PLAYER_69DE9154": {
+      "enUS": "Verified from the current mouseover player.",
+      "huHU": "Az aktuális mouseover játékos alapján igazolva.",
+      "audit_id": "HU-198",
+      "category": "meaning_or_operation"
+    },
+    "VERIFY_MOUSEOVER_698D0EFB": {
+      "enUS": "Verify mouseover",
+      "huHU": "Mouseover ellenőrzése",
+      "audit_id": "HU-199",
+      "category": "meaning_or_operation"
+    },
+    "WTF_ACCOUNT_ACCOUNT_SAVEDVARIABLES_ELVUI_GRM_LUA_C0C44D38": {
+      "enUS": "WTF\\Account\\<account>\\SavedVariables\\ElvUI_GRM.lua",
+      "huHU": "WTF\\Account\\<account>\\SavedVariables\\ElvUI_GRM.lua",
+      "audit_id": "HU-200",
+      "category": "meaning_or_operation",
+      "verbatim_tokens": [
+        "WTF\\Account\\<account>\\SavedVariables\\ElvUI_GRM.lua"
+      ]
+    },
+    "CFF62D96BDETECTED_R_68BD3D62": {
+      "enUS": "|cff62d96bdetected|r",
+      "huHU": "|cff62d96bfelismert|r",
+      "audit_id": "HU-201",
+      "category": "meaning_or_operation"
+    },
+    "CFFAAAAAANOT_DETECTED_R_3EEB2C62": {
+      "enUS": "|cffaaaaaanot detected|r",
+      "huHU": "|cffaaaaaanem felismert|r",
+      "audit_id": "HU-202",
+      "category": "meaning_or_operation"
+    },
+    "CFFFF6655NOT_DETECTED_R_65FF7D81": {
+      "enUS": "|cffff6655not detected|r",
+      "huHU": "|cffff6655nem felismert|r",
+      "audit_id": "HU-203",
+      "category": "meaning_or_operation"
+    },
+    "AUTOMATIKUS_SZINKRON_788FFE5F": {
+      "enUS": "Automatikus szinkron",
+      "huHU": "Automatikus szinkron",
+      "audit_id": "HU-204",
+      "category": "meaning_or_operation"
+    },
+    "PLAYED_D7092180": {
+      "enUS": "Played: ",
+      "huHU": "Játékidő: ",
+      "audit_id": "HU-287",
+      "category": "untranslated_operation"
+    }
+  },
+  "excluded_source_literals": {},
+  "native_aliases": []
+}
