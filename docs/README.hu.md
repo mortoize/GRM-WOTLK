@@ -1,15 +1,15 @@
 # GRM-WOTLK
 
-> A `2.9.0-RC5` verzió dokumentációja (RC előkiadás).
+> A 2.9.9 stabil verzió dokumentációja.
 
 Guild roster and personal character views with explicit native-write permissions.
 
-Original WoW 3.3.5a / build 12340 / Interface 30300 / Lua 5.1. Verzió: 2.8.1-RC2.
+Original WoW 3.3.5a / build 12340 / Interface 30300 / Lua 5.1. Verzió: 2.9.9.
 
 <!-- installer-download:start -->
-**Telepíthető ZIP letöltése:** [GRM-WOTLK-2.8.1-RC2.zip](https://github.com/mortoize/GRM-WOTLK/releases/download/v2.9.9-RC1/GRM-WOTLK-2.9.9-RC1.zip)
+**Telepíthető stabil ZIP** [GRM-WOTLK-2.9.9.zip](https://github.com/mortoize/GRM-WOTLK/releases/download/v2.9.9/GRM-WOTLK-2.9.9.zip)
 
-[Kiadási leírás és SHA256 ellenőrzőösszeg](https://github.com/mortoize/GRM-WOTLK/releases/tag/v2.8.1-RC2). Ez RC/beta prerelease; a ZIP tartós kiadási melléklet, bejelentkezés nélkül letölthető. A GitHub `releases/latest` rövidítése nem listáz prerelease-t. Az automatikus **Source code (zip)** fejlesztői forrás, nem a telepítő.
+[Kiadási leírás és SHA256-ellenőrzőösszeg](https://github.com/mortoize/GRM-WOTLK/releases/tag/v2.9.9)
 <!-- installer-download:end -->
 
 

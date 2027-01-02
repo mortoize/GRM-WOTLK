@@ -1,3 +1,7 @@
+## 2.9.9 — 2027-01-02
+
+- Stable release based on 2.9.9-RC1. Includes the tested addon behavior with updated version metadata and installation links.
+
 ## 2.9.8-RC1 - 2026-12-17
 
 ## 2.9.9-RC1 — 2026-12-26

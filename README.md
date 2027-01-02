@@ -1,4 +1,4 @@
-> Current release candidate: `2.9.9-RC1`. Hungarian localization repaired and checked in Lua 5.1 and LuaJIT. Native rendering and live raid/server acceptance remain separate.
+> Stable release 2.9.9.
 
 <div align="center">
 
@@ -18,7 +18,7 @@
 
 **Bring guild roster tools and your own character snapshots into one readable workspace.**
 
-[Download](https://github.com/mortoize/GRM-WOTLK/releases/download/v2.9.9-RC1/GRM-WOTLK-2.9.9-RC1.zip) · [Documentation](docs/README.md) · [Report an issue](https://github.com/mortoize/GRM-WOTLK/issues) · [Support development](https://buymeacoffee.com/mortoize)
+[Download](https://github.com/mortoize/GRM-WOTLK/releases/download/v2.9.9/GRM-WOTLK-2.9.9.zip) · [Documentation](docs/README.md) · [Report an issue](https://github.com/mortoize/GRM-WOTLK/issues) · [Support development](https://buymeacoffee.com/mortoize)
 
 [Features](#features) · [Quick start](#quick-start) · [Install](#install-and-update) · [Languages](#documentation-and-languages) · [Help](#help-and-support)
 
@@ -44,9 +44,9 @@
 **Original World of Warcraft 3.3.5a · build 12340 · Interface 30300 · Lua 5.1.**
 
 <!-- installer-download:start -->
-**Download the installable RC ZIP:** [GRM-WOTLK-2.9.5-RC2.zip](https://github.com/mortoize/GRM-WOTLK/releases/download/v2.9.9-RC1/GRM-WOTLK-2.9.9-RC1.zip)
+**Stable installer** [GRM-WOTLK-2.9.9.zip](https://github.com/mortoize/GRM-WOTLK/releases/download/v2.9.9/GRM-WOTLK-2.9.9.zip)
 
-Latest published installer: **2.9.5-RC2** — RC prerelease. [Release notes and SHA256 checksums](https://github.com/mortoize/GRM-WOTLK/releases/tag/v2.9.5-RC2). Use the installer ZIP; GitHub's automatic source archive is for development.
+[Release notes and SHA256 checksums](https://github.com/mortoize/GRM-WOTLK/releases/tag/v2.9.9)
 <!-- installer-download:end -->
 
 Close WoW completely, extract every addon folder from the ZIP directly into `Interface/AddOns`, enable the addon and its dependencies, then restart the entire client. Keep your own WTF/SavedVariables when updating.
